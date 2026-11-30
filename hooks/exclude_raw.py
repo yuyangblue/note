@@ -20,41 +20,41 @@ from mkdocs.utils import get_relative_url
 # 分区顺序与元数据（dict 保持插入顺序，决定分区展示顺序）
 PARTITIONS = {
     "算法与数据结构": {
-        "icon": "⚔️",
-        "desc": "竞赛算法与数据结构：从复杂度、搜索到动态规划与图论的系统刷题路线。",
+        "icon": "{}",
+        "desc": "ICPC 刷题路线与数据结构笔记，涵盖搜索、动态规划与图论。",
     },
     "数学": {
-        "icon": "📐",
-        "desc": "概率统计、离散数学与数值计算方法，公式推导全覆盖。",
+        "icon": "∑",
+        "desc": "离散数学、概率统计与数值计算，配有公式推导和例题。",
     },
     "计算机与编程": {
-        "icon": "🖥️",
-        "desc": "计算机系统原理（程序执行、RISC-V、存储层次）与 C++ 语言学习。",
+        "icon": ">_",
+        "desc": "计算机系统原理、RISC-V、存储层次与 C++ 编程。",
     },
     "人工智能": {
-        "icon": "🤖",
+        "icon": "∇",
         "desc": "深度学习课程笔记与前沿论文讲座翻译。",
     },
     "课程合集": {
-        "icon": "🎓",
+        "icon": "≡",
         "desc": "大一下学期各门课程的学习笔记合集。",
     },
 }
 
 # 课程 -> 图标（未匹配的课程用默认图标）
 COURSE_ICONS = {
-    "ICPC": "⚔️",
-    "数据结构": "🧱",
-    "离散数学": "🧩",
-    "计算方法与优化": "📐",
-    "数值分析": "🔢",
-    "概率论MIT": "🎲",
-    "统计学完全教程": "📊",
-    "计算机系统导论": "🖥️",
-    "C++学习": "💻",
-    "深度学习": "🧠",
-    "一些讲座": "🎤",
-    "大一下": "🎓",
+    "ICPC": "{}",
+    "数据结构": "[ ]",
+    "离散数学": "∩",
+    "计算方法与优化": "∇",
+    "数值分析": "≈",
+    "概率论MIT": "P",
+    "统计学完全教程": "σ",
+    "计算机系统导论": ">_",
+    "C++学习": "++",
+    "深度学习": "∂",
+    "一些讲座": "「」",
+    "大一下": "≡",
 }
 
 # 课程 -> 一句话简介（分区卡片与课程卡片复用）
@@ -154,9 +154,9 @@ def render_home(home, partitions):
     note_count = sum(count for _, courses in partitions.values() for _, count in courses.values())
     stats = ['<div class="hero-stats">']
     for count, label in (
-        (len(partitions), "个内容分区"),
-        (course_count, "个课程与专题"),
-        (note_count, "篇学习笔记"),
+        (len(partitions), "个分区"),
+        (course_count, "个专题"),
+        (note_count, "篇笔记"),
     ):
         stats.append(f'<div class="stat"><strong class="stat-num">{count}</strong>'
                      f'<span class="stat-label">{label}</span></div>')
@@ -168,11 +168,12 @@ def render_home(home, partitions):
         count = sum(count for _, count in courses.values())
         cards.extend([
             f'<a class="part-card" href="{escape(index.url_relative_to(home))}">',
-            f'  <span class="part-icon" aria-hidden="true">{meta["icon"]}</span>',
+            f'  <span class="part-icon" aria-hidden="true">{escape(meta["icon"])}</span>',
             '  <span class="part-body">',
             f'    <strong class="part-name">{escape(part)}</strong>',
             f'    <span class="part-desc">{escape(meta["desc"])}</span>',
-            f'    <span class="part-meta">{len(courses)} 个专题 · {count} 篇笔记</span>',
+            f'    <span class="part-meta">{len(courses)} 个专题 · {count} 篇笔记'
+            '<span class="card-arrow" aria-hidden="true">↗</span></span>',
             '  </span>',
             '</a>',
         ])
@@ -187,15 +188,16 @@ def build_partition_index(part, index, courses):
     meta = PARTITIONS[part]
     lines = [f"# {part}", "", meta["desc"], "", '<div class="course-grid">']
     for course, (course_index, count) in courses.items():
-        icon = COURSE_ICONS.get(course, "📄")
+        icon = COURSE_ICONS.get(course, "≡")
         desc = COURSE_DESCS.get(course, "")
         lines.append(f'<a class="course-card" href="{escape(course_index.url_relative_to(index))}">')
-        lines.append(f'  <span class="course-icon" aria-hidden="true">{icon}</span>')
+        lines.append(f'  <span class="course-icon" aria-hidden="true">{escape(icon)}</span>')
         lines.append("  <span class=\"course-body\">")
         lines.append(f'    <strong class="course-name">{escape(course)}</strong>')
         if desc:
             lines.append(f'    <span class="course-desc">{escape(desc)}</span>')
-        lines.append(f'    <span class="course-meta">{count} 篇笔记</span>')
+        lines.append(f'    <span class="course-meta">{count} 篇笔记'
+                     '<span class="card-arrow" aria-hidden="true">↗</span></span>')
         lines.append("  </span>")
         lines.append("</a>")
     lines.append("</div>")
@@ -230,7 +232,8 @@ def build_course_index(course, index, notes):
     if entries:
         lines.extend(["## 快速入口", "", '<div class="course-list">'])
         for title, rel in entries:
-            lines.append(f'<p><a href="{escape(rel)}"><strong>{escape(title)}</strong></a></p>')
+            lines.append(f'<p><a href="{escape(rel)}"><strong>{escape(title)}</strong>'
+                         '<span class="card-arrow" aria-hidden="true">→</span></a></p>')
         lines.append("</div>")
 
     return "\n".join(lines)
