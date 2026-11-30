@@ -2,6 +2,8 @@
 
 > **参考来源**：课本第 9 章 9.5、9.7–9.12 节与附录 9.13.1（证明）；**18.650 视频**（B站合集 `BV1hp4y1i77w` 分P p05：MLE 相合性/渐近正态/最优性；p06 末尾：Delta 方法；课件 `03_Lectures4-5_Maximum_Likelihood.pdf`、`04_Lecture6_Method_of_Moments.pdf`，逐字稿 Lec5/Lec6）；**CMU 36-705 Lecture Notes 15–16**（渐近理论、MLE 最优性，桌面 `All of Statistics 统计部分\01_主线_Wasserman_36-705_Fall2020\LectureNotes\`，对照表见 `统计学完全教程/原始材料/CMU36-705_课程资源与章节对照.md`）。
 
+> **课堂课件**。武大刘常钰 Lecture 4 第 57–59、82–83 页和 Lecture 5 第 14–16、49–67 页。
+
 ## 目录
 
 - [[#1. 核心概念]]
@@ -39,6 +41,8 @@ p16 给出了 MLE 的五条性质（总览见 [[统计学完全教程/第9章 �
 
 $$D(f,g) = \int f(x)\log\frac{f(x)}{g(x)}\,dx \qquad (9.6)$$
 
+**为什么 KL 非负（Lecture 5，第 14–15 页）**。在 $f>0$ 的地方令 $R=g(X)/f(X)$，并在 $X\sim f$ 下取期望。$\mathbb E_f R=\int_{\{f>0\}}g(x)\,dx\le1$。由 $\log$ 的凹性，$\mathbb E_f\log R\le\log\mathbb E_f R\le0$，而左边等于 $-D(f,g)$。若 $D(f,g)=0$，Jensen 取等要求 $R$ 几乎处处为常数，同时 $\mathbb E_f R=1$，故该常数为 1 且 $g$ 在 $\{f>0\}$ 外无概率质量。于是两者给出同一分布。
+
 读法：$\log\frac{f}{g}$ 逐点比较两个密度在同一处的取值，再用 $f$ 加权平均——"真分布 $f$ 觉得 $g$ 有多不像它"。可证 $D(f,g) \ge 0$ 且 $D(f,f) = 0$。注意：$D$ **不对称**（$D(f,g) \ne D(g,f)$），所以形式上不是距离——课本脚注明确说它只是"类距离"。
 
 硬币的 KL 散度可以手算。Bernoulli 分布只有两个点，积分变求和：
@@ -61,9 +65,9 @@ $$M_n(\theta) = \frac{1}{n}\left(\ell_n(\theta) - \ell_n(\theta_*)\right)$$
 
 由大数定律，$M_n(\theta)$ 逐点收敛到
 
-$$\int \log\frac{f(x;\theta_*)}{f(x;\theta)}f(x;\theta_*)\,dx \ =\ -D(\theta_*, \theta)$$
+$$M(\theta)=\int \log\frac{f(x;\theta)}{f(x;\theta_*)}f(x;\theta_*)\,dx=-D(\theta_*,\theta)$$
 
-（$\ell_n(\theta)$ 是 $n$ 个 $\log f(X_i;\theta)$ 的平均，乘 $n^{-1}$ 后由 LLN 收敛到期望 $\mathbb{E}_{\theta_*}\log f(X;\theta)$；相减正是 $-D$ 的定义。）所以数据的"平均对数似然竞赛场"随 $n$ 增大越来越像固定的场地 $-D(\theta_*,\theta)$，而 $-D$ 在 $\theta = \theta_*$ 处取唯一最大值 0（可识别性保证别处严格小于 0）。**最大点应当被"吸"到 $\theta_*$**——这就是相合性的全部直觉。
+（$\ell_n(\theta)$ 是 $n$ 个 $\log f(X_i;\theta)$ 的总和，乘 $n^{-1}$ 后由 LLN 收敛到期望 $\mathbb{E}_{\theta_*}\log f(X;\theta)$；相减正是 $-D$ 的定义。）所以数据的"平均对数似然竞赛场"随 $n$ 增大越来越像固定的场地 $-D(\theta_*,\theta)$，而 $-D$ 在 $\theta = \theta_*$ 处取唯一最大值 0（可识别性保证别处严格小于 0）。**最大点应当被"吸"到 $\theta_*$**——这就是相合性的全部直觉。
 
 要把"逐点收敛"升级成"最大点收敛"，还需要两块拼图（定理 9.13 的条件）：
 
@@ -72,14 +76,18 @@ $$\int \log\frac{f(x;\theta_*)}{f(x;\theta)}f(x;\theta_*)\,dx \ =\ -D(\theta_*, 
 
 **定理 9.13**：上述两条成立时，MLE $\widehat{\theta}_n \xrightarrow{P} \theta_*$。
 
-**证明骨架（课本附录 9.13.1）**：
-整段只做一件事：把"$\widehat{\theta}_n$ 离真值远"翻译成"$M(\widehat{\theta}_n)$ 明显低于 $M(\theta_*)$"，再说明前者概率趋于零。由 $\widehat{\theta}_n$ 是最大点，$M_n(\widehat{\theta}_n) \ge M_n(\theta_*)$，于是
-$$M(\theta_*) - M(\widehat{\theta}_n) = \underbrace{\left[M_n(\widehat{\theta}_n) - M(\widehat{\theta}_n)\right]}_{\text{一致性控制}} + \underbrace{\left[M(\theta_*) - M_n(\theta_*)\right]}_{\to 0} \le 2\sup_\theta \lvert M_n(\theta) - M(\theta)\rvert \xrightarrow{P} 0$$
-（先展开：把想控制的量拆成"两个 $M_n$ 与 $M$ 的偏差"之和；再用 $M_n(\widehat{\theta}_n) \ge M_n(\theta_*)$ 把右边整体封顶。）即 $M(\widehat{\theta}_n) \xrightarrow{P} M(\theta_*)$。任给 $\varepsilon > 0$，取 $\delta > 0$ 使 $\lvert\theta-\theta_*\rvert \ge \varepsilon$ 时 $M(\theta) \le M(\theta_*) - \delta$（可识别性保证这样的 $\delta$ 存在），则
-$$\mathbb{P}\left(\lvert\widehat{\theta}_n - \theta_*\rvert > \varepsilon\right) \le \mathbb{P}\left(M(\widehat{\theta}_n) < M(\theta_*) - \delta\right) \to 0$$
-（控制右端："$\widehat{\theta}_n$ 跑出 $\varepsilon$ 邻域"时 $M(\widehat{\theta}_n)$ 必须比 $M(\theta_*)$ 低至少 $\delta$，而左段已证这种情况罕见。）∎
+**证明（课本附录 9.13.1）**。记 $d_n=\sup_{\theta\in\Theta}|M_n(\theta)-M(\theta)|$。MLE 满足 $M_n(\hat\theta_n)\ge M_n(\theta_*)$，所以
+$$M(\theta_*)-M(\hat\theta_n)
+\le [M_n(\hat\theta_n)-M(\hat\theta_n)]+[M(\theta_*)-M_n(\theta_*)]
+\le 2d_n\xrightarrow P0.$$
 
-注意（正则条件失效则结论失效，CMU L15 的例子）：取 $Y_{i1}, Y_{i2} \sim N(\mu_i, \sigma^2)$ 并强制 $\mu_1 = \mu_2$（参数落在更大家族的边界上），MLE 变成 $\widehat{\sigma}^2 = \frac{1}{4n}\sum_i (Y_{i1} - Y_{i2})^2$，期望只有真值的一半——**不相合**。同 p16 例 9.12 一样，这类反例都出在正则条件被破坏的地方。
+任给 $\varepsilon>0$，目标分离给出 $\delta>0$，使 $\lvert\theta-\theta_*\rvert\ge\varepsilon$ 时 $M(\theta_*)-M(\theta)\ge\delta$。因此
+$$\mathbb P\bigl(\lvert\hat\theta_n-\theta_*\rvert\ge\varepsilon\bigr)
+\le\mathbb P\bigl(M(\theta_*)-M(\hat\theta_n)\ge\delta\bigr)\to0.$$
+
+可识别性保证真值是唯一最高点，目标分离还要求离真值一定距离以外，所有候选的目标都低一截。逐点收敛可能漏掉位置在变的尖峰。两个具体反例和数值近似最大点的证明见 [[p20 第9章 参数推断（五）M估计与Z估计#3. 相合性的三条条件|p20 §3]]。（Lecture 5，第 17–23 页）
+
+CMU L15 的例子中，第 $i$ 组有两个独立的 $N(\mu_i,\sigma^2)$ 观测，每组各有一个未知均值。最大化似然后得到 $\hat\sigma^2=(4n)^{-1}\sum_i(Y_{i1}-Y_{i2})^2$。各组差值服从 $N(0,2\sigma^2)$，所以由大数定律，$\hat\sigma^2\xrightarrow P\sigma^2/2$。这里随着组数 $n$ 增大，待估的均值个数也随之增大。
 
 ## 4. 得分函数与 Fisher 信息
 
@@ -136,18 +144,17 @@ $$I(\theta) = \mathbb{V}(s) = \left(\frac{1}{\theta} + \frac{1}{1-\theta}\right)
 
 即 $\widehat{\theta}_n \approx N(\theta, \widehat{\text{se}}^2)$。读法：MLE 逼近真值的误差，分布近似正态，尺度是 $1/\sqrt{I_n}$——**Fisher 信息越大（数据越能暴露参数），标准误越小**。
 
-**注意（"适当正则条件"到底指什么）**：课本只写这一句，没列条款；从下面证明反推，本质是**保证误差是"许多小波动加起来"**，好让 CLT 能用。
-
-- 能达到这点的估计量（如样本均值、MLE 在常规模型下）误差是 $n$ 个小量之和，标准化后 $\to N(0,1)$，可放心套 $\hat\theta\pm1.96\,\text{se}$；Bernoulli、正态（$\sigma$ 已知）、Poisson 都是这类（例 9.20–9.22）。
-- 达不到时通常是两种：① **误差是"挑极值"而非加总**——$\text{Unif}(0,\theta)$ 的 $\hat\theta=X_{(n)}$，误差来自最右端那个点离边界多远，极限是单侧指数，正态近似失效（p19 §3）；② **真值落在参数边界或支撑依赖参数**——似然在 MLE 处不可导、$\mathbb E s=0$ 失效（p16 例 9.12、§3 的 CMU L15 反例）。
-- 判断口诀：**误差是加总出来的吗？是 → 正态；是极值/边界出来的吗？不是 → 别套。** 严格条件（密度对 $\theta$ 二阶可导、支撑不依赖 $\theta$、$0<I(\theta)<\infty$ 且连续、真值为内点、IID 且模型正确）都是为了保证这一点。
+使用该定理时，要能在真值附近对对数似然求导、控制平均曲率，得分要有有限方差且信息量为正，估计量也要以趋于 1 的概率落在可用得分方程的内点。下面的推导会逐项用到这些条件。均匀上端点的 MLE 位于由数据确定的可行边界，支撑随参数变化。它仍然相合，误差在 $n$ 尺度上趋于单侧指数分布，计算见 [[p19 第9章 参数推断（四）误差尺度与非正态极限#3. Uniform 最大值的非正态极限|p19 §3]]。（Lecture 5，第 64 页）
 
 **证明思路（课本附录 9.13.1；每步用了哪个工具要认出来）**：
 整段只做一件事：从"MLE 是驻点"推出一个"分子分母都能用大数定律/CLT 处理"的比值。
-**先展开**：MLE 是驻点，$\ell'(\widehat{\theta}) = 0$；在 $\theta$ 处一阶泰勒展开 $0 \approx \ell'(\theta) + (\widehat{\theta}-\theta)\ell''(\theta)$，整理得
-$$\sqrt{n}(\widehat{\theta} - \theta) = \frac{-\frac{1}{\sqrt{n}}\sum_i Y_i}{\frac{1}{n}\sum_i \Lambda_i} = \frac{\text{TOP}}{\text{BOTTOM}}$$
-其中 $Y_i = \partial\log f(X_i;\theta)/\partial\theta$（即得分，期望 0、方差 $I(\theta)$），$\Lambda_i = -\partial^2 \log f(X_i;\theta)/\partial\theta^2$（期望 $I(\theta)$）。分母故意配成 $n^{-1}\sum$ 的平均形式、分子配成 $n^{-1/2}\sum$，就是为了让下面两条大数定律/CLT 各自就位。
-**再分而治之**：分子由 **CLT** 收敛到 $N(0, I(\theta))$（均值为零的 IID 和，方差正是 $I(\theta)$——引理 9.31 在这里接上）；分母由**大数定律**收敛到 $I(\theta)$；两式相除由 **Slutsky**（定理 5.5(e)）得 $\sqrt{n}(\widehat{\theta}-\theta) \rightsquigarrow N(0, 1/I(\theta))$。
+**在真值处展开得分（Lecture 5，第 49–53 页）**。设真值为 $\theta_0$、$\ell_n$ 为整批样本的对数似然。对一阶导数用中值定理，在真值和内点 MLE 之间存在 $\tilde\theta_n$，使
+$$0=\ell_n'(\hat\theta_n)=\ell_n'(\theta_0)+\ell_n''(\tilde\theta_n)(\hat\theta_n-\theta_0),
+\qquad \sqrt n(\hat\theta_n-\theta_0)=
+\frac{n^{-1/2}\sum_i s(X_i;\theta_0)}{-n^{-1}\ell_n''(\tilde\theta_n)}.$$
+
+分子是得分的随机波动，由中心极限定理收敛到 $N(0,I(\theta_0))$。分母是局部平均曲率。相合性给出 $\tilde\theta_n\xrightarrow P\theta_0$，再用真值附近二阶导数的一致大数定律和总体曲率的连续性，得到分母依概率趋于 $I(\theta_0)>0$。由 Slutsky，$\sqrt n(\hat\theta_n-\theta_0)\rightsquigarrow N(0,1/I(\theta_0))$。
+
 **最后换掉真值**：$I(\theta)$ 连续时 $I(\widehat{\theta}) \xrightarrow{P} I(\theta)$（相合性的直接推论），再用一次 Slutsky 得第 2 条——真值 $\theta$ 未知时也能算出 $\widehat{\text{se}}$。∎
 
 **定理 9.19（渐近置信区间）**：令
@@ -179,6 +186,11 @@ $$0.7 \pm 2 \times 0.145 \ \Longrightarrow\ (0.41,\ 0.99)$$
 - **例 9.20（Bernoulli）**：$\ell''$ 路线给出 $I(p) = \dfrac{1}{p(1-p)}$（与 §4 手算一致），于是 $\widehat{\text{se}} = \left\{\dfrac{\widehat{p}(1-\widehat{p})}{n}\right\}^{1/2}$，95% 区间 $\widehat{p}_n \pm 2\sqrt{\widehat{p}_n(1-\widehat{p}_n)/n}$——正是硬币用过的公式。
 - **例 9.21（正态，$\sigma^2$ 已知）**：$s(X;\theta) = (X-\theta)/\sigma^2$，$s' = -1/\sigma^2$，$I(\theta) = 1/\sigma^2$；由定理 9.18 $\overline{X}_n \approx N(\theta, \sigma^2/n)$——本例正态近似**精确成立**而非渐近。
 - **例 9.22（Poisson）**：$\widehat{\lambda} = \overline{X}_n$，$I(\lambda) = 1/\lambda$，$\widehat{\text{se}} = \sqrt{\widehat{\lambda}_n/n}$，$1-\alpha$ 区间 $\widehat{\lambda}_n \pm z_{\alpha/2}\sqrt{\widehat{\lambda}_n/n}$。
+
+**课件例题（Lecture 5，第 57、60–61 页）**。
+
+- **Poisson 来电率**。100 分钟共 250 次，样本单位是一分钟，故 $\hat\lambda=2.5$ 次/分钟。$s(X;\lambda)=X/\lambda-1$，所以 $I(\lambda)=1/\lambda$，估计标准误为 $\sqrt{2.5/100}\approx0.158$，渐近 95% 区间约为 $[2.19,2.81]$。
+- **几何分布**。这里 $X$ 数的是首次成功**之前的失败次数**，从 0 起算。$P_p(X=x)=p(1-p)^x$，所以 $s(X;p)=1/p-X/(1-p)$，$I(p)=\operatorname{Var}_p(X)/(1-p)^2=1/[p^2(1-p)]$。当 $n=100,\bar x=3$，$\hat p=1/(1+\bar x)=0.25$，估计标准误为 $\hat p\sqrt{(1-\hat p)/n}\approx0.02165$，渐近 95% 区间约为 $[0.2076,0.2924]$。
 
 ## 6. 最优性与渐近相对效率
 
@@ -224,15 +236,28 @@ $$\widehat{\text{se}}(\widehat{\psi}) = \left|g'(\widehat{p})\right|\widehat{\te
 95% 区间 $0.847 \pm 2 \times 0.690 = (-0.53,\ 2.23)$——在 logit 刻度上。要变回概率刻度，对两端各做一次 $e^x/(1+e^x)$：得 $(0.37,\ 0.90)$。注意它和 §5 直接算的 $(0.41, 0.99)$ **不一样**：非线性变换后区间不再对称，logit 刻度的区间端点拉回概率刻度时下端被压近 0.5、上端被压离 1。两个区间都对，只是近似发生在不同刻度上。
 
 - **例 9.25（logit）**：一般情形即上面的推导：$\widehat{\text{se}}(\widehat{\psi}) = \frac{1}{\sqrt{n\,\widehat{p}(1-\widehat{p})}}$，95% 区间 $\widehat{\psi} \pm \dfrac{2}{\sqrt{n\widehat{p}(1-\widehat{p})}}$。
-- **例 9.26（log 方差）**：$X_1,\cdots,X_n \sim N(\mu,\sigma^2)$，$\mu$ 已知。$\widehat{\sigma}^2 = \frac{1}{n}\sum(X_i-\mu)^2$，$I(\sigma) = 2/\sigma^2$（对 $\log f$ 求 $\sigma$ 的两阶导可得），$\widehat{\text{se}} = \sigma/\sqrt{2n}$。取 $\psi = g(\sigma) = \log\sigma$，$g' = 1/\sigma$，则 $\widehat{\text{se}}(\widehat{\psi}) = \frac{1}{\sqrt{2n}}$，95% 区间 $\widehat{\psi} \pm \frac{2}{\sqrt{2n}}$——区间长度与数据完全无关，因为对数刻度把尺度参数的误差"标准化"了。
+- **例 9.26（对数标准差）**：$X_1,\cdots,X_n \sim N(\mu,\sigma^2)$，$\mu$ 已知。$\widehat{\sigma}^2 = \frac{1}{n}\sum(X_i-\mu)^2$，$I(\sigma) = 2/\sigma^2$（对 $\log f$ 求 $\sigma$ 的两阶导可得），$\widehat{\text{se}} = \widehat{\sigma}/\sqrt{2n}$。取 $\psi = g(\sigma) = \log\sigma$，$g' = 1/\sigma$，则 $\widehat{\text{se}}(\widehat{\psi}) = \frac{1}{\sqrt{2n}}$，95% 区间 $\widehat{\psi} \pm \frac{2}{\sqrt{2n}}$——区间长度与数据完全无关，因为对数刻度把尺度参数的误差"标准化"了。
+
+**课件中的两种变换（Lecture 5，第 59、62–63 页）**。
+
+- **成功率转对数几率**。200 次中有 80 次成功，$\hat p=0.4$，$\widehat{\operatorname{logit}}=\log(2/3)\approx-0.4055$，估计标准误为 $1/\sqrt{200(0.4)(0.6)}\approx0.1443$，渐近 95% 区间约为 $[-0.6884,-0.1226]$。
+- **方差转对数方差**。$X_i\sim N(0,v)$，均值 0 已知，$\hat v=n^{-1}\sum_i X_i^2$，$I(v)=1/(2v^2)$。因此 $\widehat{\mathrm{se}}(\hat v)=\hat v\sqrt{2/n}$，而 $\widehat{\mathrm{se}}(\log\hat v)=\sqrt{2/n}$。若 $n=50,\hat v=4$，两者分别为 $0.8,0.2$。在对数刻度上得到 $\log 4\pm1.96(0.2)$，对两端取指数后，得到 $v$ 的渐近 95% 区间约为 $[2.70,5.92]$。
+
+**两组 Logistic 的系数区间（Lecture 4，第 57–59、82–83 页）**。延续 [[p16 第9章 参数推断（一）矩估计与极大似然#4.3 条件似然与 Logistic 分类|p16 的两组邮件模型]]，$\hat\beta_1=\operatorname{logit}(\hat p_1)-\operatorname{logit}(\hat p_0)$。若 $0<p_j<1$，每组样本量都增大，则先由大数定律和连续映射得到相合性。再分别对两组的比例用中心极限定理和 Delta 方法。两组独立，所以作差时方差相加，得到
+$$\widehat{\operatorname{se}}(\hat\beta_1)=
+\sqrt{\frac{1}{n_0\hat p_0(1-\hat p_0)}+\frac{1}{n_1\hat p_1(1-\hat p_1)}}.$$
+每组 100 次，分别成功 30 次与 70 次时，$\hat\beta_1=2\log(7/3)\approx1.6946$，标准误约为 $0.3086$，渐近 95% 区间约为 $[1.090,2.299]$。两端均为正，数据支持第 1 组的成功几率高于第 0 组。若某组全成功或全失败，组内 $\hat p_j$ 落在边界，以上 logit 估计和标准误无法直接计算。
 
 ## 8. 多参数模型
 
-$\theta = (\theta_1,\cdots,\theta_k)$，$\widehat{\theta} = (\widehat{\theta}_1,\cdots,\widehat{\theta}_k)$ 为 MLE，$\ell_n(\theta) = \sum_i \log f(X_i;\theta)$。记 $H_{ij} = \partial^2 \log f / \partial\theta_i \partial\theta_j$，定义 **Fisher 信息矩阵**
+把单个观测的得分写成列向量 $s(X;\theta)=\nabla_\theta\log f(X;\theta)$。在正则条件下，单个观测与整批样本的信息矩阵分别为
+$$I(\theta)=\mathbb E_\theta[s(X;\theta)s(X;\theta)^T]
+=-\mathbb E_\theta[\nabla^2_\theta\log f(X;\theta)],\qquad I_n(\theta)=nI(\theta).$$
 
-$$I_n(\theta) = -\begin{pmatrix} \mathbb{E}_\theta(H_{11}) & \cdots & \mathbb{E}_\theta(H_{1k}) \\ \vdots & \ddots & \vdots \\ \mathbb{E}_\theta(H_{k1}) & \cdots & \mathbb{E}_\theta(H_{kk}) \end{pmatrix}$$
-
-（单参数公式 $I = -\mathbb{E}(\ell'')$ 的矩阵版：一阶导变梯度、二阶导变 Hessian。）
+**如何从一维推广到向量（Lecture 5，第 65–67 页）**。记 $U_n=\nabla\ell_n$、$H_n=\nabla^2\ell_n$，其中 $\ell_n$ 是总对数似然。沿真值 $\theta_0$ 到估计值 $\hat\theta_n$ 的线段积分，得到
+$$0=U_n(\hat\theta_n)
+=U_n(\theta_0)+\left[\int_0^1 H_n\bigl(\theta_0+t(\hat\theta_n-\theta_0)\bigr)\,dt\right](\hat\theta_n-\theta_0).$$
+各得分分量各自使用标量中值定理时，得到的中间点可能不同。沿线段积分会得到一个对整个向量都适用的平均 Hessian。设 $A_n$ 是方括号内的矩阵乘以 $-1/n$，则 $\sqrt n(\hat\theta_n-\theta_0)=A_n^{-1}n^{-1/2}U_n(\theta_0)$。平均曲率 $A_n$ 依概率趋于 $I(\theta_0)$，标准化得分由多元中心极限定理趋于 $N(0,I(\theta_0))$，结合起来得到下面的结论。
 
 **定理 9.27**：正则条件下 $\widehat{\theta} \approx N(\theta, I_n(\theta)^{-1})$（即 $\sqrt{n}(\widehat{\theta}-\theta) \rightsquigarrow N(0, I(\theta)^{-1})$）。第 $j$ 个分量的标准误 $se_j = \sqrt{I_n^{-1}(j,j)}$（$I_n^{-1}$ 的第 $j$ 个对角元开方），近似协方差 $\text{Cov}(\widehat{\theta}_j, \widehat{\theta}_k) \approx I_n^{-1}(j,k)$。
 
@@ -241,7 +266,7 @@ $$I_n(\theta) = -\begin{pmatrix} \mathbb{E}_\theta(H_{11}) & \cdots & \mathbb{E}
 
 $$\frac{\widehat{T} - \tau}{\widehat{\text{se}}(\widehat{T})} \rightsquigarrow N(0,1), \qquad \widehat{\text{se}}(\widehat{T}) = \sqrt{(\nabla g)^T\, I_n^{-1}(\widehat{\theta})\, \nabla g} \qquad (9.20)$$
 
-（单参数版本 $|g'|\,\widehat{\text{se}}$ 变成了二次型：每个参数的误差按各自"汇率"$\partial g/\partial\theta_j$ 折算，再考虑它们之间的相关。多变量 Delta 方法的一般形式见 [[统计学完全教程/第5章 收敛与极限/p14 第5章 收敛（下）中心极限定理与Delta方法.md#4.2 多变量 Delta 方法|p14 §4.2]]。）
+（式中的梯度在 $\hat\theta$ 处计算。单参数版本 $|g'|\,\widehat{\text{se}}$ 变成了二次型：每个参数的误差按各自"汇率"$\partial g/\partial\theta_j$ 折算，再考虑它们之间的相关。多变量 Delta 方法的一般形式见 [[统计学完全教程/第5章 收敛与极限/p14 第5章 收敛（下）中心极限定理与Delta方法.md#4.2 多变量 Delta 方法|p14 §4.2]]。）
 
 **例 9.29（变异系数）**：$X_1,\cdots,X_n \sim N(\mu,\sigma^2)$，$T = g(\mu,\sigma) = \sigma/\mu$（课本把这题的 Fisher 信息矩阵留作习题 8）。推导：
 
