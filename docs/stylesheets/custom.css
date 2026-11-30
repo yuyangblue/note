@@ -261,29 +261,11 @@
   box-shadow: 0 10px 30px rgb(0 0 0 / 0.30);
 }
 
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.24rem 0.85rem;
-  border-radius: 999px;
-  background: rgb(37 99 235 / 0.08);
-  border: 1px solid rgb(37 99 235 / 0.22);
-  color: var(--md-primary-fg-color);
-  font-size: 0.78rem;
-  font-weight: 600;
-  letter-spacing: 0.4px;
-}
-[data-md-color-scheme="slate"] .hero-badge {
-  background: rgb(96 165 250 / 0.12);
-  border-color: rgb(96 165 250 / 0.30);
-}
-
 .hero h1 {
   font-size: 2.3rem;
   font-weight: 800;
   color: inherit;
-  margin: 1rem 0 0.6rem;
+  margin: 0 0 0.6rem;
   letter-spacing: 1px;
 }
 
@@ -359,7 +341,7 @@
    ============================================================ */
 .part-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
   gap: 1rem;
   margin: 1rem 0 2.2rem;
 }
@@ -421,7 +403,7 @@
 /* 首页 · 课程卡片 */
 .course-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
   gap: 1rem;
   margin: 1rem 0 2.2rem;
 }
@@ -476,37 +458,10 @@
   letter-spacing: 0.3px;
 }
 
-/* 首页 · 指南清单 */
-.guide-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.8rem;
-  margin: 1rem 0 2rem;
-}
-.guide-item {
-  display: flex;
-  gap: 0.7rem;
-  align-items: center;
-  padding: 0.85rem 1.05rem;
-  border-radius: 12px;
-  background: rgb(37 99 235 / 0.05);
-  border: 1px solid rgb(37 99 235 / 0.12);
-  font-size: 0.88rem;
-  color: var(--md-typeset-color);
-}
-[data-md-color-scheme="slate"] .guide-item {
-  background: rgb(96 165 250 / 0.07);
-  border-color: rgb(96 165 250 / 0.16);
-}
-.guide-item .g-icon {
-  font-size: 1.25rem;
-  flex-shrink: 0;
-}
-
 /* 课程落地页 · 快速入口 */
 .course-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
   gap: 0.7rem;
   margin: 1rem 0 2rem;
 }
@@ -527,6 +482,14 @@
   transform: translateY(-2px);
   border-color: var(--md-primary-fg-color);
   box-shadow: 0 8px 20px rgb(15 23 42 / 0.08);
+}
+
+.hero-actions a:focus-visible,
+.part-card:focus-visible,
+.course-card:focus-visible,
+.course-list a:focus-visible {
+  outline: 2px solid var(--md-primary-fg-color);
+  outline-offset: 3px;
 }
 
 /* ---------- 顶栏前景色 ----------
@@ -618,10 +581,6 @@
     font-size: 0.92rem;
     margin-bottom: 1.3rem;
   }
-  .hero-badge {
-    font-size: 0.72rem;
-    padding: 0.2rem 0.7rem;
-  }
   .hero-stats {
     flex-wrap: wrap;
     gap: 0.9rem 0;
@@ -632,7 +591,6 @@
   }
   .part-grid,
   .course-grid,
-  .guide-list,
   .course-list {
     grid-template-columns: 1fr;
   }
