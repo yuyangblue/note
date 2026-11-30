@@ -10,6 +10,7 @@ use_directory_urls: false
 
 theme:
   name: material
+  language: zh
   icon:
     logo: assets/favicon.svg
     repo: fontawesome/brands/github
@@ -30,8 +31,11 @@ theme:
         name: 切换到亮色模式
   features:
     - navigation.instant
+    - navigation.instant.progress
     - navigation.tracking
+    - navigation.tabs
     - navigation.sections
+    - navigation.prune
     - navigation.top
     - navigation.footer
     - toc.follow
@@ -56,6 +60,13 @@ extra:
       name: GitHub
 
 nav: ~
+
+exclude_docs: |
+  AGENTS.md
+  notes_manifest.json
+  *.bak
+  /数学/数值分析/figures.zip
+  /数学/离散数学/题目_备份_20261025.zip
 
 markdown_extensions:
   - admonition
@@ -90,6 +101,3 @@ hooks:
 
 extra_javascript:
   - javascripts/mathjax.js
-  # 原用 cdn.bootcdn.net，实测加载该文件需 9.6s（jsdelivr 1.1s / unpkg 0.7s），
-  # 期间页面上全是未渲染的 \( ... \) 原文，手机端观感极差，故换 CDN。
-  - https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js

@@ -9,21 +9,13 @@
    使同一份笔记在 Obsidian 与站点里都能跳转。
 """
 
-import os
+import posixpath
 import re
-from urllib.parse import unquote
+from html import escape
 
-from mkdocs.structure.files import File, file_sort_key
+from mkdocs.structure.files import File, Files, file_sort_key
 from mkdocs.utils import get_relative_url
 
-
-def rel_from_url(url: str, dirname: str) -> str:
-    """把 MkDocs 的 url（URL 编码、相对站点根）转为相对 dirname 页面的相对链接。"""
-    u = unquote(url).replace("\\", "/")
-    prefix = dirname + "/"
-    if u.startswith(prefix):
-        return u[len(prefix):]
-    return u
 
 # 分区顺序与元数据（dict 保持插入顺序，决定分区展示顺序）
 PARTITIONS = {
@@ -85,17 +77,19 @@ COURSE_DESCS = {
 EMBED_RE = re.compile(r"!\[\[([^\[\]]+)\]\]")
 
 
-def collect_embeds(files, docs_dir) -> set:
+def collect_embeds(files) -> set:
     """收集正文里 ![[图片]] 引用到的文件名（只看文件名，不管它在哪个目录）。"""
     refs = set()
     for f in files.documentation_pages():
+        if is_raw(f):
+            continue
         try:
-            with open(os.path.join(docs_dir, f.src_path), encoding="utf-8") as fp:
-                txt = fp.read()
+            txt = f.content_string
         except OSError:
             continue
         for m in EMBED_RE.finditer(txt):
-            refs.add(m.group(1).strip().rsplit("/", 1)[-1])
+            target = m.group(1).split("|", 1)[0].rstrip("\\").strip().replace("\\", "/")
+            refs.add(posixpath.basename(target))
     return refs
 
 
@@ -105,155 +99,140 @@ def is_raw(f, refs=frozenset()) -> bool:
     例外：正文用 ![[...]] 真正引用到的图片要放行，否则站点会缺图
     （例如 统计学完全教程/原始材料/武大课件截图/ 下的配图）。
     """
-    src = f.src_path.replace("\\", "/")
+    src = f.src_uri
     if "/原始材料/" not in "/" + src + "/":
         return False
-    return os.path.basename(src) not in refs
+    return (
+        posixpath.splitext(src)[1].lower() not in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg"}
+        or posixpath.basename(src) not in refs
+    )
 
 
 def on_files(files, config):
-    """排除原始材料，并为分区与课程目录生成虚拟 index.md。"""
-    # 1. 排除原始材料（保留被引用的图片）
-    refs = collect_embeds(files, config.docs_dir)
-    keep = [f for f in files._files if not is_raw(f, refs)]
+    """排除原始材料，生成分区入口、课程入口和首页统计。"""
+    refs = collect_embeds(files)
+    files = Files(f for f in files if not is_raw(f, refs))
+    pages = files.documentation_pages()
+    by_destination = {f.dest_uri: f for f in pages}
 
-    # 2. 按「分区 → 课程」分组（仅统计文档页）
     by_part = {}
-    for f in keep:
-        if not f.is_documentation_page():
-            continue
-        src = f.src_path.replace("\\", "/")
-        parts = src.split("/")
-        if len(parts) >= 3 and parts[0] != "index.md":
+    for f in pages:
+        parts = f.src_uri.split("/")
+        if len(parts) >= 3 and parts[0] in PARTITIONS:
             by_part.setdefault(parts[0], {}).setdefault(parts[1], []).append(f)
 
-    # 3. 为每个课程目录生成落地页（仅当目录含笔记且无 index 时）
+    partitions = {}
     for part in PARTITIONS:
         if part not in by_part:
             continue
-        for course, fs in by_part[part].items():
-            pages = [f for f in fs if f.is_documentation_page()]
-            if not pages or any(f.src_path.endswith("/index.md") for f in pages):
-                continue
+        courses = {}
+        for course, course_pages in by_part[part].items():
             dirname = f"{part}/{course}"
-            keep.append(File.generated(
-                config, f"{dirname}/index.md",
-                content=build_course_index(dirname, fs),
-            ))
+            index = by_destination.get(f"{dirname}/index.html")
+            notes = [f for f in course_pages if f is not index]
+            if index is None:
+                index = File.generated(config, f"{dirname}/index.md", content="")
+                index.content_string = build_course_index(course, index, notes)
+                files.append(index)
+            courses[course] = (index, len(notes))
 
-    # 4. 为每个分区生成落地页
-    for part in PARTITIONS:
-        if part not in by_part:
-            continue
-        keep.append(File.generated(
-            config, f"{part}/index.md",
-            content=build_partition_index(part, by_part[part]),
-        ))
+        index = by_destination.get(f"{part}/index.html")
+        if index is None:
+            index = File.generated(config, f"{part}/index.md", content="")
+            index.content_string = build_partition_index(part, index, courses)
+            files.append(index)
+        partitions[part] = (index, courses)
 
-    files._files = keep
-    return files
+    home = by_destination.get("index.html")
+    if home:
+        home.content_string = render_home(home, partitions)
+    return Files(sorted(files, key=file_sort_key))
 
 
-def build_partition_index(part: str, fs_by_course: dict) -> str:
+def render_home(home, partitions):
+    course_count = sum(len(courses) for _, courses in partitions.values())
+    note_count = sum(count for _, courses in partitions.values() for _, count in courses.values())
+    stats = ['<div class="hero-stats">']
+    for count, label in (
+        (len(partitions), "个内容分区"),
+        (course_count, "个课程与专题"),
+        (note_count, "篇学习笔记"),
+    ):
+        stats.append(f'<div class="stat"><strong class="stat-num">{count}</strong>'
+                     f'<span class="stat-label">{label}</span></div>')
+    stats.append("</div>")
+
+    cards = ['<div class="part-grid">']
+    for part, (index, courses) in partitions.items():
+        meta = PARTITIONS[part]
+        count = sum(count for _, count in courses.values())
+        cards.extend([
+            f'<a class="part-card" href="{escape(index.url_relative_to(home))}">',
+            f'  <span class="part-icon" aria-hidden="true">{meta["icon"]}</span>',
+            '  <span class="part-body">',
+            f'    <strong class="part-name">{escape(part)}</strong>',
+            f'    <span class="part-desc">{escape(meta["desc"])}</span>',
+            f'    <span class="part-meta">{len(courses)} 个专题 · {count} 篇笔记</span>',
+            '  </span>',
+            '</a>',
+        ])
+    cards.append("</div>")
+    return (home.content_string
+            .replace("<!-- home-stats -->", "\n".join(stats))
+            .replace("<!-- home-partitions -->", "\n".join(cards)))
+
+
+def build_partition_index(part, index, courses):
     """生成分区落地页：课程卡片入口。"""
-    meta = PARTITIONS.get(part, {"icon": "📂", "desc": ""})
-    courses = list(fs_by_course.keys())
-
-    total = 0
-    for fs in fs_by_course.values():
-        total += len([f for f in fs if f.is_documentation_page()])
-
-    lines = [f"# {meta['icon']} {part}", ""]
-    if meta["desc"]:
-        lines.append(f"> {meta['desc']}")
-        lines.append("")
-    lines.append(f"本分区共收录 **{total}** 篇笔记，按课程整理如下。")
-    lines.append("")
-    lines.append('<div class="course-grid">')
-    lines.append("")
-
-    for course in courses:
-        fs = fs_by_course[course]
-        n = len([f for f in fs if f.is_documentation_page()])
+    meta = PARTITIONS[part]
+    lines = [f"# {part}", "", meta["desc"], "", '<div class="course-grid">']
+    for course, (course_index, count) in courses.items():
         icon = COURSE_ICONS.get(course, "📄")
         desc = COURSE_DESCS.get(course, "")
-        lines.append(f'<a class="course-card" href="{course}/index.html">')
-        lines.append(f'  <span class="course-icon">{icon}</span>')
+        lines.append(f'<a class="course-card" href="{escape(course_index.url_relative_to(index))}">')
+        lines.append(f'  <span class="course-icon" aria-hidden="true">{icon}</span>')
         lines.append("  <span class=\"course-body\">")
-        lines.append(f'    <span class="course-name">{course}</span>')
+        lines.append(f'    <strong class="course-name">{escape(course)}</strong>')
         if desc:
-            lines.append(f'    <span class="course-desc">{desc}</span>')
-        lines.append(f'    <span class="course-meta">{n} 篇笔记</span>')
+            lines.append(f'    <span class="course-desc">{escape(desc)}</span>')
+        lines.append(f'    <span class="course-meta">{count} 篇笔记</span>')
         lines.append("  </span>")
         lines.append("</a>")
-        lines.append("")
-
     lines.append("</div>")
-    lines.append("")
-    lines.append("---")
-    lines.append("")
-    lines.append("> 💡 点击左侧分区可展开课程，顶部支持全文搜索。")
-    lines.append("")
     return "\n".join(lines)
 
 
-def build_course_index(dirname: str, fs) -> str:
+def build_course_index(course, index, notes):
     """生成课程落地页 Markdown 内容。"""
-    pages = [f for f in fs if f.is_documentation_page()]
-    notes = [f for f in pages if f.name != "index.md"]
-    icon = COURSE_ICONS.get(dirname.split("/")[-1], "📄")
-
-    # 拆成「一级子目录」与「顶层文件」两组（用于快速入口）
-    subdirs, seen = [], set()
+    dirname = posixpath.dirname(index.src_uri)
+    subdirs = {}
     topfiles = []
     for f in sorted(notes, key=file_sort_key):
-        src = f.src_path.replace("\\", "/")
-        rel_src = src[len(dirname) + 1:]
-        rel_url = rel_from_url(f.url, dirname)
-        if "/" not in rel_src:
+        rel_src = f.src_uri[len(dirname) + 1:]
+        rel_url = f.url_relative_to(index)
+        subdir, separator, _ = rel_src.partition("/")
+        if separator:
+            subdirs.setdefault(subdir, rel_url)
+        else:
             title = f.name.replace("_", " ").replace("-", " ")
             topfiles.append((title, rel_url))
-        else:
-            sub = rel_src.split("/")[0]
-            if sub in seen or sub == "原始材料":
-                continue
-            seen.add(sub)
-            first = None
-            for sf in sorted(
-                (x for x in notes if x.src_path.replace("\\", "/").startswith(dirname + "/" + sub + "/")),
-                key=file_sort_key,
-            ):
-                first = rel_from_url(sf.url, dirname)
-                break
-            subdirs.append((sub, first))
 
-    # 顶层文件排序：学习路线 / 清单 / 入门 类优先，其余按文件名
-    priority_kw = ("学习路线", "清单", "入门", "目录", "总览")
-    topfiles.sort(key=lambda t: (0 if any(k in t[0] for k in priority_kw) else 1, t[0]))
-    entries = subdirs + topfiles
+    priority_kw = ("学习路线", "清单", "入门", "目录", "总览", "索引")
+    featured = [entry for entry in topfiles if any(k in entry[0] for k in priority_kw)]
+    other = [entry for entry in topfiles if entry not in featured]
+    entries = [*featured, *subdirs.items(), *other]
 
-    lines = [f"# {icon} {dirname.split('/')[-1]}", ""]
-    lines.append(f"> 本课程共收录 **{len(notes)}** 篇笔记，全部内容按主题整理。")
-    lines.append("")
+    lines = [f"# {course}", ""]
+    if desc := COURSE_DESCS.get(course):
+        lines.extend([desc, ""])
+    lines.extend([f"共 **{len(notes)}** 篇笔记。", ""])
 
     if entries:
-        first_link = entries[0][1]
-        lines.append(f'<a class="md-button md-button--primary" href="{first_link}">🚀 从第一篇开始</a>')
-        lines.append("")
-        lines.append("## 📑 快速入口")
-        lines.append("")
-        lines.append('<div class="course-list">')
-        lines.append("")
+        lines.extend(["## 快速入口", "", '<div class="course-list">'])
         for title, rel in entries:
-            lines.append(f'<p><a href="{rel}"><strong>{title}</strong></a></p>')
-        lines.append("")
+            lines.append(f'<p><a href="{escape(rel)}"><strong>{escape(title)}</strong></a></p>')
         lines.append("</div>")
-        lines.append("")
 
-    lines.append("---")
-    lines.append("")
-    lines.append("> 💡 左侧导航栏可按章节浏览全部笔记，顶部支持全文搜索。")
-    lines.append("")
     return "\n".join(lines)
 
 
