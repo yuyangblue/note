@@ -1,10 +1,8 @@
-# 2026-10-31：Unix I/O
+# 第 10 章 Unix I/O
 
-相关已有笔记：`io/10.6.md` 至 `io/10.10.md`。
+## 10.6
 
-图片来源：`D:\29469\Documents\notes\计算机系统导论\作业\figures`。
-
-### Pasted image 20261031001612.png
+给出下面程序的输出。
 
 ```c
 #include "csapp.h"
@@ -22,7 +20,9 @@ int main()
 }
 ```
 
-### Pasted image 20261031001627.png
+## 10.7
+
+修改下面的程序，使它用 RIO 函数从标准输入复制到标准输出，每次读取最多 `MAXBUF` 个字节。
 
 ```c
 #include "csapp.h"
@@ -39,7 +39,9 @@ int main(int argc, char **argv)
 }
 ```
 
-### Pasted image 20261031001811.png
+## 10.8
+
+编写下面的 `statcheck` 程序的一个版本，叫做 `fstatcheck`，它从命令行上取得一个描述符数字而不是文件名。
 
 ```c
 #include "csapp.h"
@@ -67,11 +69,7 @@ int main(int argc, char **argv)
 }
 ```
 
-### Pasted image 20261031001830.png
-
-编写下图中 `statcheck` 程序的一个版本，叫做 `fstatcheck`，它从命令行上取得一个描述符数字而不是文件名。
-
-### Pasted image 20261031001903.png
+## 10.9
 
 考虑下面对习题 10.8 中的对 `fstatcheck` 程序的调用：
 
@@ -90,7 +88,9 @@ if (Fork() == 0) {  /* child */
 }
 ```
 
-### Pasted image 20261031001922.png
+## 10.10
+
+修改以下代码，使得它有个可选的命令行参数 `infile`。如果给定了 `infile`，那么复制 `infile` 到标准输出；否则像以前那样复制标准输入到标准输出。一个要求是对于两种情况，你的解答都必须使用原来的复制循环（第 9–11 行）。只允许你插入代码，而不允许更改任何已经存在的代码。
 
 ```c
 #include "csapp.h"
@@ -106,7 +106,3 @@ int main(int argc, char **argv)
         Rio_writen(STDOUT_FILENO, buf, n);
 }
 ```
-
-### Pasted image 20261031001935.png
-
-修改以下代码，使得它有个可选的命令行参数 `infile`。如果给定了 `infile`，那么复制 `infile` 到标准输出；否则像以前那样复制标准输入到标准输出。一个要求是对于两种情况，你的解答都必须使用原来的复制循环（第 9–11 行）。只允许你插入代码，而不允许更改任何已经存在的代码。
