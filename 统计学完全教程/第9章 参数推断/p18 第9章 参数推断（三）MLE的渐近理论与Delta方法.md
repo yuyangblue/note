@@ -72,14 +72,14 @@ $$M(\theta)=\int \log\frac{f(x;\theta)}{f(x;\theta_*)}f(x;\theta_*)\,dx=-D(\thet
 要把"逐点收敛"升级成"最大点收敛"，还需要两块拼图（定理 9.13 的条件）：
 
 - **一致收敛**：$\sup_\theta \lvert M_n(\theta) - M(\theta)\rvert \xrightarrow{P} 0$——否则逐点收敛可能漏掉最大点在两线之间的窄缝里溜走；
-- **可识别 + $M(\theta)$ 表现良好**：对每个 $\varepsilon > 0$，$\sup_{\lvert\theta - \theta_*\rvert \ge \varepsilon} M(\theta) < M(\theta_*)$——真值的坑是全局最深的。
+- **可识别 + $M(\theta)$ 表现良好**：对每个 $\varepsilon > 0$，$\sup_{\lvert\theta - \theta_*\rvert \ge \varepsilon} M(\theta) < M(\theta_*)$——真值处的总体目标与邻域外的目标值之间有间隙。
 
 **定理 9.13**：上述两条成立时，MLE $\widehat{\theta}_n \xrightarrow{P} \theta_*$。
 
 **证明（课本附录 9.13.1）**。记 $d_n=\sup_{\theta\in\Theta}|M_n(\theta)-M(\theta)|$。MLE 满足 $M_n(\hat\theta_n)\ge M_n(\theta_*)$，所以
 $$M(\theta_*)-M(\hat\theta_n)
 \le [M_n(\hat\theta_n)-M(\hat\theta_n)]+[M(\theta_*)-M_n(\theta_*)]
-\le 2d_n\xrightarrow P0.$$
+\le 2d_n\xrightarrow{P}0.$$
 
 任给 $\varepsilon>0$，目标分离给出 $\delta>0$，使 $\lvert\theta-\theta_*\rvert\ge\varepsilon$ 时 $M(\theta_*)-M(\theta)\ge\delta$。因此
 $$\mathbb P\bigl(\lvert\hat\theta_n-\theta_*\rvert\ge\varepsilon\bigr)
@@ -87,7 +87,7 @@ $$\mathbb P\bigl(\lvert\hat\theta_n-\theta_*\rvert\ge\varepsilon\bigr)
 
 可识别性保证真值是唯一最高点，目标分离还要求离真值一定距离以外，所有候选的目标都低一截。逐点收敛可能漏掉位置在变的尖峰。两个具体反例和数值近似最大点的证明见 [[p20 第9章 参数推断（五）M估计与Z估计#3. 相合性的三条条件|p20 §3]]。（Lecture 5，第 17–23 页）
 
-CMU L15 的例子中，第 $i$ 组有两个独立的 $N(\mu_i,\sigma^2)$ 观测，每组各有一个未知均值。最大化似然后得到 $\hat\sigma^2=(4n)^{-1}\sum_i(Y_{i1}-Y_{i2})^2$。各组差值服从 $N(0,2\sigma^2)$，所以由大数定律，$\hat\sigma^2\xrightarrow P\sigma^2/2$。这里随着组数 $n$ 增大，待估的均值个数也随之增大。
+CMU L15 的例子中，第 $i$ 组有两个独立的 $N(\mu_i,\sigma^2)$ 观测，每组各有一个未知均值。最大化似然后得到 $\hat\sigma^2=(4n)^{-1}\sum_i(Y_{i1}-Y_{i2})^2$。各组差值服从 $N(0,2\sigma^2)$，所以由大数定律，$\hat\sigma^2\xrightarrow{P}\sigma^2/2$。这里随着组数 $n$ 增大，待估的均值个数也随之增大。
 
 ## 4. 得分函数与 Fisher 信息
 
@@ -153,7 +153,7 @@ $$0=\ell_n'(\hat\theta_n)=\ell_n'(\theta_0)+\ell_n''(\tilde\theta_n)(\hat\theta_
 \qquad \sqrt n(\hat\theta_n-\theta_0)=
 \frac{n^{-1/2}\sum_i s(X_i;\theta_0)}{-n^{-1}\ell_n''(\tilde\theta_n)}.$$
 
-分子是得分的随机波动，由中心极限定理收敛到 $N(0,I(\theta_0))$。分母是局部平均曲率。相合性给出 $\tilde\theta_n\xrightarrow P\theta_0$，再用真值附近二阶导数的一致大数定律和总体曲率的连续性，得到分母依概率趋于 $I(\theta_0)>0$。由 Slutsky，$\sqrt n(\hat\theta_n-\theta_0)\rightsquigarrow N(0,1/I(\theta_0))$。
+分子是得分的随机波动，由中心极限定理收敛到 $N(0,I(\theta_0))$。分母是局部平均曲率。相合性给出 $\tilde\theta_n\xrightarrow{P}\theta_0$，再用真值附近二阶导数的一致大数定律和总体曲率的连续性，得到分母依概率趋于 $I(\theta_0)>0$。由 Slutsky，$\sqrt n(\hat\theta_n-\theta_0)\rightsquigarrow N(0,1/I(\theta_0))$。
 
 **最后换掉真值**：$I(\theta)$ 连续时 $I(\widehat{\theta}) \xrightarrow{P} I(\theta)$（相合性的直接推论），再用一次 Slutsky 得第 2 条——真值 $\theta$ 未知时也能算出 $\widehat{\text{se}}$。∎
 
@@ -240,7 +240,7 @@ $$\widehat{\text{se}}(\widehat{\psi}) = \left|g'(\widehat{p})\right|\widehat{\te
 
 **课件中的两种变换（Lecture 5，第 59、62–63 页）**。
 
-- **成功率转对数几率**。200 次中有 80 次成功，$\hat p=0.4$，$\widehat{\operatorname{logit}}=\log(2/3)\approx-0.4055$，估计标准误为 $1/\sqrt{200(0.4)(0.6)}\approx0.1443$，渐近 95% 区间约为 $[-0.6884,-0.1226]$。
+- **成功率转对数几率**。200 次中有 80 次成功，$\hat p=0.4$，$\hat\tau=\log(2/3)\approx-0.4055$，估计标准误为 $1/\sqrt{200(0.4)(0.6)}\approx0.1443$，渐近 95% 区间约为 $[-0.6884,-0.1226]$。
 - **方差转对数方差**。$X_i\sim N(0,v)$，均值 0 已知，$\hat v=n^{-1}\sum_i X_i^2$，$I(v)=1/(2v^2)$。因此 $\widehat{\mathrm{se}}(\hat v)=\hat v\sqrt{2/n}$，而 $\widehat{\mathrm{se}}(\log\hat v)=\sqrt{2/n}$。若 $n=50,\hat v=4$，两者分别为 $0.8,0.2$。在对数刻度上得到 $\log 4\pm1.96(0.2)$，对两端取指数后，得到 $v$ 的渐近 95% 区间约为 $[2.70,5.92]$。
 
 **两组 Logistic 的系数区间（Lecture 4，第 57–59、82–83 页）**。延续 [[p16 第9章 参数推断（一）矩估计与极大似然#4.3 条件似然与 Logistic 分类|p16 的两组邮件模型]]，$\hat\beta_1=\operatorname{logit}(\hat p_1)-\operatorname{logit}(\hat p_0)$。若 $0<p_j<1$，每组样本量都增大，则先由大数定律和连续映射得到相合性。再分别对两组的比例用中心极限定理和 Delta 方法。两组独立，所以作差时方差相加，得到
