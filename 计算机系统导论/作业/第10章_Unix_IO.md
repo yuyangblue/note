@@ -20,6 +20,10 @@ int main()
 }
 ```
 
+> [!note]- 答案
+>
+> fd2 = 4
+
 ## 10.7
 
 修改下面的程序，使它用 RIO 函数从标准输入复制到标准输出，每次读取最多 `MAXBUF` 个字节。
@@ -38,6 +42,23 @@ int main(int argc, char **argv)
         Rio_writen(STDOUT_FILENO, buf, n);
 }
 ```
+
+> [!note]- 答案
+>
+> ```c
+> #include "csapp.h"
+>
+> int main(){
+> 	int n;
+> 	rio_t rio;
+> 	char buf[MAXBUF];
+> 	
+> 	Rio_readinitb(&rio, STDIN_FILENO);
+> 	while((n = Rio_readnb(&rio, buf, MAXBUF)) != 0)
+> 		Rio_writen(STDOUT_FILENO, buf, n);
+> 	exit(0);
+> }
+> ```
 
 ## 10.8
 
@@ -69,6 +90,36 @@ int main(int argc, char **argv)
 }
 ```
 
+> [!note]- 答案
+>
+> ```c
+> #include "csapp.h"
+>
+> int main(int argc, char **argv){
+> 	struct stat stat;
+> 	char *type, *readok;
+> 	
+> 	if (argc != 2) {
+> 		fprintf(stderr, "usage: %s <fd>\n", argv[0]);
+> 		exit(0);
+> 	}
+> 	fstat(atoi(argv[1]), &stat);
+> 	if (S_ISREG(stat.st_mode))     
+> 		type = "regular";
+> 	else if (S_ISDIR(stat.st_mode))
+> 		type = "directory";
+> 	else
+> 		type = "other";
+> 	if ((stat.st_mode & S_IRUSR))  
+> 		readok = "yes";
+> 	else
+> 		readok = "no";
+>
+> 	printf("type: %s, read: %s\n", type, readok);
+> 	exit(0);
+> }
+> ```
+
 ## 10.9
 
 考虑下面对习题 10.8 中的对 `fstatcheck` 程序的调用：
@@ -88,6 +139,14 @@ if (Fork() == 0) {  /* child */
 }
 ```
 
+> [!note]- 答案
+>
+> ```c
+> fd = open("foo.txt", O_RDONLY, 0);
+> dup2(fd, 3);
+> close(fd);
+> ```
+
 ## 10.10
 
 修改以下代码，使得它有个可选的命令行参数 `infile`。如果给定了 `infile`，那么复制 `infile` 到标准输出；否则像以前那样复制标准输入到标准输出。一个要求是对于两种情况，你的解答都必须使用原来的复制循环（第 9–11 行）。只允许你插入代码，而不允许更改任何已经存在的代码。
@@ -106,3 +165,25 @@ int main(int argc, char **argv)
         Rio_writen(STDOUT_FILENO, buf, n);
 }
 ```
+
+> [!note]- 答案
+>
+> ```c
+> #include "csapp.h"
+>
+> int main(int argc, char **argv){
+> 	int n;
+> 	rio_t rio;
+> 	char buf[MAXLINE];
+> 	
+> 	if (argc > 1) {
+> 		int fd = Open(argv[1], O_RDONLY, 0);
+> 		Dup2(fd, STDIN_FILENO);
+> 		Close(fd);
+> 	}
+> 	Rio_readinitb(&rio, STDIN_FILENO);
+> 	while((n = Rio_readlineb(&rio, buf, MAXLINE)) != 0)
+> 		Rio_writen(STDOUT_FILENO, buf, n);
+> 	exit(0);
+> }
+> ```
