@@ -12,6 +12,8 @@
 - [[#4. 得分函数与 Fisher 信息]]
 - [[#5. 渐近正态与置信区间]]
 - [[#6. 最优性与渐近相对效率]]
+  - [[#6.1 有限样本的 Cramér–Rao 下界]]
+  - [[#6.2 渐近效率]]
 - [[#7. Delta 方法]]
 - [[#8. 多参数模型]]
 - [[#9. 参数 Bootstrap]]
@@ -194,6 +196,24 @@ $$0.7 \pm 2 \times 0.145 \ \Longrightarrow\ (0.41,\ 0.99)$$
 
 ## 6. 最优性与渐近相对效率
 
+### 6.1 有限样本的 Cramér–Rao 下界
+
+先固定样本量，问**任意无偏估计量的方差至少有多大**。设 $\theta$ 是单个未知参数，$T(X^n)$ 对关注量 $g(\theta)$ 无偏且有有限方差。记整批数据的得分为 $U_n(\theta)=\ell_n'(\theta)$，样本 Fisher 信息为 $I_n(\theta)=\operatorname{Var}_\theta(U_n)=nI(\theta)>0$。若支撑固定、真值位于参数空间内部，并且相应的积分或求和可以和求导交换，则
+$$\operatorname{Var}_\theta(T)\ge\frac{[g'(\theta)]^2}{I_n(\theta)}.$$
+
+**分子的导数从哪里来？** 因为对每个 $\theta$ 都有 $\mathbb E_\theta T=g(\theta)$，对两边求导。$T$ 是给定的样本函数，参数只出现在联合密度或质量函数 $f_n$ 中，所以 $\partial_\theta f_n=f_nU_n$ 把导数变成了 $\mathbb E_\theta(TU_n)$。得分期望为零，这就是 $\operatorname{Cov}_\theta(T,U_n)$。柯西–施瓦茨不等式给出
+$$[g'(\theta)]^2=\operatorname{Cov}_\theta(T,U_n)^2
+\le\operatorname{Var}_\theta(T)I_n(\theta).$$
+当 $T-g(\theta)=g'(\theta)U_n/I_n(\theta)$ 几乎处处成立时取等。
+
+- **正态均值，方差已知。** $X_i\sim N(\mu,\sigma^2)$ 时，$I_n(\mu)=n/\sigma^2$。样本均值对 $\mu$ 无偏且方差为 $\sigma^2/n$，恰好达到下界。若估的是 $g(\mu)=a\mu+b$，下界为 $a^2\sigma^2/n$，$a\bar X_n+b$ 同样达到下界。
+- **Poisson 来电率。** $I_n(\lambda)=n/\lambda$，因此任意对 $\lambda$ 无偏的估计量方差至少为 $\lambda/n$。$\bar X_n$ 的实际方差就是 $\lambda/n$。
+- **Bernoulli 正面概率。** 当 $0<p<1$ 时，$I_n(p)=n/[p(1-p)]$，所以 $\bar X_n$ 的实际方差 $p(1-p)/n$ 等于下界。[[p17 第9章 参数推断（二）充分统计量与指数族#5. Rao–Blackwell 定理|p17 §5]] 也从条件期望出发，由 $X_1$ 得到了同一个估计量。
+
+检查题目时先拿模型算信息，拿目标 $g$ 算导数，再判断手头的估计量是否无偏以及实际方差是否取等。正态均值的样本均值在有限样本就取等。一般的正则 MLE 则由 §5 给出 $1/I_n(\theta)$ 的大样本误差近似。关注量为 $\mu^2$ 的算例和求导的条件见[[统计相关内容讲解_整理稿|11 月 30 日课堂讲解整理稿]]。
+
+### 6.2 渐近效率
+
 **动机（一个具体比较）**：$X_1,\cdots,X_n \sim N(\theta,\sigma^2)$ 时 MLE 是 $\overline{X}_n$，另一个合理估计是样本中位数 $\widetilde{\theta}_n$。两者都相合，但
 
 $$\sqrt{n}(\overline{X}_n - \theta) \rightsquigarrow N(0, \sigma^2), \qquad \sqrt{n}(\widetilde{\theta}_n - \theta) \rightsquigarrow N\left(0, \sigma^2\frac{\pi}{2}\right)$$
@@ -206,7 +226,7 @@ $$\text{ARE}(U, T) = \frac{t^2}{u^2}$$
 
 即 $U$ 相对 $T$ 的**渐近相对效率**。读法：$U$ 要达到 $T$ 的精度，大约需要 $1/\text{ARE}$ 倍的样本。正态例子里 $\text{ARE}(\text{中位数}, \text{MLE}) = 2/\pi \approx 0.64$——中位数要凑出均值 100 个样本的精度，大约得用 157 个。
 
-**定理 9.23**：若 $\widehat{\theta}_n$ 是 MLE，$\widetilde{\theta}_n$ 是任何其他估计量，则（渐近意义下）
+**定理 9.23**：若 $\widehat{\theta}_n$ 是 MLE，$\widetilde{\theta}_n$ 是正则比较范围内的其他估计量，则（渐近意义下）
 
 $$\mathbb{V}(\widetilde{\theta}_n) \ \gtrsim\ \mathbb{V}(\widehat{\theta}_n)$$
 
