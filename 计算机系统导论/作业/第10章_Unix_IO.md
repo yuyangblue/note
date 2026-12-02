@@ -24,6 +24,8 @@ int main()
 >
 > fd2 = 4
 
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO.md#10. I/O 重定向|csapp §10.10 重定向]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO.md#9. 共享文件|csapp §10.9 共享文件]]
+
 ## 10.7
 
 修改下面的程序，使它用 RIO 函数从标准输入复制到标准输出，每次读取最多 `MAXBUF` 个字节。
@@ -59,6 +61,8 @@ int main(int argc, char **argv)
 > 	exit(0);
 > }
 > ```
+
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO.md#6. RIO 包：健壮地读写|csapp §10.6 RIO]]
 
 ## 10.8
 
@@ -120,6 +124,8 @@ int main(int argc, char **argv)
 > }
 > ```
 
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO.md#7.1 stat 与 fstat|csapp §10.7 stat]]
+
 ## 10.9
 
 考虑下面对习题 10.8 中的对 `fstatcheck` 程序的调用：
@@ -146,6 +152,8 @@ if (Fork() == 0) {  /* child */
 > dup2(fd, 3);
 > close(fd);
 > ```
+
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO.md#10. I/O 重定向|csapp §10.10 重定向]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO.md#7.1 stat 与 fstat|csapp §10.7 stat]]
 
 ## 10.10
 
@@ -187,3 +195,5 @@ int main(int argc, char **argv)
 > 	exit(0);
 > }
 > ```
+
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO.md#5.1 read 与 write|csapp §10.5 read/write]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO.md#4.1 open 与 flags|csapp §10.4 open]]

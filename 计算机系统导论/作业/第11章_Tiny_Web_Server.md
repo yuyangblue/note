@@ -191,6 +191,8 @@ D. 参考RFC2616中的HTTP/1.1标准。确定你的浏览器的HTTP请求中每�
 > | `Sec-Fetch-User: ?1`                                                           | Fetch Metadata     | `?1` = 请求由用户主动操作触发（回车/点击），区别于脚本自动发起                                                    |
 > | `Sec-Fetch-Dest: document` / `image`                                           | Fetch Metadata     | 请求结果的目标用途：`document` = 浏览器要渲染的文档；`image` = 图片资源。服务器可据此拒绝不匹配的请求                         |
 
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器.md#5. HTTP 请求格式|csapp §11.5 请求格式]]
+
 ## 11.7
 
 扩展 Tiny，使得它可以提供 MPG 视频文件，使用一个真正的浏览器来检验你的工作。
@@ -202,6 +204,8 @@ D. 参考RFC2616中的HTTP/1.1标准。确定你的浏览器的HTTP请求中每�
 >     else if (strstr(filename, ".mp4"))
 >     strcpy(filetype, "video/mp4");
 > ```
+
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器.md#2. MIME 类型：服务器告诉浏览器"这是什么"|csapp §11.2 MIME]]
 
 ## 11.8
 
@@ -220,6 +224,8 @@ D. 参考RFC2616中的HTTP/1.1标准。确定你的浏览器的HTTP请求中每�
 > }
 > ```
 
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器.md#8.3 动态响应与 CGI|csapp §11.8.3 CGI]]
+
 ## 11.9
 
 修改 Tiny，使得它服务静态内容时，使用 `malloc`、`rio_readn` 和 `rio_writen`，而不是 `mmap` 和 `rio_writen`，来拷贝被请求文件到已连接描述符。
@@ -234,6 +240,8 @@ D. 参考RFC2616中的HTTP/1.1标准。确定你的浏览器的HTTP请求中每�
 > Rio_writen(fd, srcp, filesize);
 > Free(srcp);
 > ```
+
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器.md#8.2 静态响应：serve_static|csapp §11.8.2 serve_static]]
 
 ## 11.11
 
@@ -321,6 +329,8 @@ D. 参考RFC2616中的HTTP/1.1标准。确定你的浏览器的HTTP请求中每�
 > Content-type: text/html
 >
 > Connection closed by foreign host.
+
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器.md#5. HTTP 请求格式|csapp §11.5 请求方法]]
 
 ## 11.12
 
@@ -455,6 +465,8 @@ D. 参考RFC2616中的HTTP/1.1标准。确定你的浏览器的HTTP请求中每�
 > 	    memmove(arg2, p+1, strlen(p+1)+1);
 > ```
 
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器.md#8.4 GET 传参与 QUERY_STRING|csapp §11.8.4 动态传参]]
+
 ## 11.13
 
 修改 Tiny，使得它可以干净地处理（而不是终止）在 `write` 函数试图写一个过早关闭的连接时发生的 `SIGPIPE` 信号和 `EPIPE` 错误。
@@ -482,3 +494,5 @@ D. 参考RFC2616中的HTTP/1.1标准。确定你的浏览器的HTTP请求中每�
 >     Signal(SIGCHLD, sigchld_handler);
 >     Signal(SIGPIPE, SIG_IGN);
 > ```
+
+**考点**：[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字.md#16.1 连接中的 EOF 是什么意思|csapp §11.16 连接中的 EOF]]
