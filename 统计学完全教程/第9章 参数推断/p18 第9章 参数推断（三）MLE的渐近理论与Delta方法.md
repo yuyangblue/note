@@ -113,6 +113,8 @@ $X=1$（正面）时 $s = 1/\theta$——观察到正面后，把 $\theta$ 调�
 
 $$I_n(\theta) = \sum_{i=1}^n \mathbb{V}_\theta\left(s(X_i;\theta)\right) \qquad (9.10)$$
 
+这里 $\mathbb V_\theta$ 表示在参数为 $\theta$ 的分布下取方差。固定 $\theta$ 后，观测 $X_i$ 的随机性使得分 $s(X_i;\theta)$ 发生波动，方差衡量的就是这种波动。
+
 $n=1$ 时记 $I(\theta)$。
 
 **引理 9.31**：$\mathbb{E}_\theta\left[s(X;\theta)\right] = 0$，从而 $\mathbb{V}_\theta(s) = \mathbb{E}_\theta(s^2)$。
