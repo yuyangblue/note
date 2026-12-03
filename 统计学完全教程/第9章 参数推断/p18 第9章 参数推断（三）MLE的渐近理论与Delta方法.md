@@ -31,7 +31,7 @@ p16 给出了 MLE 的五条性质（总览见 [[统计学完全教程/第9章 �
 2. $\widehat{\theta}_n$ 的分布近似是什么？——**渐近正态**（§5），工具是得分函数与 Fisher 信息（§4）；
 3. 有没有更好的估计量？——**最优性**（§6），答案：正则条件下没有。
 
-贯穿例题还是那枚硬币（$n = 10$、$S = 7$、$\widehat{\theta} = 0.7$，背景见 p16 §1.1），本篇给它算出最后三个数：标准误 $\widehat{\text{se}} \approx 0.145$、95% 置信区间 $(0.41, 0.99)$、以及 logit 变换后的区间 $(0.37, 0.90)$。
+贯穿例题还是那枚硬币（$n = 10$、$S = 7$、$\widehat{\theta} = 0.7$，背景见 p16 §1.1），本篇给它算出最后三个数：标准误 $\widehat{\text{se}} \approx 0.145$、95% 置信区间 $[0.416,0.984]$、以及 logit 变换后的区间 $[0.376,0.900]$。
 
 整套理论都是**渐近**的（$n \to \infty$），依赖第 5 章的全部工具：大数定律（[[统计学完全教程/第5章 收敛与极限/p13 第5章 收敛（上）收敛类型与大数定律.md#5. 强大数定律|p13 §5]]）、CLT（[[统计学完全教程/第5章 收敛与极限/p14 第5章 收敛（下）中心极限定理与Delta方法.md#2. 中心极限定理 CLT|p14 §2]]）、Slutsky（[[统计学完全教程/第5章 收敛与极限/p13 第5章 收敛（上）收敛类型与大数定律.md#3. 收敛的关系|p13 §3]]）与 Delta 方法（[[统计学完全教程/第5章 收敛与极限/p14 第5章 收敛（下）中心极限定理与Delta方法.md#4. Delta 方法|p14 §4]]）。读证明时把"这一步用的是第 5 章的哪个定理"认出来，证明就不再是符号堆。
 
@@ -63,13 +63,13 @@ $$D(\theta_*, \theta) = \theta_* \log\frac{\theta_*}{\theta} + (1-\theta_*)\log\
 
 $$M_n(\theta) = \frac{1}{n}\left(\ell_n(\theta) - \ell_n(\theta_*)\right)$$
 
-（减去常数 $\ell_n(\theta_*)$ 不改变最大点。）这一步是把 $\ell_n$ 换成 $M_n$ 的原因：$\ell_n$ 是 $n$ 项**之和**、随 $n$ 增大飞向 $\pm\infty$，没法谈收敛；除以 $n$ 后变成**平均**，大数定律才有用武之地。
+把总对数似然除以 $n$，得到可以用大数定律的样本平均。再减去真值处的平均对数似然，让 $M_n(\theta_*)=0$，便于比较任意候选参数和真值的差距。这两步不改变最大点，因此仍在分析同一个 MLE。真值出现在这里，是因为我们在证明算法的性质，实际求 MLE 时仍直接最大化 $\ell_n(\theta)$。
 
 由大数定律，$M_n(\theta)$ 逐点收敛到
 
 $$M(\theta)=\int \log\frac{f(x;\theta)}{f(x;\theta_*)}f(x;\theta_*)\,dx=-D(\theta_*,\theta)$$
 
-（$\ell_n(\theta)$ 是 $n$ 个 $\log f(X_i;\theta)$ 的总和，乘 $n^{-1}$ 后由 LLN 收敛到期望 $\mathbb{E}_{\theta_*}\log f(X;\theta)$；相减正是 $-D$ 的定义。）所以数据的"平均对数似然竞赛场"随 $n$ 增大越来越像固定的场地 $-D(\theta_*,\theta)$，而 $-D$ 在 $\theta = \theta_*$ 处取唯一最大值 0（可识别性保证别处严格小于 0）。**最大点应当被"吸"到 $\theta_*$**——这就是相合性的全部直觉。
+这里固定候选值 $\theta$，但所有观测都来自 $f(\cdot;\theta_*)$，所以期望是在**真值** $\theta_*$ 下取的。对数比的分子是候选密度，分母是真密度，因此这个期望等于 KL 散度的负值。可识别性保证 $\theta_*$ 是 $M$ 的唯一最高点。要判断样本最高点是否靠近它，还需控制整条样本曲线。
 
 要把"逐点收敛"升级成"最大点收敛"，还需要两块拼图（定理 9.13 的条件）：
 
@@ -86,6 +86,8 @@ $$M(\theta_*)-M(\hat\theta_n)
 任给 $\varepsilon>0$，目标分离给出 $\delta>0$，使 $\lvert\theta-\theta_*\rvert\ge\varepsilon$ 时 $M(\theta_*)-M(\theta)\ge\delta$。因此
 $$\mathbb P\bigl(\lvert\hat\theta_n-\theta_*\rvert\ge\varepsilon\bigr)
 \le\mathbb P\bigl(M(\theta_*)-M(\hat\theta_n)\ge\delta\bigr)\to0.$$
+
+上面的 $2d_n$ 来自两个位置：在 $\hat\theta_n$ 处，样本目标可能比总体目标高。在 $\theta_*$ 处，样本目标可能比总体目标低。每一边最多差 $d_n$。$\hat\theta_n$ 会随样本移动，所以这里需要对所有候选同时成立的误差界。
 
 可识别性保证真值是唯一最高点，目标分离还要求离真值一定距离以外，所有候选的目标都低一截。逐点收敛可能漏掉位置在变的尖峰。两个具体反例和数值近似最大点的证明见 [[p20 第9章 参数推断（五）M估计与Z估计#3. 相合性的三条条件|p20 §3]]。（Lecture 5，第 17–23 页）
 
@@ -128,6 +130,10 @@ $$I(\theta) = -\mathbb{E}_\theta\left(\frac{\partial^2 \log f(X;\theta)}{\partia
 
 （$n$ 个独立观测的得分方差直接相加，所以 $I_n = nI$——信息随样本量**线性**积累。）
 
+为什么信息也能用二阶导数算？从 $\mathbb E_\theta[s(X;\theta)]=0$ 出发对 $\theta$ 再求导。写成积分后，乘积里一项是 $s$ 的导数，另一项是密度的导数。利用 $\partial_\theta f=sf$ 得到
+$$0=\mathbb E_\theta[\partial_\theta s(X;\theta)]+\mathbb E_\theta[s(X;\theta)^2].$$
+第一项的被积函数是对数密度的二阶导数，第二项是均值为零的得分的方差。移项后就得到上面的等式。
+
 **动机（Fisher 信息在测什么）**：得分期望为零（引理 9.31），但它的**波动幅度**取决于数据对 $\theta$ 有多敏感——数据越能"暴露"参数（分布越尖、越依赖 $\theta$），单条观测的得分越舍得给大数值，方差越大，Fisher 信息越大。期望为零、方差非零：得分本质是一个**均值为零的噪声项**，这正是 §5 的证明里分子走 CLT 的原因。
 
 
@@ -157,7 +163,9 @@ $$0=\ell_n'(\hat\theta_n)=\ell_n'(\theta_0)+\ell_n''(\tilde\theta_n)(\hat\theta_
 \qquad \sqrt n(\hat\theta_n-\theta_0)=
 \frac{n^{-1/2}\sum_i s(X_i;\theta_0)}{-n^{-1}\ell_n''(\tilde\theta_n)}.$$
 
-分子是得分的随机波动，由中心极限定理收敛到 $N(0,I(\theta_0))$。分母是局部平均曲率。相合性给出 $\tilde\theta_n\xrightarrow{P}\theta_0$，再用真值附近二阶导数的一致大数定律和总体曲率的连续性，得到分母依概率趋于 $I(\theta_0)>0$。由 Slutsky，$\sqrt n(\hat\theta_n-\theta_0)\rightsquigarrow N(0,1/I(\theta_0))$。
+- **分子用中心极限定理。** 真值处的单条得分期望为零、方差为 $I(\theta_0)$。将 $n$ 条得分相加后除以 $\sqrt n$，得到极限 $N(0,I(\theta_0))$。
+- **分母用大数定律。** 分母是负曲率的样本平均。相合性给出 $\tilde\theta_n\xrightarrow{P}\theta_0$。用真值附近二阶导数的一致大数定律和总体曲率的连续性，得到分母依概率趋于 $I(\theta_0)>0$。
+- **相除用 Slutsky。** 分子除以趋向常数 $I(\theta_0)$ 的量，极限方差除以 $I(\theta_0)^2$，因此 $\sqrt n(\hat\theta_n-\theta_0)\rightsquigarrow N(0,1/I(\theta_0))$。
 
 **最后换掉真值**：$I(\theta)$ 连续时 $I(\widehat{\theta}) \xrightarrow{P} I(\theta)$（相合性的直接推论），再用一次 Slutsky 得第 2 条——真值 $\theta$ 未知时也能算出 $\widehat{\text{se}}$。∎
 
@@ -179,11 +187,13 @@ $$\mathbb{P}_\theta(\theta \in C_n) = \mathbb{P}_\theta\left(-z_{\alpha/2} \le \
 
 **注意**：这正是课本定理 6.16 的一般形式（$T_n$ 不必是 MLE，只需 $(T_n-\theta)/s_n\leadsto N(0,1)$；见 [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#5.3 基于正态的置信区间|p15 §5.3]]）。$Z_n$ 对每个 $n$ 精确正态时（如 $\sigma$ 已知的正态均值），覆盖率对每个 $n$ 精确为 $1-\alpha$；这里只有极限保证，有限样本可能明显低于 nominal 水平。
 
-硬币把链条走完：$\widehat{\text{se}} = \sqrt{1/I_n(\widehat{\theta})} = \sqrt{\widehat{\theta}(1-\widehat{\theta})/n} = \sqrt{0.7 \times 0.3 / 10} = \sqrt{0.021} \approx 0.145$。$\alpha = 0.05$ 时 $z_{\alpha/2} = 1.96 \approx 2$，95% 区间
+**硬币算例：10 次里 7 次正面。**
 
-$$0.7 \pm 2 \times 0.145 \ \Longrightarrow\ (0.41,\ 0.99)$$
+1. 用 $\hat p=0.7$ 代替信息公式里的未知 $p$，得到估计标准误 $\widehat{\mathrm{se}}=\sqrt{\hat p(1-\hat p)/10}=\sqrt{0.021}\approx0.145$。
+2. 已标准化的误差近似标准正态，取 $z_{0.025}\approx1.96$。
+3. 把标准误乘以 $1.96$，得到约 $0.284$ 的误差幅度。区间约为 $[0.416,0.984]$。
 
-——这就是报纸上"民意测验精确到一个百分点、95% 正确"的统计学身份：$\widehat{\theta} \pm 2\widehat{\text{se}}$（置信区间的正确解读见 [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#5.2 置信区间的正确解释（课本重点纠错）|p15 §5.2]]，枢轴量的思想见 [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#5.3 基于正态的置信区间|p15 §5.3]]）。精确区间与渐近区间的区分、以及渐近方法在边界数据上失效的实例见 [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#5.5 精确区间与渐近区间|p15 §5.5]]。
+这是正态近似区间。它用 $0.7$ 作为中心，同时用 $0.7$ 估计这条规则的波动。固定 $n=10$ 时的实际覆盖率可以直接用二项分布检查，见 [[p15 第6章 模型统计推断与学习#5.5 精确区间与渐近区间|p15 §5.5]]。
 
 三个标准例子（都从 $\ell''$ 出发，练"算 $I$"的手感）：
 
@@ -262,7 +272,7 @@ $$\frac{\widehat{T} - \tau}{\widehat{\text{se}}(\widehat{T})} \rightsquigarrow N
 
 $$\widehat{\text{se}}(\widehat{\psi}) = \left|g'(\widehat{p})\right|\widehat{\text{se}} = \frac{1}{0.7 \times 0.3} \times 0.145 \approx 0.690 \qquad \left(= \frac{1}{\sqrt{n\widehat{p}(1-\widehat{p})}}\right)$$
 
-95% 区间 $0.847 \pm 2 \times 0.690 = (-0.53,\ 2.23)$——在 logit 刻度上。要变回概率刻度，对两端各做一次 $e^x/(1+e^x)$：得 $(0.37,\ 0.90)$。注意它和 §5 直接算的 $(0.41, 0.99)$ **不一样**：非线性变换后区间不再对称，logit 刻度的区间端点拉回概率刻度时下端被压近 0.5、上端被压离 1。两个区间都对，只是近似发生在不同刻度上。
+在 logit 刻度上，近似 95% 区间为 $0.847\pm1.96(0.690)\approx[-0.505,2.200]$。因为 $g^{-1}(x)=1/(1+e^{-x})$ 单调递增，可以分别变换两个端点，得到概率刻度上的 $[0.376,0.900]$。这样变换不改变覆盖事件，因为 $g(p)\in[a,b]$ 等价于 $p\in[g^{-1}(a),g^{-1}(b)]$。§5 的 $[0.416,0.984]$ 来自在概率刻度直接做正态近似。两个程序的计算刻度不同，有限样本结果可以不同。
 
 - **例 9.25（logit）**：一般情形即上面的推导：$\widehat{\text{se}}(\widehat{\psi}) = \frac{1}{\sqrt{n\,\widehat{p}(1-\widehat{p})}}$，95% 区间 $\widehat{\psi} \pm \dfrac{2}{\sqrt{n\widehat{p}(1-\widehat{p})}}$。
 - **例 9.26（对数标准差）**：$X_1,\cdots,X_n \sim N(\mu,\sigma^2)$，$\mu$ 已知。$\widehat{\sigma}^2 = \frac{1}{n}\sum(X_i-\mu)^2$，$I(\sigma) = 2/\sigma^2$（对 $\log f$ 求 $\sigma$ 的两阶导可得），$\widehat{\text{se}} = \widehat{\sigma}/\sqrt{2n}$。取 $\psi = g(\sigma) = \log\sigma$，$g' = 1/\sigma$，则 $\widehat{\text{se}}(\widehat{\psi}) = \frac{1}{\sqrt{2n}}$，95% 区间 $\widehat{\psi} \pm \frac{2}{\sqrt{2n}}$——区间长度与数据完全无关，因为对数刻度把尺度参数的误差"标准化"了。
@@ -399,9 +409,9 @@ $X_1,\cdots,X_n \sim N(\mu,1)$，$T = e^\mu$。比较 Delta 方法、参数 Boot
 > **本节重点**：
 > - 相合性证明的主线：最大化 $\ell_n$ ⟺ 最大化平均版 $M_n$，LLN 把 $M_n$ 压到 $-D(\theta_*,\theta)$（硬币例：$D(0.7,0.5)\approx 0.082$，真值处最深），可识别性保证最大点唯一，一致收敛堵住"窄缝溜走"；正则条件失效（支撑依赖参数、参数在边界上）时不相合。
 > - 得分函数 = 对数似然斜率，期望为 0（归一化求导；硬币例 $s = X/\theta - (1-X)/(1-\theta)$）；Fisher 信息 = 得分的方差 = $-\mathbb{E}(\ell'')$（硬币例 $1/(\theta(1-\theta))$），衡量数据暴露参数的能力；$I_n = nI$。
-> - 渐近正态的证明 = 分子 CLT + 分母 LLN + Slutsky；由此得 $\widehat{\theta} \pm z_{\alpha/2}\widehat{\text{se}}$，$\widehat{\text{se}} = 1/\sqrt{nI(\widehat{\theta})}$（硬币例：$0.7 \pm 2\times 0.145 \to (0.41, 0.99)$）。
+> - 渐近正态的证明 = 分子 CLT + 分母 LLN + Slutsky；由此得 $\widehat{\theta} \pm z_{\alpha/2}\widehat{\text{se}}$，$\widehat{\text{se}} = 1/\sqrt{nI(\widehat{\theta})}$（硬币例：$0.7\pm1.96(0.145)\approx[0.416,0.984]$）。
 > - MLE 渐近有效（方差最小），但**以模型正确为前提**；ARE 量化两个相合估计量的效率差（中位数 vs 均值是 $2/\pi \approx 0.64$）。
-> - 关注参数 $T = g(\theta)$：同变性给点估计，Delta 方法给标准误 $\lvert g'(\widehat{\theta})\rvert\,\widehat{\text{se}}$（硬币 logit 例：$0.847 \pm 2\times 0.690$，拉回概率刻度是 $(0.37,0.90)$）；多参数版本 $I_n^{-1}$ 整矩阵进公式。
+> - 关注参数 $T = g(\theta)$：同变性给点估计，Delta 方法给标准误 $\lvert g'(\widehat{\theta})\rvert\,\widehat{\text{se}}$（硬币 logit 例：$0.847\pm1.96(0.690)$，拉回概率刻度是 $[0.376,0.900]$）；多参数版本 $I_n^{-1}$ 整矩阵进公式。
 > - 参数 Bootstrap 从 $f(x;\widehat{\theta})$ 抽样（非参数版从 $\widehat{F}_n$ 抽）；Bootstrap 易算、Delta 有闭式，互补使用。
 > - **常见坑**：忘给 ARE 写前提（模型正确）；多参数时只取 $I_n^{-1}$ 对角元而忽略协方差；对正则条件失效的模型（Uniform、边界参数）硬套定理 9.18 的正态近似。
 
