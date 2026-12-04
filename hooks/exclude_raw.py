@@ -351,6 +351,13 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
         label = text or anchor or (target.rsplit("/", 1)[-1] or "链接")
         bang = m.group("bang")
 
+        if target.lower().endswith(".canvas"):
+            canvas = wiki_resolve(target, media)
+            label = text or "打开画布"
+            if canvas is None:
+                return label
+            return f"[{label}](<{get_relative_url(canvas.url, page.file.url)}>)"
+
         if bang:  # ![[图片.png]]：按文件名找站内静态文件
             img = wiki_resolve(target, media)
             if img is None:  # 图片缺失（如被排除的原始材料）时保留原文，便于发现
