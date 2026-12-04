@@ -1,5 +1,7 @@
 # 《统计学完全教程》第9章 参数推断（三）：MLE 的渐近理论与 Delta 方法 - 笔记
 
+![[统计学完全教程/第9章 参数推断/figure/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法-导图.canvas]]
+
 > **参考来源**：课本第 9 章 9.5、9.7–9.12 节与附录 9.13.1（证明）；**18.650 视频**（B站合集 `BV1hp4y1i77w` 分P p05：MLE 相合性/渐近正态/最优性；p06 末尾：Delta 方法；课件 `03_Lectures4-5_Maximum_Likelihood.pdf`、`04_Lecture6_Method_of_Moments.pdf`，逐字稿 Lec5/Lec6）；**CMU 36-705 Lecture Notes 15–16**（渐近理论、MLE 最优性，桌面 `All of Statistics 统计部分\01_主线_Wasserman_36-705_Fall2020\LectureNotes\`，对照表见 `统计学完全教程/原始材料/CMU36-705_课程资源与章节对照.md`）。
 
 > **课堂课件**。武大刘常钰 Lecture 4 第 57–59、82–83 页和 Lecture 5 第 14–16、49–67 页。
