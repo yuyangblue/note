@@ -1,0 +1,148 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 198,
+      "text": "# 信号递送、进程组与非本地跳转\n\n第 8 章 · 异常控制流",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 267,
+      "width": 1113,
+      "height": 976,
+      "label": "一次普通信号怎样到达",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 327,
+      "width": 1079,
+      "height": 231,
+      "text": "**进程组**\n\nShell 把作业组织为进程组。Ctrl-C 通常向前台作业组发送 SIGINT。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#3.2 进程组（发送信号的目标）|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 657,
+      "width": 1079,
+      "height": 231,
+      "text": "**pending 与 blocked**\n\n待处理集合与阻塞掩码共同决定可递送信号：pending & ~blocked。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#5.2 待处理/阻塞位向量|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 37,
+      "y": 987,
+      "width": 1079,
+      "height": 231,
+      "text": "**接收后的动作**\n\n可以执行默认动作、忽略或捕获。SIGKILL 和 SIGSTOP 无法捕获、忽略或阻塞。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#4.1 接收信号的含义与三种反应|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "4e1df61d3f80279f",
+      "type": "group",
+      "x": 20,
+      "y": 1296,
+      "width": 1113,
+      "height": 775,
+      "label": "处理程序与主流程协作",
+      "color": "5"
+    },
+    {
+      "id": "cf93b66c662cbfca",
+      "type": "text",
+      "x": 37,
+      "y": 1356,
+      "width": 459,
+      "height": 330,
+      "text": "**异步信号安全**\n\n用 sigaction 安装处理程序，处理程序内部使用异步信号安全的函数。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6.7 可移植的信号处理（sigaction）|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "6f3bb138f41e6773",
+      "type": "text",
+      "x": 657,
+      "y": 1356,
+      "width": 459,
+      "height": 330,
+      "text": "**回收终止进程**\n\n同类普通信号可能合并。SIGCHLD 处理中循环 waitpid(..., WNOHANG)。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6.6 正确的信号处理（wait 循环，fork15）|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "62bdaea913d71a9f",
+      "type": "text",
+      "x": 37,
+      "y": 1716,
+      "width": 459,
+      "height": 330,
+      "text": "**消除等待竞态**\n\n先阻塞信号再检查条件。sigsuspend 可原子地换掩码并等待。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#8.2 用 sigsuspend 等待信号|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "fa92927ac17d54a1",
+      "type": "text",
+      "x": 657,
+      "y": 1716,
+      "width": 459,
+      "height": 330,
+      "text": "**非本地跳转**\n\nsetjmp 初次返回 0。longjmp 恢复有效的执行环境，使 setjmp 再返回一次。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#9.1 setjmp / longjmp 是什么|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "176ca52906b001da",
+      "type": "text",
+      "x": 37,
+      "y": 2117,
+      "width": 1079,
+      "height": 91,
+      "text": "**待处理与阻塞位向量** · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#5.2 待处理/阻塞位向量|查看正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92a448d62dc2c4af",
+      "type": "file",
+      "x": 46,
+      "y": 2220,
+      "width": 1060,
+      "height": 815,
+      "file": "计算机系统导论/CSAPP_学习笔记/图片/SIG_02_pending与blocked位向量.jpg",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "标记待处理"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "未阻塞则递送"
+    }
+  ]
+}

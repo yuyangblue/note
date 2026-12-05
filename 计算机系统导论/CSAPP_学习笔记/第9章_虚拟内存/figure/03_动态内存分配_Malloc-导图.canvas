@@ -1,0 +1,158 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 198,
+      "text": "# 堆块分配、分裂与合并\n\n第 9 章 · 虚拟内存",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 267,
+      "width": 1113,
+      "height": 696,
+      "label": "两类碎片影响空间利用率",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 327,
+      "width": 1079,
+      "height": 231,
+      "text": "**分配器目标**\n\n分配块须对齐且互不重叠。吞吐量衡量处理请求的速度，利用率衡量有效载荷相对堆大小。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#2. 性能目标：吞吐量与峰值利用率|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 657,
+      "width": 459,
+      "height": 281,
+      "text": "**内部碎片**\n\n已分配块大于有效载荷，差额可来自元数据、对齐或无法分裂的尾部。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#4. 碎片（Fragmentation）|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 657,
+      "y": 657,
+      "width": 459,
+      "height": 281,
+      "text": "**外部碎片**\n\n空闲总量够，单个连续空闲块却不够。合并相邻块可以缓解。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#4. 碎片（Fragmentation）|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "4e1df61d3f80279f",
+      "type": "group",
+      "x": 20,
+      "y": 1015,
+      "width": 1113,
+      "height": 986,
+      "label": "分配器的操作和查找组织",
+      "color": "5"
+    },
+    {
+      "id": "cf93b66c662cbfca",
+      "type": "text",
+      "x": 37,
+      "y": 1076,
+      "width": 459,
+      "height": 330,
+      "text": "**malloc 查找并分裂**\n\n加上元数据并按对齐取整，找合适块。剩余空间够组成合法空闲块才分裂。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "6f3bb138f41e6773",
+      "type": "text",
+      "x": 657,
+      "y": 1076,
+      "width": 459,
+      "height": 330,
+      "text": "**free 释放并合并**\n\n标记空闲后检查物理相邻块，边界标签可帮助定位前块。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "62bdaea913d71a9f",
+      "type": "text",
+      "x": 37,
+      "y": 1435,
+      "width": 459,
+      "height": 281,
+      "text": "**显式空闲链表**\n\n只连空闲块，减少扫描范围，空闲块须留出链指针空间。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#8. 显式空闲链表（教材 9.9.13，20 讲）|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "fa92927ac17d54a1",
+      "type": "text",
+      "x": 657,
+      "y": 1435,
+      "width": 459,
+      "height": 281,
+      "text": "**分离空闲链表**\n\n按大小类组织空闲块，从合适的类优先查找。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#9. 分离空闲链表（教材 9.9.14，20 讲）|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "fd2e1ca2bd32ef48",
+      "type": "text",
+      "x": 37,
+      "y": 1745,
+      "width": 1079,
+      "height": 231,
+      "text": "**追踪回收**\n\n标记清扫从根对象追踪引用并清扫未标记块。C 手动分配程序通常自行管理对象生命周期。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#10. 垃圾收集（教材 9.10，20 讲）|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "176ca52906b001da",
+      "type": "text",
+      "x": 37,
+      "y": 2048,
+      "width": 1079,
+      "height": 91,
+      "text": "**边界标签让相邻空闲块可以合并** · [[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|查看正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92a448d62dc2c4af",
+      "type": "file",
+      "x": 46,
+      "y": 2150,
+      "width": 1060,
+      "height": 815,
+      "file": "计算机系统导论/CSAPP_学习笔记/图片/MALLOC_13_边界标签.jpg",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "块内部"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "块之间"
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 198,
+      "text": "# Unix I/O、短计数和描述符共享\n\n第 10 章 · 系统级 I/O",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 267,
+      "width": 1113,
+      "height": 927,
+      "label": "一次基本读写",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 327,
+      "width": 1079,
+      "height": 231,
+      "text": "**open**\n\n打开路径并返回进程内描述符。flags 可指定读写模式、创建、截断或追加。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4.1 open 与 flags|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 657,
+      "width": 1079,
+      "height": 231,
+      "text": "**read / write**\n\n返回实际传输字节数，可能少于请求。请求长度为正时 read 返回 0 表示 EOF，−1 表示错误。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#5.1 read 与 write|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 37,
+      "y": 987,
+      "width": 1079,
+      "height": 181,
+      "text": "**close**\n\n释放当前描述符引用。其他引用仍可继续使用该打开文件表项。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4.3 close 与\"永远检查返回值\"|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "4e1df61d3f80279f",
+      "type": "group",
+      "x": 20,
+      "y": 1246,
+      "width": 1113,
+      "height": 746,
+      "label": "共享偏移怎样产生",
+      "color": "5"
+    },
+    {
+      "id": "cf93b66c662cbfca",
+      "type": "text",
+      "x": 37,
+      "y": 1307,
+      "width": 1079,
+      "height": 231,
+      "text": "**内核三张表**\n\n描述符表指向打开文件表项，再指向文件对象。当前偏移存于打开文件表项。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9.1 内核的三张表|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "6f3bb138f41e6773",
+      "type": "text",
+      "x": 37,
+      "y": 1637,
+      "width": 459,
+      "height": 330,
+      "text": "**两次独立 open**\n\n各有打开文件表项，即使是同一文件，读写位置也独立。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9.2 两个描述符通过不同表项共享一个文件|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "62bdaea913d71a9f",
+      "type": "text",
+      "x": 657,
+      "y": 1637,
+      "width": 459,
+      "height": 330,
+      "text": "**fork 与 dup2**\n\n继承或复制得到同一打开文件表项的引用，共享偏移。dup2 可重定向输出。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#10.1 dup2 函数|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "806ba4b14eacb2dc",
+      "type": "group",
+      "x": 20,
+      "y": 2044,
+      "width": 1113,
+      "height": 725,
+      "label": "接口选择与辅助操作",
+      "color": "3"
+    },
+    {
+      "id": "19bfa964a28fe028",
+      "type": "text",
+      "x": 37,
+      "y": 2105,
+      "width": 459,
+      "height": 330,
+      "text": "**RIO**\n\nrio_readn / rio_writen 可循环处理短计数。缓冲输入可按行或给定字节数读取。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#6.1 两类 RIO 函数|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "8ed49cf5f3d0c9ee",
+      "type": "text",
+      "x": 657,
+      "y": 2105,
+      "width": 459,
+      "height": 330,
+      "text": "**标准 I/O**\n\nFILE 流支持格式化和缓冲。网络程序通常需要更直接地控制读写边界。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#12.4 选择规则 G1/G2/G3|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "f66ada18240b4bd3",
+      "type": "text",
+      "x": 37,
+      "y": 2464,
+      "width": 459,
+      "height": 281,
+      "text": "**文件元数据**\n\nstat 按路径查，fstat 按描述符查。st_mode 包含类型和权限。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#7.1 stat 与 fstat|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "62607ca629fbc553",
+      "type": "text",
+      "x": 657,
+      "y": 2464,
+      "width": 459,
+      "height": 281,
+      "text": "**遍历目录**\n\n用 opendir 打开目录流，readdir 取各项，最后 closedir。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#8. 读取目录内容|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "176ca52906b001da",
+      "type": "text",
+      "x": 37,
+      "y": 2816,
+      "width": 1079,
+      "height": 91,
+      "text": "**fork 后的描述符引用关系** · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9.3 fork 之后的文件共享|查看正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92a448d62dc2c4af",
+      "type": "file",
+      "x": 46,
+      "y": 2919,
+      "width": 1060,
+      "height": 815,
+      "file": "计算机系统导论/CSAPP_学习笔记/图片/IO_10_fork后共享refcnt.png",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "取得 fd"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "释放引用"
+    },
+    {
+      "id": "b90b6d3c11910a19",
+      "fromNode": "cf93b66c662cbfca",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "6f3bb138f41e6773",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "5",
+      "label": "偏移独立"
+    },
+    {
+      "id": "5205f41de6725620",
+      "fromNode": "cf93b66c662cbfca",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "62bdaea913d71a9f",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "5",
+      "label": "偏移共享"
+    }
+  ]
+}

@@ -1,0 +1,190 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 198,
+      "text": "# 实例化翻译、缺页与 mmap\n\n第 9 章 · 虚拟内存",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 267,
+      "width": 1113,
+      "height": 828,
+      "label": "简化系统的一次读访问",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 327,
+      "width": 1079,
+      "height": 181,
+      "text": "**拆分虚拟地址**\n\n按给定页大小分出 VPO 和 VPN，笔记用 0x03D4 作手算算例。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.6 手算示例 虚拟地址 $0x03D4$|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 608,
+      "width": 1079,
+      "height": 181,
+      "text": "**比较 TLB 项**\n\n用 VPN 选 TLB 组并比较标记。命中取得 PPN，否则查页表。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.2 TLB|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 37,
+      "y": 888,
+      "width": 1079,
+      "height": 181,
+      "text": "**访问 L1 缓存**\n\n合成物理地址后，用 tag、index 和 offset 取得块内字节。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.4 L1 缓存|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "4e1df61d3f80279f",
+      "type": "group",
+      "x": 20,
+      "y": 1147,
+      "width": 1113,
+      "height": 366,
+      "label": "处理器与 Linux 的分工",
+      "color": "5"
+    },
+    {
+      "id": "cf93b66c662cbfca",
+      "type": "text",
+      "x": 37,
+      "y": 1207,
+      "width": 459,
+      "height": 281,
+      "text": "**Core i7 的 VIPT**\n\n先用页内偏移选 L1 缓存组，再用物理标记判断命中。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2.4 一个巧妙的加速：虚拟索引、物理标记|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "6f3bb138f41e6773",
+      "type": "text",
+      "x": 657,
+      "y": 1207,
+      "width": 459,
+      "height": 281,
+      "text": "**Linux 缺页处理**\n\n内核找虚拟内存区域、核查访问权限，再按映射类型补页或报错。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#3.3 缺页异常处理|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "806ba4b14eacb2dc",
+      "type": "group",
+      "x": 20,
+      "y": 1566,
+      "width": 1113,
+      "height": 696,
+      "label": "两种内存映射",
+      "color": "3"
+    },
+    {
+      "id": "19bfa964a28fe028",
+      "type": "text",
+      "x": 37,
+      "y": 1626,
+      "width": 1079,
+      "height": 181,
+      "text": "**mmap**\n\n将虚拟地址范围关联到文件或匿名对象，物理页可用到时再建立。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.5 用户态 mmap API|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "8ed49cf5f3d0c9ee",
+      "type": "text",
+      "x": 37,
+      "y": 1906,
+      "width": 459,
+      "height": 330,
+      "text": "**共享映射**\n\n其他相应映射可以观察共享页的修改，文件映射按系统规则回写。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.2 共享对象|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "f66ada18240b4bd3",
+      "type": "text",
+      "x": 657,
+      "y": 1906,
+      "width": 459,
+      "height": 330,
+      "text": "**私有映射**\n\n初期可以共用物理页，写入时复制。fork 常用类似机制保存彼此独立的视图。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.3 私有对象与写时复制（COW）|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "176ca52906b001da",
+      "type": "text",
+      "x": 37,
+      "y": 2308,
+      "width": 1079,
+      "height": 91,
+      "text": "**Core i7 端到端地址翻译** · [[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2.2 端到端地址转换|查看正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92a448d62dc2c4af",
+      "type": "file",
+      "x": 46,
+      "y": 2410,
+      "width": 1060,
+      "height": 815,
+      "file": "计算机系统导论/CSAPP_学习笔记/图片/VMS_05_Corei7端到端转换.jpg",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "查映射"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "读目标字节"
+    },
+    {
+      "id": "b90b6d3c11910a19",
+      "fromNode": "19bfa964a28fe028",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "8ed49cf5f3d0c9ee",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "3",
+      "label": "修改可共享"
+    },
+    {
+      "id": "5205f41de6725620",
+      "fromNode": "19bfa964a28fe028",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f66ada18240b4bd3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "3",
+      "label": "写时复制"
+    }
+  ]
+}

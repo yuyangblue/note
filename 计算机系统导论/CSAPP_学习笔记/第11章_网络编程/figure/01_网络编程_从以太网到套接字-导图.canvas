@@ -1,0 +1,190 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 198,
+      "text": "# 从以太网到 TCP 套接字\n\n第 11 章 · 网络编程",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 267,
+      "width": 1113,
+      "height": 927,
+      "label": "数据的逐层交付",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 327,
+      "width": 1079,
+      "height": 231,
+      "text": "**以太网帧**\n\n局域网交换机按 MAC 地址转发，一个路由跳后可更换链路层封装。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#6.3 网桥与交换机：按地址选择性转发|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 657,
+      "width": 1079,
+      "height": 181,
+      "text": "**IP 数据报**\n\n路由器依目的 IP 转发。IP 尽力交付，可能丢包或乱序。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#9.1 IP：尽力而为|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 37,
+      "y": 938,
+      "width": 1079,
+      "height": 231,
+      "text": "**TCP 与 UDP**\n\nTCP 提供可靠有序字节流。UDP 保留数据报边界，应用按需处理交付和顺序。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#9. IP、UDP、TCP：保证的层级|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "4e1df61d3f80279f",
+      "type": "group",
+      "x": 20,
+      "y": 1246,
+      "width": 1113,
+      "height": 366,
+      "label": "通信端点",
+      "color": "5"
+    },
+    {
+      "id": "cf93b66c662cbfca",
+      "type": "text",
+      "x": 37,
+      "y": 1307,
+      "width": 459,
+      "height": 281,
+      "text": "**连接四元组**\n\nTCP 连接由源和目的 IP、端口共同标识。接口中的端口按网络字节序存放。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#12.3 四元组才是一条连接|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "6f3bb138f41e6773",
+      "type": "text",
+      "x": 657,
+      "y": 1307,
+      "width": 459,
+      "height": 281,
+      "text": "**getaddrinfo**\n\n把主机和服务转为候选地址，让 socket、connect 或 bind 能使用。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#14. getaddrinfo：不要手填地址|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "806ba4b14eacb2dc",
+      "type": "group",
+      "x": 20,
+      "y": 1665,
+      "width": 1113,
+      "height": 696,
+      "label": "连接的两侧",
+      "color": "3"
+    },
+    {
+      "id": "19bfa964a28fe028",
+      "type": "text",
+      "x": 37,
+      "y": 1725,
+      "width": 459,
+      "height": 281,
+      "text": "**客户端 fd**\n\nsocket 创建 fd，connect 发起连接，成功后这个 fd 可读写。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#13.3 每个调用各自做什么|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "8ed49cf5f3d0c9ee",
+      "type": "text",
+      "x": 657,
+      "y": 1725,
+      "width": 459,
+      "height": 281,
+      "text": "**服务端监听 fd**\n\nsocket、bind、listen 准备监听。accept 返回新的已连接 fd。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#13.4 监听 fd 与连接 fd 为什么要分开|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "f66ada18240b4bd3",
+      "type": "text",
+      "x": 37,
+      "y": 2105,
+      "width": 1079,
+      "height": 231,
+      "text": "**应用 I/O**\n\n两端通过已连接描述符交换字节。服务端可继续用监听 fd 等待其他连接。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#13.5 一次完整的事务|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "176ca52906b001da",
+      "type": "text",
+      "x": 37,
+      "y": 2407,
+      "width": 1079,
+      "height": 91,
+      "text": "**监听描述符与已连接描述符** · [[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#13.4 监听 fd 与连接 fd 为什么要分开|查看正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92a448d62dc2c4af",
+      "type": "file",
+      "x": 46,
+      "y": 2509,
+      "width": 1060,
+      "height": 646,
+      "file": "计算机系统导论/CSAPP_学习笔记/图片/NET_18_accept三步图示.png",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "跨网络转发"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "传输层交付"
+    },
+    {
+      "id": "b90b6d3c11910a19",
+      "fromNode": "19bfa964a28fe028",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f66ada18240b4bd3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "3",
+      "label": "connect"
+    },
+    {
+      "id": "5205f41de6725620",
+      "fromNode": "8ed49cf5f3d0c9ee",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f66ada18240b4bd3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "3",
+      "label": "accept"
+    }
+  ]
+}

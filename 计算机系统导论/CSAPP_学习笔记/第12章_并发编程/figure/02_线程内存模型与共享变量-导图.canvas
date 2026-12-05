@@ -1,0 +1,139 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 198,
+      "text": "# 线程的变量实例与共享判定\n\n第 12 章 · 并发编程",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 267,
+      "width": 1113,
+      "height": 976,
+      "label": "用实际对象判断共享",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 327,
+      "width": 1079,
+      "height": 231,
+      "text": "**存储区域**\n\n线程各有栈与寄存器，共享进程虚拟地址空间及其中的堆、全局和静态对象。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/02_线程内存模型与共享变量#2. 线程内存模型|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 657,
+      "width": 1079,
+      "height": 231,
+      "text": "**变量实例**\n\n自动局部变量随调用产生实例，函数内 static 对象维持同一静态实例。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/02_线程内存模型与共享变量#3. 变量实例到内存的映射|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 37,
+      "y": 987,
+      "width": 1079,
+      "height": 231,
+      "text": "**引用关系**\n\n多个线程能访问同一实例时，该实例共享。传递一个栈对象的地址也会产生共享。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/02_线程内存模型与共享变量#1. 共享的判据|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "4e1df61d3f80279f",
+      "type": "group",
+      "x": 20,
+      "y": 1296,
+      "width": 1113,
+      "height": 415,
+      "label": "sharing.c 的两种情形",
+      "color": "5"
+    },
+    {
+      "id": "cf93b66c662cbfca",
+      "type": "text",
+      "x": 37,
+      "y": 1356,
+      "width": 459,
+      "height": 330,
+      "text": "**指针指向同一实例**\n\n多个线程经指针访问同一个数组时，该数组实例共享。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/02_线程内存模型与共享变量#4. 例：sharing.c 逐变量判定|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "6f3bb138f41e6773",
+      "type": "text",
+      "x": 657,
+      "y": 1356,
+      "width": 459,
+      "height": 330,
+      "text": "**同名局部变量**\n\n普通局部变量可以每次调用各有一份。只有共享可变实例的访问才互相影响。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/02_线程内存模型与共享变量#5. 从共享到竞态|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "176ca52906b001da",
+      "type": "text",
+      "x": 37,
+      "y": 1758,
+      "width": 1079,
+      "height": 91,
+      "text": "**进程内的各线程栈与共享区域** · [[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/02_线程内存模型与共享变量#2. 线程内存模型|查看正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92a448d62dc2c4af",
+      "type": "file",
+      "x": 46,
+      "y": 1860,
+      "width": 1060,
+      "height": 501,
+      "file": "计算机系统导论/CSAPP_学习笔记/图片/CON_02_多线程内存布局.png",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "数变量实例"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "追引用"
+    },
+    {
+      "id": "b90b6d3c11910a19",
+      "fromNode": "cf93b66c662cbfca",
+      "fromSide": "right",
+      "fromEnd": "none",
+      "toNode": "6f3bb138f41e6773",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5",
+      "label": "对照"
+    }
+  ]
+}

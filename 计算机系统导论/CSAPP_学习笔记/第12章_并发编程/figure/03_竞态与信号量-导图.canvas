@@ -1,0 +1,160 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 198,
+      "text": "# 丢更新、进度图与信号量\n\n第 12 章 · 并发编程",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 267,
+      "width": 1113,
+      "height": 976,
+      "label": "两个自增为何会丢失一次",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 327,
+      "width": 1079,
+      "height": 231,
+      "text": "**共享计数器**\n\n两个线程各加一百万次，预期总数 200 万。未同步访问会发生数据竞争。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/03_竞态与信号量#1. badcnt.c：两个线程各加一百万次|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 657,
+      "width": 1079,
+      "height": 231,
+      "text": "**读、改、写**\n\n教材用 load、加一和 store 表示 cnt++。线程内顺序固定，线程间可交错。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/03_竞态与信号量#2. cnt++ 的三条机器指令|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 37,
+      "y": 987,
+      "width": 1079,
+      "height": 231,
+      "text": "**进度图**\n\n若两个线程同时先读出 0，再各自写 1，最后是 1。进度图用轨迹表示这种交错。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/03_竞态与信号量#4. 进度图：把交错画成轨迹|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "4e1df61d3f80279f",
+      "type": "group",
+      "x": 20,
+      "y": 1296,
+      "width": 1113,
+      "height": 646,
+      "label": "用同一信号量保护临界区",
+      "color": "5"
+    },
+    {
+      "id": "cf93b66c662cbfca",
+      "type": "text",
+      "x": 37,
+      "y": 1356,
+      "width": 1079,
+      "height": 231,
+      "text": "**互斥信号量**\n\n把 mutex 初始化为 1。所有线程用同一把锁保护共享计数的读改写。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/03_竞态与信号量#8. goodcnt.c：用互斥锁修好它|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "6f3bb138f41e6773",
+      "type": "text",
+      "x": 37,
+      "y": 1686,
+      "width": 459,
+      "height": 231,
+      "text": "**P 操作**\n\n计数大于 0 时原子减 1，否则等待。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/03_竞态与信号量#6. 信号量：P 与 V|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "62bdaea913d71a9f",
+      "type": "text",
+      "x": 657,
+      "y": 1686,
+      "width": 459,
+      "height": 231,
+      "text": "**V 操作**\n\n退出后原子加 1，使等待者可继续竞争可用令牌。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/03_竞态与信号量#6. 信号量：P 与 V|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "176ca52906b001da",
+      "type": "text",
+      "x": 37,
+      "y": 1989,
+      "width": 1079,
+      "height": 91,
+      "text": "**进度图中的临界区和不安全区域** · [[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/03_竞态与信号量#5. 临界区与不安全区域|查看正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92a448d62dc2c4af",
+      "type": "file",
+      "x": 93,
+      "y": 2091,
+      "width": 967,
+      "height": 904,
+      "file": "计算机系统导论/CSAPP_学习笔记/图片/CON_06_临界区与不安全区域.png",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "展开操作"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "发生交错"
+    },
+    {
+      "id": "b90b6d3c11910a19",
+      "fromNode": "cf93b66c662cbfca",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "6f3bb138f41e6773",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "5",
+      "label": "进入前"
+    },
+    {
+      "id": "5205f41de6725620",
+      "fromNode": "cf93b66c662cbfca",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "62bdaea913d71a9f",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "5",
+      "label": "退出后"
+    }
+  ]
+}

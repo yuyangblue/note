@@ -1,0 +1,180 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 198,
+      "text": "# 有界缓冲区、读者写者与线程池\n\n第 12 章 · 并发编程",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 267,
+      "width": 1113,
+      "height": 696,
+      "label": "有界缓冲的三个信号量",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 327,
+      "width": 1079,
+      "height": 231,
+      "text": "**资源计数与互斥**\n\n初值 mutex = 1、slots = n、items = 0。mutex 保护缓冲区索引与数据。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#4. 三个信号量的不变式与加锁顺序|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 657,
+      "width": 459,
+      "height": 281,
+      "text": "**生产者**\n\nP(slots) → P(mutex) → 写入 → V(mutex) → V(items)。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#3. sbuf：教材的有限缓冲区包|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 657,
+      "y": 657,
+      "width": 459,
+      "height": 281,
+      "text": "**消费者**\n\nP(items) → P(mutex) → 取出 → V(mutex) → V(slots)。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#3. sbuf：教材的有限缓冲区包|正文]]",
+      "color": "4"
+    },
+    {
+      "id": "4e1df61d3f80279f",
+      "type": "group",
+      "x": 20,
+      "y": 1015,
+      "width": 1113,
+      "height": 366,
+      "label": "读者和写者的准入规则",
+      "color": "5"
+    },
+    {
+      "id": "cf93b66c662cbfca",
+      "type": "text",
+      "x": 37,
+      "y": 1076,
+      "width": 459,
+      "height": 281,
+      "text": "**读者可并行**\n\n在读者优先方案中，第一个读者阻止写者进入，最后一个读者释放。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#5. 读者—写者问题|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "6f3bb138f41e6773",
+      "type": "text",
+      "x": 657,
+      "y": 1076,
+      "width": 459,
+      "height": 281,
+      "text": "**写者独占**\n\n写者等待所有读者和其他写者离开。优先策略影响另一方饥饿的风险。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#5. 读者—写者问题|正文]]",
+      "color": "5"
+    },
+    {
+      "id": "806ba4b14eacb2dc",
+      "type": "group",
+      "x": 20,
+      "y": 1434,
+      "width": 1113,
+      "height": 415,
+      "label": "把有界缓冲用于线程池",
+      "color": "3"
+    },
+    {
+      "id": "19bfa964a28fe028",
+      "type": "text",
+      "x": 37,
+      "y": 1494,
+      "width": 459,
+      "height": 330,
+      "text": "**主线程收连接**\n\n主线程 accept 后把 connfd 放进有界队列。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#6. 预线程化并发服务器|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "8ed49cf5f3d0c9ee",
+      "type": "text",
+      "x": 657,
+      "y": 1494,
+      "width": 459,
+      "height": 330,
+      "text": "**固定工作线程**\n\n工作线程取出 connfd、执行 echo 并关闭连接。pthread_once 可让初始化只执行一次。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#7. echo_cnt 与 pthread_once|正文]]",
+      "color": "3"
+    },
+    {
+      "id": "176ca52906b001da",
+      "type": "text",
+      "x": 37,
+      "y": 1896,
+      "width": 1079,
+      "height": 91,
+      "text": "**有界缓冲区分发连接** · [[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#6. 预线程化并发服务器|查看正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92a448d62dc2c4af",
+      "type": "file",
+      "x": 46,
+      "y": 1998,
+      "width": 1060,
+      "height": 482,
+      "file": "计算机系统导论/CSAPP_学习笔记/图片/CON_08_预线程化服务器.png",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "先预留空槽"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "先预留数据"
+    },
+    {
+      "id": "b90b6d3c11910a19",
+      "fromNode": "cf93b66c662cbfca",
+      "fromSide": "right",
+      "fromEnd": "none",
+      "toNode": "6f3bb138f41e6773",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5",
+      "label": "互斥"
+    },
+    {
+      "id": "5205f41de6725620",
+      "fromNode": "19bfa964a28fe028",
+      "fromSide": "right",
+      "fromEnd": "none",
+      "toNode": "8ed49cf5f3d0c9ee",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3",
+      "label": "队列交接"
+    }
+  ]
+}

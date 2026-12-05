@@ -1,0 +1,120 @@
+{
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 37,
+      "y": 22,
+      "width": 1079,
+      "height": 245,
+      "text": "# 第 12 章 · 并发编程\n\n从选择服务器结构开始，沿共享实例、竞态和同步走到资源调度与失效场景。",
+      "color": "4"
+    },
+    {
+      "id": "b428766a5771694e",
+      "type": "group",
+      "x": 20,
+      "y": 313,
+      "width": 1113,
+      "height": 1369,
+      "label": "全章主线",
+      "color": "4"
+    },
+    {
+      "id": "791c35e75f01d72a",
+      "type": "text",
+      "x": 37,
+      "y": 374,
+      "width": 1079,
+      "height": 222,
+      "text": "**并发服务器方式**\n\n进程、事件和线程在隔离、通信、状态管理和资源成本上不同。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/01_并发服务器的三种方式#3. 三种并发思路概览|正文]] · [[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/figure/01_并发服务器的三种方式-导图.canvas|小节 Canvas]]",
+      "color": "4"
+    },
+    {
+      "id": "96d6fbb4850a04d6",
+      "type": "text",
+      "x": 37,
+      "y": 694,
+      "width": 1079,
+      "height": 222,
+      "text": "**线程与变量实例**\n\n从实际实例和引用关系判定共享。线程栈对象也可以跨线程访问。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/02_线程内存模型与共享变量#1. 共享的判据|正文]] · [[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/figure/02_线程内存模型与共享变量-导图.canvas|小节 Canvas]]",
+      "color": "4"
+    },
+    {
+      "id": "f9ecd423a50616b3",
+      "type": "text",
+      "x": 37,
+      "y": 1015,
+      "width": 1079,
+      "height": 222,
+      "text": "**竞态与信号量**\n\n进度图解释交错，用 P/V 保护临界区。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/03_竞态与信号量#6. 信号量：P 与 V|正文]] · [[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/figure/03_竞态与信号量-导图.canvas|小节 Canvas]]",
+      "color": "4"
+    },
+    {
+      "id": "ae155b7d641f0fbe",
+      "type": "text",
+      "x": 37,
+      "y": 1336,
+      "width": 459,
+      "height": 321,
+      "text": "**信号量的应用**\n\n用互斥与资源计数协调有界缓冲区、读者写者与线程池。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/04_信号量的应用_生产者消费者与读者写者#2. 生产者—消费者问题|正文]] · [[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/figure/04_信号量的应用_生产者消费者与读者写者-导图.canvas|小节 Canvas]]",
+      "color": "4"
+    },
+    {
+      "id": "ebf8ecb042ab2244",
+      "type": "text",
+      "x": 657,
+      "y": 1336,
+      "width": 459,
+      "height": 321,
+      "text": "**线程安全与死锁**\n\n核对函数内部状态、传参生命周期与多锁获取顺序。\n\n[[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/05_线程安全与死锁#8. 死锁|正文]] · [[计算机系统导论/CSAPP_学习笔记/第12章_并发编程/figure/05_线程安全与死锁-导图.canvas|小节 Canvas]]",
+      "color": "4"
+    }
+  ],
+  "edges": [
+    {
+      "id": "21fc9c955dec8fbd",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "选线程后"
+    },
+    {
+      "id": "bf60c76999a02178",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "f9ecd423a50616b3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "共享可变数据"
+    },
+    {
+      "id": "b90b6d3c11910a19",
+      "fromNode": "f9ecd423a50616b3",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "ae155b7d641f0fbe",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "调度资源"
+    },
+    {
+      "id": "5205f41de6725620",
+      "fromNode": "f9ecd423a50616b3",
+      "fromSide": "bottom",
+      "fromEnd": "none",
+      "toNode": "ebf8ecb042ab2244",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "color": "4",
+      "label": "检查失效"
+    }
+  ]
+}
