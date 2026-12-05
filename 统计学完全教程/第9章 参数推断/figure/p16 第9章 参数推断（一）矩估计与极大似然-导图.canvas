@@ -1,168 +1,145 @@
 {
   "nodes": [
     {
-      "id": "356839f44ec8dc4d",
+      "id": "bfb7756419ae5bb0",
       "type": "text",
-      "x": 397,
-      "y": 0,
-      "width": 736,
-      "height": 173,
+      "x": 24,
+      "y": 24,
+      "width": 1088,
+      "height": 151,
       "color": "3",
-      "text": "## p16 矩估计、极大似然与数值求解\n\n用同一批数据试两种估计规则，再处理参数函数和无法直接求解的模型。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然|打开原笔记]] · [[统计学完全教程/第9章 参数推断/第9章 参数推断总览.canvas|本章总览]]"
+      "text": "## 矩估计、似然和求解\n\n用同一批数据比较两种估计规则。求解之后，再处理关注参数和复杂模型。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然|原笔记]] · [[统计学完全教程/第9章 参数推断/第9章 参数推断总览.canvas|章节总览]]"
     },
     {
-      "id": "91c8a3a811cde8d1",
+      "id": "e31b1c32212118c3",
       "type": "text",
-      "x": 0,
-      "y": 283,
-      "width": 440,
-      "height": 203,
-      "color": "4",
-      "text": "### 先明确估整个参数还是它的函数\n\n固定关注量后仍能让分布变化的参数，是冗余或干扰参数。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#2. 关注参数与冗余参数|p16 §2]]"
-    },
-    {
-      "id": "3a4fb135b4f4d4e0",
-      "type": "text",
-      "x": 0,
-      "y": 552,
-      "width": 440,
-      "height": 203,
-      "color": "4",
-      "text": "### 用样本矩匹配理论矩\n\n总体矩含未知参数，样本矩可直接计算。对成对观测，E[XY] 可以用来估计关联。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#3. 矩估计|p16 §3]]"
-    },
-    {
-      "id": "ce500d15161e059d",
-      "type": "text",
-      "x": 545,
-      "y": 283,
-      "width": 440,
-      "height": 203,
+      "x": 233,
+      "y": 218,
+      "width": 670,
+      "height": 172,
       "color": "5",
-      "text": "### 固定数据，比较候选参数\n\n似然把观测固定为眼前这批数据。对数是单调变换，取最大值的位置保持一致。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#4.1 似然函数|p16 §4.1]]"
+      "text": "### 10 投 7 正的共同输入\n\n设各次独立同分布，未知正面概率为 p。数据固定后，两种方法都得到估计值 0.7。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#1.1 贯穿例题：一枚不知道多偏的硬币|§1.1]]"
     },
     {
-      "id": "33bef85e31aab4a3",
+      "id": "227420dbe0338700",
+      "type": "text",
+      "x": 24,
+      "y": 478,
+      "width": 528,
+      "height": 172,
+      "color": "4",
+      "text": "### 矩估计匹配总体矩与经验矩\n\n理论矩含参数，样本矩由数据算。Bernoulli 用理论均值 p 匹配样本比例。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#3. 矩估计|§3]]"
+    },
+    {
+      "id": "d8377420aab9c72f",
+      "type": "text",
+      "x": 584,
+      "y": 478,
+      "width": 528,
+      "height": 172,
+      "color": "6",
+      "text": "### 极大似然比较候选参数\n\n固定观测，比较各候选参数给这批结果的联合密度或概率。独立样本的似然是各项的乘积。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#4.1 似然函数|§4.1]]"
+    },
+    {
+      "id": "3ef57a3945d6ae93",
+      "type": "text",
+      "x": 24,
+      "y": 738,
+      "width": 528,
+      "height": 213,
+      "color": "4",
+      "text": "### 估参数的函数可直接代入\n\n把 θ 的最大似然估计代入 g，即得 g(θ) 的最大似然估计。允许 g 多对一。\n\n$$\\widehat{g(\\theta)}_{\\mathrm{MLE}}=g(\\hat\\theta_{\\mathrm{MLE}})$$\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#5.2 同变性|§5.2]]"
+    },
+    {
+      "id": "cdb6e7b2fce58ed4",
+      "type": "text",
+      "x": 584,
+      "y": 738,
+      "width": 528,
+      "height": 172,
+      "color": "6",
+      "text": "### 内点求导，边界单独看\n\nBernoulli 的内点解是样本比例。均匀上端点的最大似然取在样本最大值处。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#4.2 三个标准例|§4.2]]"
+    },
+    {
+      "id": "bac33299d44a24af",
       "type": "file",
       "file": "统计学完全教程/原始材料/武大课件截图/p18_prob_vs_likelihood.png",
-      "x": 545,
-      "y": 552,
-      "width": 440,
-      "height": 121,
+      "x": 24,
+      "y": 1039,
+      "width": 528,
+      "height": 143,
       "color": "5"
     },
     {
-      "id": "4dfef23f8cbb1129",
+      "id": "c9c0d4bfb71809d9",
       "type": "text",
-      "x": 545,
-      "y": 739,
-      "width": 440,
-      "height": 203,
-      "color": "5",
-      "text": "### 求导后还要检查边界\n\nBernoulli 的内点解是样本比例。均匀上端点的似然在样本最大值处达到最大。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#4.2 三个标准例|p16 §4.2]]"
-    },
-    {
-      "id": "06c9a0d0cdb37167",
-      "type": "text",
-      "x": 545,
-      "y": 1008,
-      "width": 440,
-      "height": 203,
-      "color": "5",
-      "text": "### 给定特征时，用条件似然\n\nLogistic 分类把各标签的条件概率相乘。最小化负对数似然就是交叉熵训练。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#4.3 条件似然与 Logistic 分类|p16 §4.3]]"
-    },
-    {
-      "id": "fa73d0b69e8b21c3",
-      "type": "text",
-      "x": 1090,
-      "y": 283,
-      "width": 440,
-      "height": 203,
+      "x": 584,
+      "y": 1039,
+      "width": 528,
+      "height": 172,
       "color": "6",
-      "text": "### 同变性处理参数的函数\n\n先求 θ 的 MLE，再代入 g。剖面似然的证明也覆盖多对一变换。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#5.2 同变性|p16 §5.2]]"
-    },
-    {
-      "id": "c1f5bd882fa20012",
-      "type": "text",
-      "x": 1090,
-      "y": 552,
-      "width": 440,
-      "height": 233,
-      "color": "6",
-      "text": "### 数值优化看模型结构\n\nNewton 用得分曲线的切线找零。EM 交替计算隐藏组别概率，并用概率做权重更新参数。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#6. 数值方法：Newton–Raphson 与 EM|p16 §6]]"
+      "text": "### 没有显式解时用数值方法\n\nNewton 用得分的局部线性近似解零点，EM 对隐变量作条件平均再优化。\n\n[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然#6. 数值方法：Newton–Raphson 与 EM|§6]]"
     }
   ],
   "edges": [
     {
-      "id": "483bdac412187a45",
-      "fromNode": "356839f44ec8dc4d",
-      "fromSide": "left",
-      "toNode": "91c8a3a811cde8d1",
+      "id": "8b871573d0d96bf1",
+      "fromNode": "e31b1c32212118c3",
+      "fromSide": "bottom",
+      "toNode": "227420dbe0338700",
       "toSide": "top",
       "toEnd": "arrow",
+      "label": "匹配均值",
       "color": "4"
     },
     {
-      "id": "6b1c88c6854aa2e1",
-      "fromNode": "91c8a3a811cde8d1",
+      "id": "ff5446381f927683",
+      "fromNode": "e31b1c32212118c3",
       "fromSide": "bottom",
-      "toNode": "3a4fb135b4f4d4e0",
+      "toNode": "d8377420aab9c72f",
       "toSide": "top",
       "toEnd": "arrow",
-      "color": "4"
-    },
-    {
-      "id": "c4704dce5f5a3603",
-      "fromNode": "356839f44ec8dc4d",
-      "fromSide": "bottom",
-      "toNode": "ce500d15161e059d",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "color": "5"
-    },
-    {
-      "id": "842bab84e9887e2e",
-      "fromNode": "ce500d15161e059d",
-      "fromSide": "bottom",
-      "toNode": "33bef85e31aab4a3",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "color": "5",
-      "label": "看图"
-    },
-    {
-      "id": "8f3a3bf8ec509b70",
-      "fromNode": "33bef85e31aab4a3",
-      "fromSide": "bottom",
-      "toNode": "4dfef23f8cbb1129",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "color": "5"
-    },
-    {
-      "id": "2a3aeb94d0f45702",
-      "fromNode": "4dfef23f8cbb1129",
-      "fromSide": "bottom",
-      "toNode": "06c9a0d0cdb37167",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "color": "5"
-    },
-    {
-      "id": "3d839e8f21d33ede",
-      "fromNode": "356839f44ec8dc4d",
-      "fromSide": "right",
-      "toNode": "fa73d0b69e8b21c3",
-      "toSide": "top",
-      "toEnd": "arrow",
+      "label": "最大化似然",
       "color": "6"
     },
     {
-      "id": "92fc17c0da90e39c",
-      "fromNode": "fa73d0b69e8b21c3",
+      "id": "fca8cd88e692f594",
+      "fromNode": "d8377420aab9c72f",
       "fromSide": "bottom",
-      "toNode": "c1f5bd882fa20012",
+      "toNode": "3ef57a3945d6ae93",
       "toSide": "top",
       "toEnd": "arrow",
+      "label": "参数变换",
+      "color": "4"
+    },
+    {
+      "id": "77ff0ff839df773e",
+      "fromNode": "d8377420aab9c72f",
+      "fromSide": "bottom",
+      "toNode": "cdb6e7b2fce58ed4",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "检查最大值",
+      "color": "6"
+    },
+    {
+      "id": "7c478d563b8e6235",
+      "fromNode": "cdb6e7b2fce58ed4",
+      "fromSide": "bottom",
+      "toNode": "bac33299d44a24af",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "似然曲线示例",
+      "color": "5"
+    },
+    {
+      "id": "a96212085cb1066e",
+      "fromNode": "cdb6e7b2fce58ed4",
+      "fromSide": "bottom",
+      "toNode": "c9c0d4bfb71809d9",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "复杂模型用数值求解",
       "color": "6"
     }
   ]
