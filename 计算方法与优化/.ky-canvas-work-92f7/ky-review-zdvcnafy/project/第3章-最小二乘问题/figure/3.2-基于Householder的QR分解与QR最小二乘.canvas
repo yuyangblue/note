@@ -1,0 +1,126 @@
+{
+  "nodes": [
+    {
+      "id": "98426a0e6caa9bd3",
+      "type": "text",
+      "x": 39,
+      "y": 39,
+      "width": 1412,
+      "height": 261,
+      "text": "**3.2 基于 Householder 的 QR 分解与 QR 最小二乘**\n\n先用正交变换建出上三角结构，再根据秩决定怎样解最小二乘问题。\n\n[[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘|原笔记]] · [[计算方法与优化/第3章-最小二乘问题/第3章-最小二乘问题总览.canvas|本章总览]]",
+      "color": "5"
+    },
+    {
+      "id": "fa519ad4df830963",
+      "type": "text",
+      "x": 39,
+      "y": 347,
+      "width": 614,
+      "height": 361,
+      "text": "**构造正交基**\n\nGram–Schmidt 用投影取出新向量的正交分量。MGS 改变更新次序，改善实际的正交性。\n\n[[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#1. QR 分解的定义与 Gram–Schmidt 实现|§1]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#2. 改进的 Gram–Schmidt（MGS）|§2]]",
+      "color": "4"
+    },
+    {
+      "id": "070f40e95dbd7237",
+      "type": "text",
+      "x": 837,
+      "y": 347,
+      "width": 614,
+      "height": 361,
+      "text": "**逐列做 Householder**\n\n每一步反射剩余列向量并更新右下子块。保存反射向量和系数，就能紧凑地表示 $Q$。\n\n[[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#3. 逐步消零：Householder 实现 QR 的总思路|§3]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#4. 第 $k$ 步只动右下子块|§4]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#5. 构造 $\\widetilde H_k$：把列向量反射到 $e_1$ 方向|§5]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#6. 参数化：只存 $\\beta_k$ 和 $v_k'$|§6]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#7. 不显式构造 $H_k$：更新公式与紧凑存储|§7]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#8. 算例：第一步走一遍|§8]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#9. 还原 $Q$ 与 $R$|§9]]"
+    },
+    {
+      "id": "7c7c5d8aa73807a5",
+      "type": "text",
+      "x": 39,
+      "y": 831,
+      "width": 1412,
+      "height": 310,
+      "text": "**满列秩最小二乘**\n\n用 $Q^T$ 变换 $Ax-b$，残差范数保持不变。前 $n$ 项形成三角系统，其余项决定最小残差。 薄 QR 下解 $Rx=Q_1^Tb$。这一上三角系统的唯一解要求 $A$ 满列秩。\n\n[[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#10. 完全 QR 分解与薄 QR 分解|§10]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#11. 用 QR 解最小二乘：先把目标函数换个写法|§11]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#12. 分块展开：后 $m-n$ 项是常数|§12]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#13. 右端项 $Q^Tb$ 怎么快速算|§13]]"
+    },
+    {
+      "id": "16d1b24c83ac2674",
+      "type": "text",
+      "x": 39,
+      "y": 1264,
+      "width": 614,
+      "height": 361,
+      "text": "**稳定性与运算量**\n\nQR 直接使用正交变换。法方程形成 $A^TA$，满列秩时二范数条件数变成 $\\kappa_2(A)^2$。\n\n[[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#14. 运算量|§14]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#15. QR 与法方程：条件数与几何|§15]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#18. 方法地图：线性方程组求解总览|§18]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#19. 两种实现的小结|§19]]"
+    },
+    {
+      "id": "75fb1e9ed6d4c5c3",
+      "type": "text",
+      "x": 837,
+      "y": 1264,
+      "width": 614,
+      "height": 361,
+      "text": "**秩亏与列主元**\n\n通过列置换把有效秩移到左上角。先解独立部分，再用自由变量描述最小二乘通解。\n\n[[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#16. 秩亏情形（一）：问题几何与列空间视角|§16]] · [[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#17. 秩亏情形（二）：带列主元 QR 与最小二乘通解|§17]]"
+    },
+    {
+      "id": "1105c17a3cdd9c01",
+      "type": "text",
+      "x": 39,
+      "y": 1683,
+      "width": 1412,
+      "height": 250,
+      "text": "**原笔记配图**\n\n第 2 步：构造 $H_2$ 使 $\\widetilde A_1$ 的第一列转到 $\\|\\cdot\\|_2 e_1$ 方向（板书 10.20）\n\n[[计算方法与优化/第3章-最小二乘问题/3.2-基于Householder的QR分解与QR最小二乘#4. 第 $k$ 步只动右下子块|查看图的上下文]]",
+      "color": "6"
+    },
+    {
+      "id": "a6cd413f5e91db4e",
+      "type": "file",
+      "x": 158,
+      "y": 1952,
+      "width": 1172,
+      "height": 887,
+      "file": "计算方法与优化/第3章-最小二乘问题/figures/householder-step-block.jpg"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e88e2eb9b37d7d87",
+      "fromNode": "fa519ad4df830963",
+      "fromSide": "right",
+      "toNode": "070f40e95dbd7237",
+      "toSide": "left",
+      "toEnd": "none",
+      "label": "构造 Q"
+    },
+    {
+      "id": "f919975da3d67cb9",
+      "fromNode": "fa519ad4df830963",
+      "fromSide": "bottom",
+      "toNode": "7c7c5d8aa73807a5",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "得到 QR"
+    },
+    {
+      "id": "7591fe36137133f1",
+      "fromNode": "070f40e95dbd7237",
+      "fromSide": "bottom",
+      "toNode": "7c7c5d8aa73807a5",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "得到 QR"
+    },
+    {
+      "id": "ba353d5abe0ced86",
+      "fromNode": "7c7c5d8aa73807a5",
+      "fromSide": "bottom",
+      "toNode": "16d1b24c83ac2674",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "误差比较"
+    },
+    {
+      "id": "680a6db165482586",
+      "fromNode": "7c7c5d8aa73807a5",
+      "fromSide": "bottom",
+      "toNode": "75fb1e9ed6d4c5c3",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "秩亏时"
+    }
+  ]
+}
