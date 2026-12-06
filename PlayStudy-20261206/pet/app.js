@@ -2465,6 +2465,11 @@
     fx.left = fx.total;
     fx.endsAt = 0;
     fx.running = false;
+    document.querySelectorAll('.fxLen').forEach(b => {
+      const active = Number(b.dataset.min) === mins && (mode === 'break') === (mins === 5);
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
   }
   function fxRender() {
     const tEl = $('fxTime'), ph = $('fxPhase'), bar = $('fxBar');
@@ -2474,7 +2479,7 @@
     tEl.textContent = (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
     if (ph) {
       ph.textContent = fx.mode === 'break'
-        ? (fx.running ? '休息中' : '休息待命')
+        ? (fx.running ? '休息中' : (fx.left === fx.total ? '休息待命' : '休息已暂停'))
         : (fx.running ? '专注中' : (fx.left === fx.total ? '准备开始' : '已暂停'));
     }
     if (bar) {
@@ -2485,6 +2490,10 @@
       wrap.classList.toggle('on', fx.running && fx.mode !== 'break');
       wrap.classList.toggle('break', fx.mode === 'break');
     }
+    document.querySelectorAll('.fxLen').forEach(b => {
+      b.disabled = fx.running;
+      b.title = fx.running ? '先暂停，再更换时长' : '';
+    });
     if (main) {
       main.textContent = fx.running ? '暂停'
         : (fx.left === fx.total ? (fx.mode === 'break' ? '开始休息' : '开始专注') : '继续');
@@ -2550,6 +2559,7 @@
   function fxStartStop() {
     if (fx.running) {
       fxResync();                 // 先按真实时间对一次，暂停后数字才准
+      if (!fx.running) return;
       fx.running = false;
       fx.endsAt = 0;
       clearInterval(fxTimer); fxTimer = 0;
@@ -2652,12 +2662,35 @@
       const d = new Date(mon); d.setDate(mon.getDate() + i);
       wsum += focusMinsOn(ymd(d));
     }
+    const box = $('fxRecall'), input = $('fxRecallText');
+    const rounds = DB.focus || [];
+    const last = rounds[rounds.length - 1];
+    box.hidden = !(last && last.at);
+    if (!box.hidden && input.dataset.round !== String(last.at)) {
+      input.dataset.round = String(last.at);
+      input.value = last.recall || '';
+      $('fxRecallLabel').textContent = last.d + ' · ' + last.min + ' 分钟，你学会了什么？';
+      const history = $('fxRecallHistory');
+      history.textContent = '';
+      rounds.slice(0, -1).filter(r => r.recall).slice(-7).reverse().forEach(r => {
+        const line = document.createElement('li');
+        line.textContent = r.d + ' · ' + r.min + ' 分钟 · ' + r.recall;
+        history.appendChild(line);
+      });
+      history.hidden = !history.childElementCount;
+    }
     const a = $('fxToday'), b = $('fxTodayMin'), c = $('fxWeek');
     if (a) a.textContent = focusRoundsOn(today);
     if (b) b.textContent = focusMinsOn(today);
     if (c) c.textContent = wsum;
   }
   function bindFocus() {
+    const input = $('fxRecallText');
+    input.addEventListener('change', () => {
+      const round = (DB.focus || []).find(r => String(r.at) === input.dataset.round);
+      if (round) { round.recall = input.value.trim(); saveDB(); }
+    });
+    input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) input.blur(); });
     const main = $('fxMain'), reset = $('fxReset');
     if (main) main.addEventListener('click', fxStartStop);
     if (reset) reset.addEventListener('click', () => {
@@ -2669,7 +2702,6 @@
     document.querySelectorAll('.fxLen').forEach(b => {
       b.addEventListener('click', () => {
         const min = +b.dataset.min || 25;
-        document.querySelectorAll('.fxLen').forEach(x => x.classList.toggle('on', x === b));
         if (min === 5) { fxCfg.brk = 5; fxSetMode('break', 5); }
         else { fxCfg.work = min; fxSetMode('work', min); }
         fxRender();

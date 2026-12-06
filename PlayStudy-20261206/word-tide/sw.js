@@ -1,10 +1,10 @@
 /* 词潮 · 离线缓存（h 版：原子安装，完整版本才切换）
    发布顺序：先上传本版本资源与 sw.js，确认 REQUIRED 六项全部可加载且完整，
    最后再切 index.html。失败时旧 SW 和旧完整缓存都不动。 */
-var VERSION = "20261203e";
+var VERSION = "20261206a";
 var CACHE = "word-tide-" + VERSION;
 /* 回退锚点：b 是最后一个「入口版本 = 预缓存版本」的完整包；c～g 的预缓存串错版，不能当回退 */
-var PREVIOUS_CACHE = "word-tide-20261203d";
+var PREVIOUS_CACHE = "word-tide-20261203e";
 var STAGE = CACHE + "-stage";
 
 /* 入口与 app/styles 必须同版本。这两个串以前是手写的，停在 b 版没跟上，

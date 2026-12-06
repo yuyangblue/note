@@ -4,7 +4,7 @@
    2. 预缓存任一关键资源失败 → 本次安装失败，上一套可用缓存继续服务；
    3. activate 只清理 circuit-1024- 前缀的旧缓存，不碰同域其他应用；
    4. 入口网络优先但先验货：503/错误页/别的应用页面不更新缓存，直接回退上一份可玩入口。 */
-const VERSION = "v15";
+const VERSION = "v16";
 const PREFIX = "circuit-1024-";
 const CACHE = PREFIX + VERSION;
 const STAGE = CACHE + "-staging";

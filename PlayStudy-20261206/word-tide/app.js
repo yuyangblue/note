@@ -6684,7 +6684,7 @@
     inp.setAttribute("aria-label", "把单词拼出来");
     inp.placeholder = w.length + " 个字母";
     inp.addEventListener("keydown", function (e) {
-      if (e.key === "Enter") { e.preventDefault(); rvSpellSubmit(it); return; }
+      if (e.key === "Enter") { e.preventDefault(); if (!e.repeat && !e.isComposing) rvSpellSubmit(it); return; }
       /* 每个字母一下，音高跟着字母走，打词也有手感 */
       if (e.key && e.key.length === 1 && /[a-zA-Z]/.test(e.key)) sfx.key(e.key.toLowerCase());
     });
@@ -6749,19 +6749,19 @@
     var where = rvSpellWhere(it.it.w, v);
     /* 第一次错只提示；第二次错按「没认对」收尾，结论里会记成下次再练 */
     if (it.tries >= 2) { rvAnswer(false, it, where); return; }
-    RV.misses[it.it.w] = (RV.misses[it.it.w] || 0) + 1;
     var tip = $("rvSpellTip");
     if (tip) {
       tip.className = "spell-tip is-bad";
       tip.textContent = "差一点 · " + where + " · 再试一次";
     }
     if (inp) {
-      inp.value = "";
       inp.classList.add("is-shake");
       setTimeout(function () { inp.classList.remove("is-shake"); }, 380);
       rvFocus(inp);
+      var prefix = 0;
+      while (prefix < v.length && v[prefix] === it.it.w[prefix]) prefix++;
+      inp.setSelectionRange(prefix, inp.value.length);
     }
-    rvSpellSync(it);
   }
   function rvPaintListen(it) {
     var main = $("rvMain");
@@ -6853,12 +6853,13 @@
       /* 认对了就给两点记忆点，每天封顶；只影响图鉴，不影响战力 */
       if (memGain(2) && $("codexCount")) $("codexCount").textContent = ownedWords().length;
       el.className = "review-state is-ok";
-      el.textContent = "对 · " + it.it.w + " " + (it.it.p || "") + " " + (it.it.m || "") +
+      el.textContent = (it.tries ? "订正成功 · " : "对 · ") + it.it.w + " " + (it.it.p || "") + " " + (it.it.m || "") +
         (RV.streak >= 2 ? " · 连对 " + RV.streak : "");
     } else {
       RV.wrong++;
       RV.streak = 0;
-      if (!RV.misses[it.it.w]) { RV.misses[it.it.w] = 1; review(it.it.w, false); }
+      RV.misses[it.it.w] = 1;
+      review(it.it.w, false);
       el.className = "review-state is-bad";
       el.textContent = "不对 · " + (why ? why + " · " : "") +
         "应该是 " + it.it.w + " " + (it.it.p || "") + " " + (it.it.m || "");
@@ -6873,6 +6874,7 @@
     it.done = true;
     RV.answered++; RV.clicks++;
     RV.reveals[it.it.w] = 1;
+    RV.streak = 0;
     rvMark(it, false);
     var el = $("rvState");
     el.className = "review-state";
@@ -6908,7 +6910,7 @@
       var seen = !bad && !!(RV.reveals && RV.reveals[x.it.w]);
       var p = document.createElement("p");
       p.className = "rv-res " + (bad ? "is-again" : seen ? "is-seen" : "is-ok");
-      p.innerHTML = "<span class=\"rv-tag\">" + (bad ? "下次再练" : seen ? "看了答案" : "答对") + "</span>" +
+      p.innerHTML = "<span class=\"rv-tag\">" + (bad ? "下次再练" : seen ? "看了答案" : x.tries ? "已订正" : "答对") + "</span>" +
         "<b>" + escapeHtml(x.it.w) + "</b> " + escapeHtml(x.it.m || "") +
         "<i>" + (bad ? "更早回来" : seen ? "没算对也没算错" : "下次晚点见") + "</i>";
       box.appendChild(p);

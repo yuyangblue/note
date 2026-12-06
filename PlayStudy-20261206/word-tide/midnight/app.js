@@ -3236,7 +3236,7 @@
   var W = null, warmHandler = null;
   // 热耳词池：洗完放 store，一个轮回不重复
   function warmWord() {
-    // 生词模式：先取今天到期的，取完再用未掌握的，最后才退回 876 词
+    // 生词模式：先取今天到期的，取完再用未掌握的，最后才退回练习词库
     if (W && W.bank) {
       var due = dueWords();
       var src = due;
@@ -3275,7 +3275,7 @@
       if (!store.words.length) { toast("📒 生词本还是空的——播音时点词记几个再来"); return; }
       W.bank = !W.bank;
       W.asked = 0; W.right = 0;
-      toast(W.bank ? "📒 切到生词模式：只听你记过的词" : "🎧 回到 876 词随机");
+      toast(W.bank ? "📒 切到生词模式：只听你记过的词" : "🎧 回到 " + DECK.length + " 词随机练习");
       warmNext();
     };
     if (hasTTS) pickVoices();
@@ -3290,7 +3290,7 @@
   }
   function renderWarmHit() {
     if (!W) return;
-    var src = W.bank ? "📒 生词 " + store.words.length + " 词" : "🎧 876 词";
+    var src = W.bank ? "📒 生词 " + store.words.length + " 词" : "🎧 " + DECK.length + " 词";
     $("warmHit").textContent = src + " · 第 " + W.asked + " 题 · 对 " + W.right;
     var btn = $("warmBank");
     if (btn) btn.textContent = W.bank ? "🎧 练新词" : "📒 复习生词 (" + dueWords().length + ")";
@@ -3311,7 +3311,7 @@
   function warmKeys(e) {
     if (!W) return;
     if (W.answered) {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); warmNext(); }
+      if ((e.key === "Enter" || e.key === " ") && (!e.target.closest("button") || $("wFeedback").contains(e.target))) { e.preventDefault(); if (!e.repeat) warmNext(); }
       return;
     }
     if (W.mode === 1) {
@@ -3332,7 +3332,12 @@
     }
     if (W.mode === 0) W.cur = { word: w[0], ipa: w[3], meaning: w[2], pos: w[1] };
     else {
-      var wrongs = shuffle(DECK).filter(function (x) { return x[0] !== w[0]; }).slice(0, 3).map(function (x) { return x[2]; });
+      var wrongs = [];
+      var pool = shuffle(DECK);
+      for (var j = 0; j < pool.length && wrongs.length < 3; j++) {
+        var meaning = pool[j][2];
+        if (pool[j][0] !== w[0] && meaning && meaning !== w[2] && wrongs.indexOf(meaning) < 0) wrongs.push(meaning);
+      }
       var opts = shuffle([w[2]].concat(wrongs));
       W.cur = { word: w[0], ipa: w[3], meaning: w[2], opts: opts, ok: opts.indexOf(w[2]) };
     }
@@ -3375,6 +3380,7 @@
     b.style.marginLeft = "10px";
     b.onclick = warmNext;
     $("wFeedback").appendChild(b);
+    b.focus();
   }
   function warmSubmit() {
     if (!W || W.answered) return;
@@ -3399,7 +3405,11 @@
   function warmPick(i) {
     if (!W || W.answered) return;
     W.answered = true;
-    $("warmBody").querySelectorAll(".choice").forEach(function (b) { b.style.pointerEvents = "none"; });
+    $("warmBody").querySelectorAll(".choice").forEach(function (b) {
+      b.disabled = true;
+      if (+b.dataset.i === W.cur.ok) b.classList.add("right");
+      else if (+b.dataset.i === i) b.classList.add("wrong");
+    });
     var good = i === W.cur.ok;
     var fb = $("wFeedback"); fb.hidden = false;
     if (good) { W.right++; store.stats.warmRight++; SFX.good(); if (W.bank && W.bankItem) reviewWord(W.bankItem, true); fb.innerHTML = '<span class="ok">✔</span> <span class="m">' + esc(W.cur.word) + "</span> = " + esc(W.cur.meaning) + ' <span class="d">' + esc(W.cur.ipa) + "</span>"; }
@@ -3414,7 +3424,7 @@
      不抄整句、不堆几十个，一条十秒内记完
      ============================================================= */
   var WORD_CAP = 600;
-  // 词库反查表：876 词建一次索引，点词能直接带出音标与释义
+  // 词库反查表：按当前词库建一次索引，点词能直接带出音标与释义
   var DECK_INDEX = (function () {
     var m = Object.create(null);
     for (var i = 0; i < DECK.length; i++) {
@@ -3433,7 +3443,8 @@
     var k = g[0];
     if (!DECK_INDEX[k]) DECK_INDEX[k] = { w: k, pos: g[1], mean: g[2], ipa: g[3], gloss: true };
   });
-  var BOX_GAP = [1, 3, 7];          // Leitner 三箱间隔（天）：箱1每天、箱2三天、箱3一周  var BOX_LABEL = ["", "待记", "熟悉", "稳固", "已掌握"];
+  var BOX_GAP = [1, 3, 7];          // Leitner 三箱间隔（天）：箱1每天、箱2三天、箱3一周
+  var BOX_LABEL = ["", "待记", "熟悉", "稳固", "已掌握"];
 
   function shiftDay(n) { var d = new Date(); d.setDate(d.getDate() + n); return dstr(d); }
   function dueNow(it) { return (it.box || 1) < 4 && (it.due || "") <= todayStr(); }
@@ -4195,12 +4206,7 @@
   refreshHome();
 
   // 调试/自测钩子（不影响正常玩法）
-  /* 离线层：只在 https / http 下注册；file:// 打开时浏览器根本不支持 SW，直接跳过 */
-  if (/^https?:/.test(location.protocol) && "serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
-    });
-  }
+  // 历史版本由 sw.js 注销，新会话直接加载随包资源。
 
   /* =============================================================
      三分钟试听：一档就收，收完给两条路（继续完整节目 / 换一通再听）

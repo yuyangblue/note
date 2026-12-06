@@ -2145,6 +2145,7 @@ try{ var _t=localStorage.getItem("wb1024_circuit_theme"); if(_t==="cute"||_t==="
     </div>
 
     <div class="lab-routebar" id="labRouteTip" hidden></div>
+    <output id="tileReading" style="display:block;min-height:1.4em;font-size:.85rem;text-align:center"></output>
 
     <div class="boardwrap bar">
       <div class="labguide" id="labGuide" hidden>
@@ -3854,7 +3855,19 @@ b.put(2,5,LEFT,{term:"T2",termName:"下端"});
     board.style.maxWidth = "none";
   }
 
+  var inspectedCell = -1;
+  var tileReading = document.getElementById("tileReading");
+  function inspectCell(event){
+    var tile = event.target.closest(".tile");
+    if(!tile) return;
+    inspectedCell = Number(tile.dataset.i);
+    tileReading.textContent = tile.title;
+  }
+  board.addEventListener("focusin",inspectCell);
+  board.addEventListener("pointerdown",inspectCell);
   function render(L){
+    inspectedCell = -1;
+    tileReading.textContent = "";
     hideJumpCue();
     board.innerHTML="";
     board.className="";
@@ -3868,7 +3881,8 @@ b.put(2,5,LEFT,{term:"T2",termName:"下端"});
       /* 键盘可达：roving tabindex，方向键在格间移动，Enter/空格旋转 */
       d.tabIndex = (i===0?0:-1);
       d.setAttribute("role","button");
-      d.setAttribute("aria-label","电路单元 第"+(c.r+1)+"行第"+(c.c+1)+"列"+(srcArr(L).indexOf(i)===0?"（电源 A）":srcArr(L).indexOf(i)===1?"（电源 B）":srcArr(L).indexOf(i)===2?"（电源 C）":srcArr(L).indexOf(i)===3?"（电源 D）":c.term?"（"+c.termName+" "+c.term+"，通电即达成对应阶段）":c.jmp!==undefined?"（跨接孔 "+jmpLetter(c.jmpId)+"，固定元件不能旋转，与同字母的孔相连）":c.sw?"（开关，当前"+((c.sw&&c.sw.on)?"合上":"断开")+"，点一下切换）":c.locked?"（已锁定，不可旋转）":c.dio?"（二极管，只能沿箭头方向导通）":c.gear!==undefined?"（联动单元，会带动配对格一起转）":"")+(L.net&&L.net[i]===2?" · B 区，只接 PWR-B 的电":"")+(L.net&&L.net[i]===1?" · A 区，只接 PWR 的电":""));
+      d.setAttribute("aria-label","电路单元 第"+(c.r+1)+"行第"+(c.c+1)+"列"+(srcArr(L).indexOf(i)===0?"（电源 A）":srcArr(L).indexOf(i)===1?"（电源 B）":srcArr(L).indexOf(i)===2?"（电源 C）":srcArr(L).indexOf(i)===3?"（电源 D）":c.term?"（"+c.termName+" "+c.term+"，通电即达成对应阶段）":c.jmp!==undefined?"（跨接孔 "+jmpLetter(c.jmpId)+"，固定元件不能旋转，与同字母的孔相连）":c.sw?"（开关，点一下切换）":c.locked?"（已锁定，不可旋转）":c.dio?"（二极管，只能沿箭头方向导通）":c.gear!==undefined?"（联动单元，会带动配对格一起转）":"")+(L.net&&L.net[i]===2?" · B 区，只接 PWR-B 的电":"")+(L.net&&L.net[i]===1?" · A 区，只接 PWR 的电":""));
+      d.dataset.cellLabel = d.getAttribute("aria-label");
       if(L.net) d.classList.add("net"+L.net[i]);
       if(!c.base) d.classList.add("empty");
       if(c.dio) d.classList.add("dio");
@@ -4062,7 +4076,22 @@ b.put(2,5,LEFT,{term:"T2",termName:"下端"});
        其余格静态亮线，兼顾观感与帧预算 */
     var denseBoard=board.classList.contains("dense");
     for(var i=0;i<L.cells.length;i++){
-      var el=els[i], on=!!litSet[i];
+      var el=els[i], on=!!litSet[i], cell=L.cells[i];
+      var stateKey=cell.mask+":"+on+":"+(cell.sw ? cell.sw.on : "");
+      if(el.dataset.readingKey!==stateKey){
+        var sides=[];
+        if(cell.mask&1) sides.push("上");
+        if(cell.mask&2) sides.push("右");
+        if(cell.mask&4) sides.push("下");
+        if(cell.mask&8) sides.push("左");
+        var state=(sides.length ? "接口朝"+sides.join("、") : "无接口")+
+          (cell.sw ? (cell.sw.on ? "，开关闭合" : "，开关断开") : "")+
+          (on ? "，已通电" : "，未通电");
+        el.dataset.readingKey=stateKey;
+        el.title="第"+(cell.r+1)+"行第"+(cell.c+1)+"列 · "+state;
+        el.setAttribute("aria-label",el.dataset.cellLabel+"，"+state);
+        if(i===inspectedCell) tileReading.textContent=el.title;
+      }
       if(on){
         el.classList.add("lit");
         var dd=dist[i];
@@ -8045,7 +8074,7 @@ b.put(2,5,LEFT,{term:"T2",termName:"下端"});
       if(e.key==="Escape") closeModal();
       return;
     }
-    if(mode!=="play") return;
+    if(mode!=="play" || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
     if(e.key==="r"||e.key==="R"){ if(L) startLevel(curId,L.cols,L.rows,curSeed,curLocks,curGears,curDuo,curChal,curDiodes,curSw,curJmp); }
     if(e.key==="u"||e.key==="U"){ undoOne(); }
     if(e.key==="h"||e.key==="H"){ useHint(); }
@@ -8098,7 +8127,7 @@ b.put(2,5,LEFT,{term:"T2",termName:"下端"});
 
   /* 键盘逐格操作：方向键在格间移动焦点，Enter/空格旋转（Shift 逆时针） */
   board.addEventListener("keydown",function(e){
-    if(!L) return;
+    if(!L || e.ctrlKey || e.metaKey || e.altKey) return;
     /* 手册开着时棋盘是背景：即使焦点残留，也不响应方向/旋转快捷键 */
     if(ovl.classList.contains("on")) return;
     var t=e.target.closest(".tile");
@@ -8116,6 +8145,7 @@ b.put(2,5,LEFT,{term:"T2",termName:"下端"});
     }
     if(e.key==="Enter"||e.key===" "){
       e.preventDefault();
+      if(e.repeat) return;
       tapRipple(t);
       rotate(i,e.shiftKey?-1:1);
     }

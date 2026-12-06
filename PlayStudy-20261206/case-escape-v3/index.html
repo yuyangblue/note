@@ -39,7 +39,11 @@ button{font-family:ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
 .hs::after{content:"";position:absolute;inset:auto 6px 6px auto;width:5px;height:5px;
   border-radius:50%;background:rgba(63,210,192,.55);box-shadow:0 0 6px rgba(63,210,192,.8);
   opacity:.55;animation:pulse 3.6s infinite}
-.hs:hover,.hs.sel{background:rgba(63,210,192,.10);border-color:rgba(63,210,192,.55);
+#spotPicker{background:#0b1413;color:#d8e6e2;border:1px solid #39645f;border-radius:10px;max-width:86vw;padding:1rem}
+#spotPicker::backdrop{background:rgba(4,12,11,.7)}
+#spotPicker button{display:block;width:100%;margin:6px 0;padding:9px;color:inherit;background:#152622;border:1px solid #39645f;border-radius:4px;cursor:pointer}
+button.hs{appearance:none;padding:0;background:transparent}
+.hs:hover,.hs:focus-visible,.hs.sel{background:rgba(63,210,192,.10);border-color:rgba(63,210,192,.55);
   box-shadow:inset 0 0 24px rgba(63,210,192,.14)}
 .hs.seen::after{background:rgba(232,163,61,.6);box-shadow:0 0 6px rgba(232,163,61,.8);opacity:.9}
 body.calib .hs{border:1px solid rgba(232,163,61,.95);background:rgba(232,163,61,.14)}
@@ -349,6 +353,7 @@ body.calib #hsLayer::before{content:"";position:absolute;inset:0;
   </div>
 </section>
 
+<dialog id="spotPicker" aria-labelledby="spotTitle"><h3 id="spotTitle">要查看哪件东西？</h3><div id="spotChoices"></div><button type="button" id="spotBack">返回现场</button></dialog>
 <div id="pop" class="pop hidden"></div>
 
 <div id="menu" class="overlay">
@@ -410,7 +415,7 @@ body.calib #hsLayer::before{content:"";position:absolute;inset:0;
     <p>Four digits. The red light waits.</p>
     <div id="dotrow"></div>
     <div id="keys"></div>
-    <div class="padfoot" id="padfoot"></div>
+    <div class="padfoot" id="padfoot" aria-live="polite"></div>
   </div>
 </div>
 
@@ -427,7 +432,7 @@ body.calib #hsLayer::before{content:"";position:absolute;inset:0;
 <div id="toast"></div>
 <script>
 /* ============ lexicon ============ */
-var DICT={};
+var DICT=Object.create(null);
 (function(){
   var raw="door|dɔː|门;closed|kləʊzd|关上的;behind|bɪˈhaɪnd|在……后面;open|ˈəʊpən|开;side|saɪd|一侧"
 +";four|fɔː|四;digits|ˈdɪdʒɪts|数字位;red|red|红的;light|laɪt|灯;handle|ˈhændl|把手"
@@ -480,7 +485,7 @@ var DICT={};
     if(a.length===3) DICT[a[0].toLowerCase()]=[a[1],a[2]];
   });
   var common="the|这；该;a|一个;an|一个;and|和;or|或;but|但是;not|不;no|没有;of|的;to|到；向"
-+"|in|在……里;on|在……上;at|在;from|从;with|带着；和;for|为了;is|是;are|是;was|曾是;were|曾是"
++";in|在……里;on|在……上;at|在;from|从;with|带着；和;for|为了;is|是;are|是;was|曾是;were|曾是"
 +"|be|是;been|曾经;it|它;its|它的;this|这个;that|那个;you|你;your|你的;my|我的;we|我们"
 +"|he|他;she|她;they|他们;his|他的;her|她的;them|他们;as|像；作为;so|所以;then|然后;there|那里"
 +"|here|这里;when|当……时;what|什么;who|谁;how|怎样;if|如果;all|全部;one|一;two|二;three|三"
@@ -492,7 +497,7 @@ var DICT={};
 +"|also|也;because|因为;while|当……时;more|更多;most|最多;many|许多;much|许多;few|很少";
   common.split(";").forEach(function(p){
     var a=p.split("|");
-    if(a.length===2) DICT[a[0].toLowerCase()]=["",a[1]];
+    if(a.length===2 && !DICT[a[0].toLowerCase()]) DICT[a[0].toLowerCase()]=["",a[1]];
   });
   /* cases 03-05 */
   var extra=""
@@ -756,7 +761,14 @@ function say(w){
   }catch(err){}
 }
 /* ============ books: evidence book (per case) + word book (across all six) ============ */
-var WORDBOOK={};
+var WORDBOOK=Object.create(null);
+var bookStoreKey="case-escape-v3.wordbook.v1";
+try{
+  var savedWords=JSON.parse(localStorage.getItem(bookStoreKey)||"[]");
+  if(Array.isArray(savedWords)) savedWords.forEach(function(w){
+    if(typeof w==="string" && /^[a-z][a-z'-]*$/.test(w) && dictFind(w)) WORDBOOK[w]=1;
+  });
+}catch(e){ /* Storage is optional when opening a local file. */ }
 function openWordbook(){
   var old=document.getElementById("wb"); if(old){old.parentNode.removeChild(old);return;}
   var d=document.createElement("div"); d.id="wb";
@@ -773,11 +785,11 @@ function openWordbook(){
     html+='<div style="display:flex;align-items:baseline;gap:10px;padding:7px 0;border-bottom:1px solid #16241f">'+
       '<span style="font-family:ui-monospace,Menlo,monospace;font-size:13px;color:#d8e6e2;min-width:120px">'+w+'</span>'+
       '<span style="font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#6f8f8a;min-width:120px">'+ipa+'</span>'+
-      '<span style="font-family:-apple-system,sans-serif;font-size:12px;color:#a9c0bb;flex:1">'+zh+'</span>'+
+      '<details style="font-size:12px;color:#a9c0bb;flex:1"><summary style="cursor:pointer">回忆词义 · 核对</summary>'+zh+'</details>'+
       '<button data-say="'+w+'" style="background:none;border:0;color:#3fd2c0;font-size:13px;cursor:pointer;padding:0 2px">🔊</button></div>';
   });
   html+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">'+
-    '<span style="font-family:-apple-system,sans-serif;font-size:11px;color:#5d6f6d">Reading these five times tonight beats reading them fifty times tomorrow.</span>'+
+    '<span style="font-family:-apple-system,sans-serif;font-size:11px;color:#5d6f6d">先读英文，说出它在线索里的意思，再点开核对。</span>'+
     '<button id="wbClose" style="font-family:ui-monospace,Menlo,monospace;font-size:10px;letter-spacing:.18em;color:#8fbf7a;background:none;border:1px solid #2b3d2f;border-radius:4px;padding:6px 12px;cursor:pointer">CLOSE</button></div>';
   d.innerHTML=html;
   document.body.appendChild(d);
@@ -805,9 +817,12 @@ function lookup(word,e){
   var x=Math.min(Math.max(8,e.clientX-r.width/2),innerWidth-r.width-8);
   var y=e.clientY-r.height-14; if(y<60)y=e.clientY+18;
   pop.style.left=x+"px"; pop.style.top=y+"px";
-  if(d&&d[0]&&!S.vocab[word]){
+  if(d&&!S.vocab[word]){
     S.vocab[word]=1;
-    WORDBOOK[word]=1;
+    if(!WORDBOOK[word]){
+      WORDBOOK[word]=1;
+      try{localStorage.setItem(bookStoreKey,JSON.stringify(Object.keys(WORDBOOK)))}catch(e){}
+    }
     var sp=document.querySelectorAll('.w[data-w="'+word+'"]');
     for(var i=0;i<sp.length;i++)sp[i].classList.add("got");
     $("#vocabN").textContent=Object.keys(WORDBOOK).length;
@@ -1160,6 +1175,22 @@ function setObjImg(src){
   im.src=src; box.classList.remove("hidden");
 }
 
+$("#spotBack").onclick=function(){ $("#spotPicker").close(); };
+function chooseHotspot(o,e){
+  var hits=e.detail ? document.elementsFromPoint(e.clientX,e.clientY).filter(function(el){
+    return el.classList.contains("hs");
+  }) : [];
+  if(hits.length<2){openObj(o);return;}
+  var picker=$("#spotPicker"), choices=$("#spotChoices");
+  choices.textContent="";
+  hits.forEach(function(el){
+    var b=document.createElement("button");
+    b.type="button"; b.textContent=el.title;
+    b.onclick=function(){picker.close();el.click();};
+    choices.appendChild(b);
+  });
+  picker.showModal();
+}
 function renderRoom(id){
   S.room=id;
   if(!S.roomsSeen)S.roomsSeen={};
@@ -1172,13 +1203,14 @@ function renderRoom(id){
   $("#roomTag").textContent=R.tag;
   var L=$("#hsLayer"); L.innerHTML="";
   R.hs.forEach(function(o){
-    var d=document.createElement("div");
+    var d=document.createElement("button");
+    d.type="button"; d.setAttribute("aria-label",o.name);
     d.className="hs"+(S.seen[id+"."+o.id]?" seen":"");
     d.id="hs-"+o.id;
     d.title=o.name;
     d.style.left=o.x+"%"; d.style.top=o.y+"%";
     d.style.width=o.w+"%"; d.style.height=o.h+"%";
-    d.addEventListener("click",function(e){e.stopPropagation();openObj(o)});
+    d.addEventListener("click",function(e){e.stopPropagation();chooseHotspot(o,e)});
     L.appendChild(d);
   });
   S.sel=null; $("#padBtn").classList.add("hidden"); $("#caseBtn").classList.add("hidden");
@@ -1700,10 +1732,11 @@ var PADCFG=null;
 function openPad(cfg){
   PADCFG=cfg; S.pad=""; S.padTried=true;
   $("#pad h3").textContent=cfg.title;
-  $("#pad .padbox p").textContent=cfg.sub;
+  $("#pad .padbox p").textContent=cfg.sub+" · 数字键输入，退格修改，回车确认";
   $("#padfoot").textContent=""; $("#padfoot").className="padfoot";
   $("#pad").classList.remove("hidden");
   drawDots();
+  $("#keys .ok").focus();
 }
 function drawDots(){
   var row=$("#dotrow"); row.innerHTML="";
@@ -1729,6 +1762,19 @@ function drawDots(){
   ok.onclick=submit;
   k.appendChild(ok);
 })();
+document.addEventListener("keydown",function(e){
+  if($("#pad").classList.contains("hidden") || e.ctrlKey || e.altKey || e.metaKey) return;
+  if(/^\d$/.test(e.key)){
+    e.preventDefault();
+    if(!e.repeat && S.pad.length<PADCFG.len){S.pad+=e.key;drawDots();sfx("key");$("#keys .ok").focus();}
+  }else if(e.key==="Backspace"){
+    e.preventDefault(); S.pad=S.pad.slice(0,-1);drawDots();
+  }else if(e.key==="Escape"){
+    e.preventDefault(); $("#pad").classList.add("hidden");$("#padBtn").focus();
+  }else if(e.key==="Enter" && (!e.target.closest("#keys button") || e.target.matches(".ok"))){
+    e.preventDefault(); if(!e.repeat) submit();
+  }
+});
 function submit(){
   if(!PADCFG)return;
   var f=$("#padfoot");
