@@ -272,7 +272,7 @@ $$\mathbb{V}(\widetilde{\theta}_n) \ \gtrsim\ \mathbb{V}(\widehat{\theta}_n)$$
 
 $$\frac{\widehat{T} - \tau}{\widehat{\text{se}}(\widehat{T})} \rightsquigarrow N(0,1), \qquad \widehat{\text{se}}(\widehat{T}) = \left\lvert g'(\widehat{\theta})\right\rvert \widehat{\text{se}} \qquad (9.15)$$
 
-其中 $\tau = g(\theta)$。由此构造渐近 $1-\alpha$ 置信区间 $\widehat{T} \pm z_{\alpha/2}\,\widehat{\text{se}}(\widehat{T})$。
+其中 $\tau = g(\theta)$。右边单写的 $\widehat{\text{se}}$ 指原估计量 $\widehat{\theta}$ 的估计标准误，计算见 [[#5. 渐近正态与置信区间|§5]]。由此构造渐近 $1-\alpha$ 置信区间 $\widehat{T} \pm z_{\alpha/2}\,\widehat{\text{se}}(\widehat{T})$。
 
 **思路**：对 $g$ 做一阶泰勒展开 $g(\widehat{\theta}) \approx g(\theta) + g'(\theta)(\widehat{\theta} - \theta)$——渐近正态的估计量乘常数、加常数后仍是渐近正态，方差按 $(g')^2$ 缩放。直觉：$g'(\theta)$ 是参数空间到关注量空间的"局部汇率"，误差按汇率折算。（单变量 Delta 方法的完整推导见 [[统计学完全教程/第5章 收敛与极限/p14 第5章 收敛（下）中心极限定理与Delta方法.md#4.1 单变量 Delta 方法|p14 §4.1]]，这里只是把它用到 MLE 上并配上 Fisher 信息。）
 
