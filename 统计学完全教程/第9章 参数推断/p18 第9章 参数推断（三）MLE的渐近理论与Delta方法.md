@@ -193,19 +193,12 @@ $$\mathbb{P}_\theta(\theta \in C_n) = \mathbb{P}_\theta\left(-z_{\alpha/2} \le \
 - 左端点：对任意 $\delta>0$，$F_n(-z-\delta)\le\mathbb{P}_\theta(Z_n<-z)\le F_n(-z)$。取 $n\to\infty$ 再令 $\delta\downarrow0$，两边都趋于 $\Phi(-z)$，故 $\mathbb{P}_\theta(Z_n<-z)\to\Phi(-z)$。
 于是 $\mathbb{P}_\theta(\theta\in C_n)=F_n(z)-\mathbb{P}_\theta(Z_n<-z)\to\Phi(z)-\Phi(-z)=1-\alpha$。∎
 
-**注意**：这正是课本定理 6.16 的一般形式（$T_n$ 不必是 MLE，只需 $(T_n-\theta)/s_n\leadsto N(0,1)$；见 [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#5.3 基于正态的置信区间|p15 §5.3]]）。$Z_n$ 对每个 $n$ 精确正态时（如 $\sigma$ 已知的正态均值），覆盖率对每个 $n$ 精确为 $1-\alpha$；这里只有极限保证，有限样本可能明显低于 nominal 水平。
+**注意**：这正是课本定理 6.16 的一般形式（$T_n$ 不必是 MLE，只需 $(T_n-\theta)/s_n\leadsto N(0,1)$；见 [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#5.5 基于正态的置信区间|p15 §5.5]]）。$Z_n$ 对每个 $n$ 精确正态时（如 $\sigma$ 已知的正态均值），覆盖率对每个 $n$ 精确为 $1-\alpha$；这里只有极限保证，有限样本可能明显低于 nominal 水平。
 
-**硬币算例：10 次里 7 次正面。**
+**例 9.20（Bernoulli）：用 Fisher 信息求硬币比例的标准误。** §4 已求得 $I(p)=1/[p(1-p)]$，所以把 $\hat p$ 代入后，$\widehat{\operatorname{se}}(\hat p)=1/\sqrt{nI(\hat p)}=\sqrt{\hat p(1-\hat p)/n}$。这与第 6 章从正面比例的方差直接得到的公式一致。$n=10,\hat p=0.7$ 时约为 $0.145$。区间端点及这个小样本下的实际覆盖率见 [[p15 第6章 模型统计推断与学习#5.5 基于正态的置信区间|p15 §5.5]]。
 
-1. 用 $\hat p=0.7$ 代替信息公式里的未知 $p$，得到估计标准误 $\widehat{\mathrm{se}}=\sqrt{\hat p(1-\hat p)/10}=\sqrt{0.021}\approx0.145$。
-2. 已标准化的误差近似标准正态，取 $z_{0.025}\approx1.96$。
-3. 把标准误乘以 $1.96$，得到约 $0.284$ 的误差幅度。区间约为 $[0.416,0.984]$。
+另外两个例子说明怎样从模型得到信息和标准误。
 
-这是正态近似区间。它用 $0.7$ 作为中心，同时用 $0.7$ 估计这条规则的波动。固定 $n=10$ 时的实际覆盖率可以直接用二项分布检查，见 [[p15 第6章 模型统计推断与学习#5.5 精确区间与渐近区间|p15 §5.5]]。
-
-三个标准例子（都从 $\ell''$ 出发，练"算 $I$"的手感）：
-
-- **例 9.20（Bernoulli）**：$\ell''$ 路线给出 $I(p) = \dfrac{1}{p(1-p)}$（与 §4 手算一致），于是 $\widehat{\text{se}} = \left\{\dfrac{\widehat{p}(1-\widehat{p})}{n}\right\}^{1/2}$，95% 区间 $\widehat{p}_n \pm 2\sqrt{\widehat{p}_n(1-\widehat{p}_n)/n}$——正是硬币用过的公式。
 - **例 9.21（正态，$\sigma^2$ 已知）**：$s(X;\theta) = (X-\theta)/\sigma^2$，$s' = -1/\sigma^2$，$I(\theta) = 1/\sigma^2$；由定理 9.18 $\overline{X}_n \approx N(\theta, \sigma^2/n)$——本例正态近似**精确成立**而非渐近。
 - **例 9.22（Poisson）**：$\widehat{\lambda} = \overline{X}_n$，$I(\lambda) = 1/\lambda$，$\widehat{\text{se}} = \sqrt{\widehat{\lambda}_n/n}$，$1-\alpha$ 区间 $\widehat{\lambda}_n \pm z_{\alpha/2}\sqrt{\widehat{\lambda}_n/n}$。
 
@@ -270,15 +263,15 @@ $$\mathbb{V}(\widetilde{\theta}_n) \ \gtrsim\ \mathbb{V}(\widehat{\theta}_n)$$
  
 **定理 9.24（Delta 方法）**：若 $g$ 可微且 $g'(\theta) \ne 0$，则
 
-$$\frac{\widehat{T} - \tau}{\widehat{\text{se}}(\widehat{T})} \rightsquigarrow N(0,1), \qquad \widehat{\text{se}}(\widehat{T}) = \left\lvert g'(\widehat{\theta})\right\rvert \widehat{\text{se}} \qquad (9.15)$$
+$$\frac{\widehat{T} - \tau}{\widehat{\text{se}}(\widehat{T})} \rightsquigarrow N(0,1), \qquad \widehat{\text{se}}(\widehat{T}) = \left\lvert g'(\widehat{\theta})\right\rvert \widehat{\text{se}}(\widehat{\theta}) \qquad (9.15)$$
 
-其中 $\tau = g(\theta)$。右边单写的 $\widehat{\text{se}}$ 指原估计量 $\widehat{\theta}$ 的估计标准误，计算见 [[#5. 渐近正态与置信区间|§5]]。由此构造渐近 $1-\alpha$ 置信区间 $\widehat{T} \pm z_{\alpha/2}\,\widehat{\text{se}}(\widehat{T})$。
+其中 $\tau = g(\theta)$。右边的 $\widehat{\text{se}}(\widehat{\theta})$ 是原估计量的估计标准误，正则 MLE 用 [[#5. 渐近正态与置信区间|§5]] 的 $1/\sqrt{I_n(\widehat\theta)}$ 计算。左边的 $\widehat{\text{se}}(\widehat T)$ 衡量变换后的估计量在换样本时有多大波动。由此构造渐近 $1-\alpha$ 置信区间 $\widehat{T} \pm z_{\alpha/2}\,\widehat{\text{se}}(\widehat{T})$。
 
 **思路**：对 $g$ 做一阶泰勒展开 $g(\widehat{\theta}) \approx g(\theta) + g'(\theta)(\widehat{\theta} - \theta)$——渐近正态的估计量乘常数、加常数后仍是渐近正态，方差按 $(g')^2$ 缩放。直觉：$g'(\theta)$ 是参数空间到关注量空间的"局部汇率"，误差按汇率折算。（单变量 Delta 方法的完整推导见 [[统计学完全教程/第5章 收敛与极限/p14 第5章 收敛（下）中心极限定理与Delta方法.md#4.1 单变量 Delta 方法|p14 §4.1]]，这里只是把它用到 MLE 上并配上 Fisher 信息。）
 
 硬币的 logit 区间，全程算一遍：关注参数 $\psi = g(p) = \log\frac{p}{1-p}$（对数几率）。同变性给 $\widehat{\psi} = \log\frac{0.7}{0.3} \approx 0.847$。Delta 方法给标准误：$g'(p) = \frac{1}{p(1-p)}$，所以
 
-$$\widehat{\text{se}}(\widehat{\psi}) = \left|g'(\widehat{p})\right|\widehat{\text{se}} = \frac{1}{0.7 \times 0.3} \times 0.145 \approx 0.690 \qquad \left(= \frac{1}{\sqrt{n\widehat{p}(1-\widehat{p})}}\right)$$
+$$\widehat{\text{se}}(\widehat{\psi}) = \left|g'(\widehat{p})\right|\widehat{\text{se}}(\hat p) = \frac{1}{0.7 \times 0.3} \times 0.145 \approx 0.690 \qquad \left(= \frac{1}{\sqrt{n\widehat{p}(1-\widehat{p})}}\right)$$
 
 在 logit 刻度上，近似 95% 区间为 $0.847\pm1.96(0.690)\approx[-0.505,2.200]$。因为 $g^{-1}(x)=1/(1+e^{-x})$ 单调递增，可以分别变换两个端点，得到概率刻度上的 $[0.376,0.900]$。这样变换不改变覆盖事件，因为 $g(p)\in[a,b]$ 等价于 $p\in[g^{-1}(a),g^{-1}(b)]$。§5 的 $[0.416,0.984]$ 来自在概率刻度直接做正态近似。两个程序的计算刻度不同，有限样本结果可以不同。
 
