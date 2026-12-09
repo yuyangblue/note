@@ -199,6 +199,13 @@ def build_partition_index(part, index, courses):
         lines.append("  </span>")
         lines.append("</a>")
     lines.append("</div>")
+    if part == "算法与数据结构":
+        lines.extend([
+            "",
+            "## 参考资料",
+            "",
+            "- [OI Wiki（原站）](https://oi-wiki.org/) 汇集算法竞赛常用知识，可按算法、数据结构和图论查阅。",
+        ])
     return "\n".join(lines)
 
 
