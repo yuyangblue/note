@@ -1,11 +1,7 @@
 name: Deploy MkDocs
 
-# 触发方式：每 2 小时定时 + 手动。
-# 不用 push 触发的原因：仓库每 ~10 分钟有一次自动备份（vault backup），
-# 每次都部署 90MB 站点，一天上百次；而 GitHub Pages 目前 publish 延迟接近
-# deploy-pages 写死的 600s 上限（平台侧回归），部署成功率约五成，且失败会
-# 占用 github-pages 环境整整 10 分钟，导致后续部署排队并联锁超时。
-# 改成定时后，每次都能拿到空闲环境，笔记最多晚 2 小时上线。
+# 每 2 小时由 GitHub Actions 调度，也支持手动触发。
+# Obsidian 频繁备份，定时发布可以减少重复构建和部署排队。
 on:
   schedule:
     - cron: "0 */2 * * *"
@@ -29,20 +25,39 @@ jobs:
         with:
           python-version: 3.x
       - run: pip install mkdocs-material
-      - run: |
-          mkdir -p docs/算法与数据结构 docs/数学 docs/计算机与编程 docs/人工智能 docs/课程合集
-          cp -r ICPC docs/算法与数据结构/
-          cp -r 数据结构 docs/算法与数据结构/
-          cp -r 离散数学 docs/数学/
-          cp -r 计算方法与优化 docs/数学/
-          cp -r 数值分析 docs/数学/
-          cp -r 概率论MIT docs/数学/
-          cp -r 统计学完全教程 docs/数学/
-          cp -r 计算机系统导论 docs/计算机与编程/
-          cp -r C++学习 docs/计算机与编程/
-          cp -r 深度学习 docs/人工智能/
-          cp -r 一些讲座 docs/人工智能/
-          cp -r 大一下 docs/课程合集/
+      - name: 准备发布目录
+        shell: bash
+        run: |
+          staged_courses=0
+
+          stage_course() {
+            local source="$1" destination="docs/$2"
+            if [[ ! -d "$source" ]]; then
+              printf '::warning::笔记目录已不存在，跳过 %s\n' "$source"
+              return
+            fi
+            mkdir -p -- "$destination"
+            cp -r -- "$source/." "$destination/"
+            staged_courses=$((staged_courses + 1))
+          }
+
+          stage_course ICPC 算法与数据结构/ICPC
+          stage_course 数据结构 算法与数据结构/数据结构
+          stage_course 离散数学 数学/离散数学
+          stage_course 计算方法与优化 数学/计算方法与优化
+          stage_course 概率论MIT 数学/概率论MIT
+          stage_course 统计学完全教程 数学/统计学完全教程
+          stage_course 数学竞赛/笔记 数学/数学竞赛
+          stage_course 计算机系统导论 计算机与编程/计算机系统导论
+          stage_course 深度学习 人工智能/深度学习
+          stage_course 一些讲座 人工智能/一些讲座
+          stage_course 大一下 课程合集/大一下
+
+          if (( staged_courses == 0 )); then
+            echo '::error::没有找到任何可发布的课程目录'
+            exit 1
+          fi
+
           # 原始材料只保留正文 ![[...]] 引用到的图片，其余（字幕、PDF、jsonl）不发布
           find docs/数学/概率论MIT/原始材料 docs/数学/统计学完全教程/原始材料 -type f \
             ! -name '*.png' ! -name '*.jpg' ! -name '*.jpeg' ! -name '*.gif' ! -name '*.webp' -delete 2>/dev/null || true
