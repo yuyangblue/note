@@ -127,6 +127,10 @@ $$\sqrt{n}(g(Y_n) - g(\theta)) \leadsto N(0, \sigma^2(g'(\theta))^2)$$
 
 **为什么"乘以斜率"就是全部**：$g$ 在 $\theta$ 附近近似为一条直线，直线不改变分布的形状，只把横向距离按斜率放大。所以 $Y_n$ 的误差 $Y_n-\theta$ 被替换成 $g'(\theta)(Y_n-\theta)$：中心从 $\theta$ 搬到 $g(\theta)$，标准差从 $\sigma/\sqrt{n}$ 变成 $|g'(\theta)|\sigma/\sqrt{n}$。$g'$ 取负号不影响结论，方差只认绝对值。
 
+![[统计学完全教程/第5章 收敛与极限/figure/p14_Delta方法的切线近似.png|820]]
+
+*沿切线，纵向变化约等于横向变化乘上斜率 $g'(\theta)$。因此标准误乘以 $|g'(\theta)|$，方差乘以 $[g'(\theta)]^2$。*
+
 **例（用 $\bar X_n$ 估计速率）**：$X_i\sim\text{Exp}(\beta)$，$\bar X_n \approx N(\beta, \beta^2/n)$，而 $\beta$ 的矩估计是 $\hat\beta = 1/\bar X_n$。$\hat\beta$ 的渐近分布是什么？
 
 > [!note]- 解答
