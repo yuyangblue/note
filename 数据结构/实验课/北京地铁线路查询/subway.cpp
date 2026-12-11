@@ -1,147 +1,115 @@
-#include <fstream>
-#include <functional>
-#include <iostream>
-#include <limits>
-#include <queue>
-#include <string>
-#include <unordered_map>
-#include <utility>
-#include <vector>
-
+#include <bits/stdc++.h>
 using namespace std;
 
-struct Edge {
-    int to;
-    int line;
+struct edge {
+    int to, line;
 };
 
-struct Network {
-    unordered_map<string, int> station_id;
-    vector<string> station_name;
-    vector<vector<Edge>> neighbors;
-
-    int add_station(const string& name)
-    {
-        auto station = station_id.emplace(name, static_cast<int>(station_name.size()));
-        if (station.second) {
-            station_name.push_back(name);
-            neighbors.emplace_back();
-        }
-        return station.first->second;
-    }
+struct node {
+    string name;
+    vector<edge> next;
 };
 
-bool read_network(istream& file, Network& network)
-{
-    int line_count;
-    if (!(file >> line_count) || line_count <= 0) {
-        return false;
-    }
+map<string, int> ma;
+vector<node> nodes;
+vector<int> pre, via;
 
-    for (int i = 0; i < line_count; ++i) {
-        int line, station_count;
-        if (!(file >> line >> station_count) || station_count <= 0) {
-            return false;
-        }
+bool read_data(ifstream& file) {
+    int n;
+    if (!(file >> n)) return false;
 
-        int previous = -1;
-        for (int j = 0; j < station_count; ++j) {
+    for (int i = 0; i < n; i++) {
+        int hao, m;
+        if (!(file >> hao >> m)) return false;
+
+        int last = -1;
+        for (int j = 0; j < m; j++) {
             string name;
-            int transfer;
-            if (!(file >> name >> transfer)) {
-                return false;
-            }
+            int change;
+            if (!(file >> name >> change)) return false;
 
-            // Same-name stations share an ID, including both ends of a loop.
-            int current = network.add_station(name);
-            if (previous != -1) {
-                network.neighbors[previous].push_back({current, line});
-                network.neighbors[current].push_back({previous, line});
+            // 同名站共用一个编号，环线的起点和终点也会合在一起。
+            if (ma.count(name) == 0) {
+                ma[name] = nodes.size();
+                nodes.push_back({name, {}});
             }
-            previous = current;
+            int now = ma[name];
+            if (last != -1) {
+                nodes[last].next.push_back({now, hao});
+                nodes[now].next.push_back({last, hao});
+            }
+            last = now;
         }
     }
     return true;
 }
 
-bool dijkstra(const Network& network, int start, int end,
-              vector<int>& parent, vector<int>& via_line)
-{
-    vector<int> distance(network.station_name.size(), numeric_limits<int>::max());
-    using QueueEntry = pair<int, int>;  // (distance, station ID)
-    priority_queue<QueueEntry, vector<QueueEntry>, greater<QueueEntry>> pending;
-    distance[start] = 0;
-    pending.emplace(0, start);
+bool dijkstra(int start, int en) {
+    int n = nodes.size();
+    vector<int> dis(n, INT_MAX);
+    vector<bool> visited(n, false);
+    pre.assign(n, -1);
+    via.assign(n, -1);
+    dis[start] = 0;
 
-    while (!pending.empty()) {
-        const auto entry = pending.top();
-        pending.pop();
-        int current = entry.second;
-        if (entry.first != distance[current]) {
-            continue;
-        }
-        if (current == end) {
-            return true;
+    for (int i = 0; i < n; i++) {
+        // 每轮找一个还没确定最短距离的站。
+        int u = -1;
+        int best = INT_MAX;
+        for (int j = 0; j < n; j++) {
+            if (!visited[j] && dis[j] < best) {
+                best = dis[j];
+                u = j;
+            }
         }
 
-        for (const Edge& edge : network.neighbors[current]) {
-            int candidate = distance[current] + 1;
-            if (candidate < distance[edge.to]) {
-                distance[edge.to] = candidate;
-                parent[edge.to] = current;
-                via_line[edge.to] = edge.line;
-                pending.emplace(candidate, edge.to);
+        if (u == -1) return false;
+        if (u == en) return true;
+        visited[u] = true;
+
+        for (edge e : nodes[u].next) {
+            int v = e.to;
+            if (dis[u] + 1 < dis[v]) {
+                dis[v] = dis[u] + 1;
+                pre[v] = u;
+                via[v] = e.line;
             }
         }
     }
     return false;
 }
 
-void print_route(const Network& network, int start, int end,
-                 const vector<int>& parent, const vector<int>& via_line)
-{
+void print_path(int start, int en) {
     vector<int> path;
-    for (int current = end; current != start; current = parent[current]) {
-        path.push_back(current);
+    for (int u = en; u != start; u = pre[u]) {
+        path.push_back(u);
     }
+    reverse(path.begin(), path.end());
 
-    cout << network.station_name[start];
+    cout << nodes[start].name;
+    int m = path.size();
     int stops = 0;
-    for (auto station = path.rbegin(); station != path.rend(); ++station) {
-        auto next = station + 1;
-        int line = via_line[*station];
-        ++stops;
-        if (next == path.rend() || line != via_line[*next]) {
-            cout << '-' << line << '(' << stops << ")-" << network.station_name[*station];
+    for (int i = 0; i < m; i++) {
+        int hao = via[path[i]];
+        stops++;
+        // 下一站要换线，或者已经到终点，就输出这段。
+        if (i == m - 1 || hao != via[path[i + 1]]) {
+            cout << '-' << hao << '(' << stops << ")-" << nodes[path[i]].name;
             stops = 0;
         }
     }
     cout << '\n';
 }
 
-int main()
-{
+int main() {
     ifstream file("bgstations_pinyin.txt");
-    Network network;
-    if (!file || !read_network(file, network)) {
-        return 1;
-    }
+    if (!file || !read_data(file)) return 1;
 
-    string start_name, end_name;
-    if (!(cin >> start_name >> end_name)) {
-        return 1;
-    }
-    const auto start = network.station_id.find(start_name);
-    const auto end = network.station_id.find(end_name);
-    if (start == network.station_id.end() || end == network.station_id.end()) {
-        return 1;
-    }
+    string start, en;
+    if (!(cin >> start >> en)) return 1;
+    if (ma.count(start) == 0 || ma.count(en) == 0) return 1;
 
-    vector<int> parent(network.station_name.size(), -1);
-    vector<int> via_line(network.station_name.size(), -1);
-    if (!dijkstra(network, start->second, end->second, parent, via_line)) {
-        return 1;
-    }
-    print_route(network, start->second, end->second, parent, via_line);
+    if (!dijkstra(ma[start], ma[en])) return 1;
+    print_path(ma[start], ma[en]);
     return 0;
 }
