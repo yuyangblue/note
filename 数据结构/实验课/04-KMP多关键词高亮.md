@@ -221,3 +221,19 @@ void replaceKeyword(char *txt, const char *pattern, const char *replacement) {
 3. 分别用 KMP 和朴素匹配执行 100 次
     
 4. 输出两种算法的耗时对比
+
+## 运行截图
+
+![[数据结构/陈越/figures/Pasted image 20261024204032.png]]
+
+![[数据结构/陈越/figures/Pasted image 20261024204058.png]]
+
+![[数据结构/陈越/figures/Pasted image 20261024204114.png]]
+
+![[数据结构/陈越/figures/Pasted image 20261024204201.png]]
+
+![[数据结构/陈越/figures/Pasted image 20261024204213.png]]
+
+![[数据结构/陈越/figures/Pasted image 20261024204225.png]]
+
+![[数据结构/陈越/figures/Pasted image 20261024204237.png]]
