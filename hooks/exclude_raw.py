@@ -332,9 +332,15 @@ def wiki_resolve(target: str, pool):
     return None
 
 
+# 笔记里用 %%![[xxx-预览.png]]%% 包住画布的静态预览图：Obsidian 里是注释不显示
+# （开头只放实时 canvas），站点上要还原成普通图片，所以这里去掉 %%。
+SITE_IMAGE_RE = re.compile(r"%%[ \t]*(!\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\([^\)\n]*\))[ \t]*%%")
+
+
 def on_page_markdown(markdown, page, config, files, **kwargs):
     """把 Obsidian 折叠 callout 转成 details 块、[[wikilink]] 转成站内相对链接。"""
     markdown = convert_callouts(markdown)
+    markdown = SITE_IMAGE_RE.sub(lambda m: m.group(1), markdown)
     if "[[" not in markdown:
         return markdown
     try:
