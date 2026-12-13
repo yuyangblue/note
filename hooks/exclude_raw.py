@@ -365,6 +365,8 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
         if target.lower().endswith(".canvas"):
             canvas = wiki_resolve(target, media)
             label = text or "打开画布"
+            if label.replace("x", "").isdigit():  # ![[x.canvas|720]] 里的 720 是嵌入高度
+                label = "打开画布"
             if canvas is None:
                 return label
             return f"[{label}](<{get_relative_url(canvas.url, page.file.url)}>)"

@@ -3,7 +3,9 @@
 <!-- csapp-canvas-preview -->
 [[计算机系统导论/CSAPP_学习笔记/第7章_链接/figure/01_链接_Linking-导图.canvas|打开 Canvas]] · [[计算机系统导论/CSAPP_学习笔记/第7章_链接/第7章-链接总览.canvas|本章总览]]
 
-![[计算机系统导论/CSAPP_学习笔记/第7章_链接/figure/01_链接_Linking-导图预览.png|744]]
+![[计算机系统导论/CSAPP_学习笔记/第7章_链接/figure/01_链接_Linking-导图.canvas|720]]
+
+%%![[计算机系统导论/CSAPP_学习笔记/第7章_链接/figure/01_链接_Linking-导图预览.png|744]]%%
 
 **正文跳转**
 

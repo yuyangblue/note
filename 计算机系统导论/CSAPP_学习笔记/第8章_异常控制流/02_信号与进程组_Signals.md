@@ -3,7 +3,9 @@
 <!-- csapp-canvas-preview -->
 [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/02_信号与进程组_Signals-导图.canvas|打开 Canvas]] · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/第8章-异常控制流总览.canvas|本章总览]]
 
-![[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/02_信号与进程组_Signals-导图预览.png|744]]
+![[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/02_信号与进程组_Signals-导图.canvas|720]]
+
+%%![[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/02_信号与进程组_Signals-导图预览.png|744]]%%
 
 **正文跳转**
 
