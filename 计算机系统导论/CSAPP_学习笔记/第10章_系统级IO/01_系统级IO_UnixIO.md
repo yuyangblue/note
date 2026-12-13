@@ -1,13 +1,8 @@
 # 第十章 系统级 I/O（Unix I/O）
 
 <!-- csapp-canvas-preview -->
-[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/figure/01_系统级IO_UnixIO-导图.canvas|打开 Canvas]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/第10章-系统级IO总览.canvas|本章总览]]
 
 ![[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/figure/01_系统级IO_UnixIO-导图.canvas|720]]
-
-%%![[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/figure/01_系统级IO_UnixIO-导图预览.png|744]]%%
-
-**正文跳转**
 
 - **一次基本读写** · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4.1 open 与 flags|open]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#5.1 read 与 write|read / write]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4.3 close 与"永远检查返回值"|close]]
 - **共享偏移怎样产生** · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9.1 内核的三张表|内核三张表]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9.2 两个描述符通过不同表项共享一个文件|两次独立 open]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#10.1 dup2 函数|fork 与 dup2]]

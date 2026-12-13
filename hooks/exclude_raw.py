@@ -9,12 +9,27 @@
    使同一份笔记在 Obsidian 与站点里都能跳转。
 """
 
+import json
+import os
 import posixpath
 import re
 from html import escape
 
 from mkdocs.structure.files import File, Files, file_sort_key
 from mkdocs.utils import get_relative_url
+
+
+def _load_canvas_previews():
+    """画布 → 静态预览图 的映射（笔记里只放实时画布，站点改用这张图）。"""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "canvas_previews.json")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except Exception:
+        return {}
+
+
+CANVAS_PREVIEWS = _load_canvas_previews()
 
 
 # 分区顺序与元数据（dict 保持插入顺序，决定分区展示顺序）
@@ -363,10 +378,17 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
         bang = m.group("bang")
 
         if target.lower().endswith(".canvas"):
-            canvas = wiki_resolve(target, media)
             label = text or "打开画布"
             if label.replace("x", "").isdigit():  # ![[x.canvas|720]] 里的 720 是嵌入高度
                 label = "打开画布"
+            if bang:  # 笔记开头只放实时画布，站点上换成对应的静态预览图
+                png = CANVAS_PREVIEWS.get(target.replace("\\", "/")) \
+                    or CANVAS_PREVIEWS.get(target.rsplit("/", 1)[-1])
+                if png:
+                    img = wiki_resolve(png, media)
+                    if img is not None:
+                        return f"![{label}](<{get_relative_url(img.url, page.file.url)}>)"
+            canvas = wiki_resolve(target, media)
             if canvas is None:
                 return label
             return f"[{label}](<{get_relative_url(canvas.url, page.file.url)}>)"
