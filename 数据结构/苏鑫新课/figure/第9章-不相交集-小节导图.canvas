@@ -2,123 +2,123 @@
   "nodes": [
     {
       "id": "h3250159447942627",
-      "x": 26,
-      "y": 23,
-      "width": 780,
-      "height": 146,
+      "x": 0,
+      "y": 874.0,
+      "width": 360,
+      "height": 174,
       "type": "text",
       "text": "**苏鑫 · 不相交集**\n\nKruskal 判环 · 按秩与路径压缩 · Tarjan 求 LCA\n\n[[数据结构/苏鑫新课/第9章-不相交集.md|原笔记]] · [[数据结构/苏鑫新课/figure/第9章-不相交集-章节总览.canvas|本章总览]]",
       "color": "5"
     },
     {
       "id": "s0_33198189052",
-      "x": 26,
-      "y": 189,
-      "width": 780,
-      "height": 240,
+      "x": 880,
+      "y": 0,
+      "width": 430,
+      "height": 324,
       "type": "text",
       "text": "**9.1 Kruskal 为什么需要并查集**\n\n按权从小到大加边，加之前只需回答一个问题：这条边两端是否已经连通？连通就会成环，必须跳过。\n\n并查集回答「是否同组」：同根跳过，不同根合并，单次接近 O(1)。\n\n例：AB(1)、BC(2)、AC(3)、CD(4)，取 AB、BC 后 A、B、C 同组，AC 被跳过，再取 CD。\n\n[[数据结构/苏鑫新课/第9章-不相交集.md#9.1 Kruskal 为什么需要并查集|正文]]",
-      "color": "6"
+      "color": "1"
     },
     {
       "id": "s1_50928568660",
-      "x": 26,
-      "y": 449,
-      "width": 780,
-      "height": 212,
+      "x": 880,
+      "y": 342,
+      "width": 430,
+      "height": 296,
       "type": "text",
       "text": "**9.2 从等价关系到分组**\n\n「连通」是等价关系：自反、对称、传递三条都成立。\n\n等价关系把点划分成互不相交的等价类，每个类选一个代表元，判断同组就是比较代表元。\n\n并查集维护的正是这个划分：Union 合并两类，Find 返回代表元。\n\n[[数据结构/苏鑫新课/第9章-不相交集.md#9.2 从等价关系到分组|正文]]",
-      "color": "4"
+      "color": "1"
     },
     {
       "id": "s2_158866468314",
-      "x": 26,
-      "y": 681,
-      "width": 780,
-      "height": 212,
+      "x": 880,
+      "y": 656,
+      "width": 430,
+      "height": 296,
       "type": "text",
       "text": "**9.3 用一片森林存下这些组**\n\n每组一棵树，parent[x] 指向父结点，根满足 parent[r]=r，根就是代表元。\n\nFind 沿父指针一路向上走到根；Union 把一个根挂到另一个根下面。\n\n初始每人自成一棵树；合并只改两个根之间的一条边，不用动组内其它人。\n\n[[数据结构/苏鑫新课/第9章-不相交集.md#9.3 用一片森林存下这些组|正文]]",
-      "color": "6"
+      "color": "1"
     },
     {
       "id": "s3_309982032861",
-      "x": 26,
-      "y": 913,
-      "width": 780,
-      "height": 212,
+      "x": 880,
+      "y": 970,
+      "width": 430,
+      "height": 296,
       "type": "text",
       "text": "**9.4 基本算法和两次优化**\n\n朴素实现可能退化成一条链：Union(1,2)、Union(2,3)… 依次挂，单次 Find 退化到 O(n)。\n\n按秩合并：记录树高（或大小），矮的挂到高的下面，高度稳定在 O(log n)。\n\n路径压缩：Find 时把路径上的点全挂到根，均摊单次约 O(α(n))，两种优化可以叠加使用。\n\n[[数据结构/苏鑫新课/第9章-不相交集.md#9.4 基本算法和两次优化|正文]]",
-      "color": "4"
+      "color": "1"
     },
     {
       "id": "s4_681421438694",
-      "x": 26,
-      "y": 1145,
-      "width": 780,
-      "height": 240,
+      "x": 880,
+      "y": 1284,
+      "width": 430,
+      "height": 324,
       "type": "text",
       "text": "**9.5 Tarjan 离线求最近公共祖先**\n\nLCA 是两点公共祖先中深度最大的那个；离线指询问一次给全，可以边 DFS 边回答。\n\nDFS 到一个结点标为「正在访问」，孩子子树处理完后把它那一组合并到自己，并把根标成当前结点。\n\n处理与 u 有关的询问 (u,v)：若 v 已访问完成，答案就是 Find(v)；总复杂度 O((n+q)α)。\n\n[[数据结构/苏鑫新课/第9章-不相交集.md#9.5 Tarjan 离线求最近公共祖先|正文]]",
-      "color": "6"
+      "color": "1"
     },
     {
       "id": "s5_692809726505",
-      "x": 26,
-      "y": 1405,
-      "width": 780,
-      "height": 240,
+      "x": 880,
+      "y": 1626,
+      "width": 430,
+      "height": 296,
       "type": "text",
       "text": "**9.6 教材拓展：带权并查集**\n\n除了「同组吗」，还想知道「差多少」：在父指针旁存到父的差值 w[x]。\n\nFind 做路径压缩时要同步累加差值；Union 按 V_a - V_b = d 换算新根的偏移，方向反了要取负。\n\n典型应用：区间和约束、食物链（模 3 关系）、判断给出一组等式后是否矛盾。\n\n[[数据结构/苏鑫新课/第9章-不相交集.md#9.6 教材拓展：带权并查集|正文]]",
-      "color": "4"
+      "color": "1"
     }
   ],
   "edges": [
     {
-      "id": "e0_94942932",
+      "id": "e000000000000",
       "fromNode": "h3250159447942627",
+      "fromSide": "right",
       "toNode": "s0_33198189052",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "toEnd": "arrow"
+      "toSide": "left",
+      "toEnd": "none"
     },
     {
-      "id": "e1_8472015",
-      "fromNode": "s0_33198189052",
+      "id": "e000000000001",
+      "fromNode": "h3250159447942627",
+      "fromSide": "right",
       "toNode": "s1_50928568660",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "toEnd": "arrow"
+      "toSide": "left",
+      "toEnd": "none"
     },
     {
-      "id": "e2_46044639",
-      "fromNode": "s1_50928568660",
+      "id": "e000000000002",
+      "fromNode": "h3250159447942627",
+      "fromSide": "right",
       "toNode": "s2_158866468314",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "toEnd": "arrow"
+      "toSide": "left",
+      "toEnd": "none"
     },
     {
-      "id": "e3_57746674",
-      "fromNode": "s2_158866468314",
+      "id": "e000000000003",
+      "fromNode": "h3250159447942627",
+      "fromSide": "right",
       "toNode": "s3_309982032861",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "toEnd": "arrow"
+      "toSide": "left",
+      "toEnd": "none"
     },
     {
-      "id": "e4_25243033",
-      "fromNode": "s3_309982032861",
+      "id": "e000000000004",
+      "fromNode": "h3250159447942627",
+      "fromSide": "right",
       "toNode": "s4_681421438694",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "toEnd": "arrow"
+      "toSide": "left",
+      "toEnd": "none"
     },
     {
-      "id": "e5_54181395",
-      "fromNode": "s4_681421438694",
+      "id": "e000000000005",
+      "fromNode": "h3250159447942627",
+      "fromSide": "right",
       "toNode": "s5_692809726505",
-      "fromSide": "bottom",
-      "toSide": "top",
-      "toEnd": "arrow"
+      "toSide": "left",
+      "toEnd": "none"
     }
   ]
 }
