@@ -1,4 +1,4 @@
-"""Render published JSON Canvas files as selectable, self-contained layouts."""
+"""Render published JSON Canvas layouts as SVG."""
 
 import json
 import math
@@ -158,17 +158,33 @@ def web_url(value):
     return value if parsed.scheme in {"http", "https"} and parsed.netloc else ""
 
 
-def text_content(text):
+def text_content(text, resolve):
     if not isinstance(text, str):
         return ""
-    text = WIKI_LINK.sub(lambda match: match[1].rsplit("|", 1)[-1], text)
-    # Escape authored HTML before Markdown. Remove media and unsafe URL schemes.
-    root = ElementTree.fromstring(
-        f'<div>{markdown(escape(text, quote=False), extensions=["fenced_code", "tables"])}</div>'
-    )
+    text = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", text)
+    local_links = set()
+
+    def wiki(match):
+        target, _, label = match[1].partition("|")
+        path, _, fragment = target.partition("#")
+        href = resolve(path)
+        if not href:
+            return label or target
+        if fragment:
+            href += f"#{fragment}"
+        local_links.add(href)
+        return f"[{label or PurePosixPath(path).stem}](<{href}>)"
+
+    # Escape authored HTML before enabling Markdown and known site links.
+    source = WIKI_LINK.sub(wiki, escape(text, quote=False))
+    root = ElementTree.Element("div")
+    try:
+        root = ElementTree.fromstring(f'<div>{markdown(source, extensions=["fenced_code", "tables"])}</div>')
+    except ElementTree.ParseError:
+        root.text = text
     root.attrib.update({"xmlns": "http://www.w3.org/1999/xhtml", "class": "canvas-text"})
     for element in root.iter():
-        if element.tag == "a" and not web_url(element.get("href")):
+        if element.tag == "a" and element.get("href") not in local_links and not web_url(element.get("href")):
             element.attrib.pop("href", None)
         if element.tag == "img":
             element.tag = "span"
@@ -189,7 +205,8 @@ def render_node(node, resolve, prefix, index):
     stroke = color(node.get("color"))
     if kind == "group":
         background = node.get("background")
-        href = resolve(background) if isinstance(background, str) else ""
+        href = (resolve(background) if isinstance(background, str)
+                and PurePosixPath(background).suffix.lower() in IMAGE_TYPES else "")
         panel = (f'<rect x="{x}" y="{y}" width="{width}" height="{height}" rx="12"'
                  f' fill="{stroke}" fill-opacity=".10" stroke="{stroke}" stroke-opacity=".5"/>')
         if href:
@@ -228,7 +245,7 @@ def render_node(node, resolve, prefix, index):
         text = node.get("text", "")
 
     if kind == "text":
-        contents = text_content(text)
+        contents = text_content(text, resolve)
     else:
         label = f'<a href="{escape(href)}">{escape(text)}</a>' if href else escape(text)
         contents = f'<div xmlns="http://www.w3.org/1999/xhtml" class="canvas-text">{label}</div>'
@@ -236,7 +253,7 @@ def render_node(node, resolve, prefix, index):
             + contents + '</foreignObject>')
 
 
-def render_canvas(nodes, edges, resolve, *, title, prefix, standalone=False):
+def render_canvas(nodes, edges, resolve, *, title, prefix):
     """Return SVG markup and the native canvas width for the article viewport."""
     padding = 44
     left = min(node["x"] for node in nodes) - padding
@@ -250,12 +267,11 @@ def render_canvas(nodes, edges, resolve, *, title, prefix, standalone=False):
         f' width="{width}" height="{height}" viewBox="{left} {top} {width} {height}"'
         f' role="group" aria-label="{escape(title)}">',
         f'<title>{escape(title)}</title>',
+        f"<style>{SVG_STYLE}</style>",
         f'<defs><marker id="{marker}" markerWidth="7" markerHeight="7" refX="6" refY="3.5"'
         ' orient="auto-start-reverse"><path d="M0 0 L7 3.5 L0 7z" fill="context-stroke"/></marker></defs>',
         f'<rect x="{left}" y="{top}" width="{width}" height="{height}" fill="var(--canvas-paper)"/>',
     ]
-    if standalone:
-        parts.insert(2, f"<style>{SVG_STYLE}</style>")
     parts.extend(render_node(node, resolve, prefix, index)
                  for index, node in enumerate(nodes) if node["type"] == "group")
     parts.extend(render_edge(edge, by_id, marker) for edge in edges)

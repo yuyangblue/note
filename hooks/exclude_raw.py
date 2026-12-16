@@ -137,7 +137,7 @@ def on_files(files, config):
         preview = File.generated(config, preview_path, content="")
         preview.content_string, _ = render_canvas(
             nodes, edges, canvas_resolver(canvas, preview, files, published_files),
-            title=canvas.name, prefix="canvas", standalone=True,
+            title=canvas.name, prefix="canvas",
         )
         files.append(preview)
     pages = files.documentation_pages()
@@ -377,7 +377,10 @@ def canvas_resolver(canvas, viewer, files, published_files):
         if not target:
             return ""
         relative = posixpath.normpath(posixpath.join(posixpath.dirname(canvas.src_uri), target))
-        file = files.get_file_from_path(relative) or wiki_resolve(target, published_files)
+        partition = canvas.src_uri.partition("/")[0]
+        vault_path = f"{partition}/{target.lstrip('/')}"
+        file = (files.get_file_from_path(relative) or files.get_file_from_path(vault_path)
+                or wiki_resolve(target, published_files))
         if file and file.inclusion.is_included():
             return file.url_relative_to(viewer)
         return ""
@@ -387,7 +390,7 @@ def canvas_resolver(canvas, viewer, files, published_files):
 
 # 旧笔记的 Obsidian 注释可能还保留静态预览图片。
 SITE_IMAGE_RE = re.compile(r"%%[ \t]*(!\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\([^\)\n]*\))[ \t]*%%")
-CANVAS_SIZE = re.compile(r"\d+(?:x(\d+))?")
+CANVAS_SIZE = re.compile(r"\d{1,4}(?:x(\d{1,4}))?")
 
 
 def on_page_markdown(markdown, page, config, files, **kwargs):
@@ -439,14 +442,15 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
             prefix = "canvas-" + blake2s(f"{page.file.src_uri}:{m.start()}".encode(),
                                         digest_size=6).hexdigest()
             svg, width = render_canvas(
-                nodes, edges, resolve, title=canvas.name, prefix=prefix, standalone=True,
+                nodes, edges, resolve, title=canvas.name, prefix=prefix,
             )
             height = max(160, min(1440, int(size[1] or size[0]))) if size else 720
             return (
                 '\n\n<figure class="canvas-embed">'
                 f'<div class="canvas-viewport" role="region" aria-label="{escape(canvas.name)}"'
-                f' tabindex="0" style="--canvas-width:{round(width * 0.65)}px;--canvas-height:{height}px">'
+                f' tabindex="0" style="--canvas-width:{width}px;--canvas-height:{height}px">'
                 f'{svg}</div><figcaption>'
+                '<label class="canvas-zoom"><input type="checkbox"> 原尺寸</label>'
                 f'<a href="{escape(preview_url)}" target="_blank" rel="noopener">放大查看</a>'
                 f'<a href="{escape(original)}">原始画布</a>'
                 '</figcaption></figure>\n\n'

@@ -209,13 +209,20 @@
   overscroll-behavior-inline: contain;
   border: 1px solid var(--line);
   border-radius: 0.55rem;
+  background-color: var(--paper);
 }
 
 .canvas-viewport > svg {
   display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(75vh, var(--canvas-height));
+}
+
+.canvas-embed:has(.canvas-zoom input:checked) .canvas-viewport > svg {
   width: max(100%, var(--canvas-width));
   max-width: none;
-  height: auto;
+  max-height: none;
 }
 
 .canvas-viewport:focus-visible {
@@ -225,10 +232,23 @@
 
 .md-typeset .canvas-embed figcaption {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 1rem;
   margin: 0.35rem 0 0;
   font-size: 0.7rem;
   font-style: normal;
+}
+
+.canvas-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
+.canvas-zoom input {
+  accent-color: var(--md-primary-fg-color);
 }
 
 .md-main__inner {
