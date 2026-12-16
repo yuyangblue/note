@@ -9,27 +9,18 @@
    使同一份笔记在 Obsidian 与站点里都能跳转。
 """
 
-import json
-import os
 import posixpath
 import re
+from hashlib import blake2s
 from html import escape
 
+from canvas_svg import canvas_image_references, read_canvas, render_canvas
+from mkdocs.plugins import get_plugin_logger
 from mkdocs.structure.files import File, Files, file_sort_key
 from mkdocs.utils import get_relative_url
 
 
-def _load_canvas_previews():
-    """画布 → 静态预览图 的映射（笔记里只放实时画布，站点改用这张图）。"""
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "canvas_previews.json")
-    try:
-        with open(path, encoding="utf-8") as fh:
-            return json.load(fh)
-    except Exception:
-        return {}
-
-
-CANVAS_PREVIEWS = _load_canvas_previews()
+log = get_plugin_logger(__name__)
 
 
 # 分区顺序与元数据（dict 保持插入顺序，决定分区展示顺序）
@@ -124,7 +115,31 @@ def is_raw(f, refs=frozenset()) -> bool:
 def on_files(files, config):
     """排除原始材料，生成分区入口、课程入口和首页统计。"""
     refs = collect_embeds(files)
+    canvases = {}
+    for file in files:
+        if not file.src_uri.lower().endswith(".canvas") or is_raw(file) or not file.inclusion.is_included():
+            continue
+        try:
+            nodes, edges = read_canvas(file)
+        except (OSError, ValueError) as error:
+            log.warning("无法读取画布 %s：%s", file.src_uri, error)
+            continue
+        if nodes:
+            canvases[file.src_uri] = (file, nodes, edges)
+            refs.update(posixpath.basename(target.replace("\\", "/"))
+                        for target in canvas_image_references(nodes))
     files = Files(f for f in files if not is_raw(f, refs))
+    published_files = [f for f in files if f.inclusion.is_included()]
+    for canvas, nodes, edges in canvases.values():
+        preview_path = f"{canvas.src_uri}.svg"
+        if files.get_file_from_path(preview_path):
+            continue
+        preview = File.generated(config, preview_path, content="")
+        preview.content_string, _ = render_canvas(
+            nodes, edges, canvas_resolver(canvas, preview, files, published_files),
+            title=canvas.name, prefix="canvas", standalone=True,
+        )
+        files.append(preview)
     pages = files.documentation_pages()
     by_destination = {f.dest_uri: f for f in pages}
 
@@ -224,6 +239,14 @@ def build_partition_index(part, index, courses):
     return "\n".join(lines)
 
 
+def competition_lesson_title(file):
+    match = re.fullmatch(r"数学/数学竞赛/p0*(\d+) \d+ (.+)\.md", file.src_uri)
+    if match:
+        lesson, topic = match.groups()
+        return f"P{lesson} {topic}"
+    return None
+
+
 def build_course_index(course, index, notes):
     """生成课程落地页 Markdown 内容。"""
     dirname = posixpath.dirname(index.src_uri)
@@ -236,7 +259,7 @@ def build_course_index(course, index, notes):
         if separator:
             subdirs.setdefault(subdir, rel_url)
         else:
-            title = f.name.replace("_", " ").replace("-", " ")
+            title = competition_lesson_title(f) or f.name.replace("_", " ").replace("-", " ")
             topfiles.append((title, rel_url))
 
     priority_kw = ("学习路线", "清单", "入门", "目录", "总览", "索引")
@@ -347,15 +370,30 @@ def wiki_resolve(target: str, pool):
     return None
 
 
-# 笔记里用 %%![[xxx-预览.png]]%% 包住画布的静态预览图：Obsidian 里是注释不显示
-# （开头只放实时 canvas），站点上要还原成普通图片，所以这里去掉 %%。
+def canvas_resolver(canvas, viewer, files, published_files):
+    """Resolve real, published targets from either vault paths or canvas-relative paths."""
+    def resolve(target):
+        target = target.replace("\\", "/").strip()
+        if not target:
+            return ""
+        relative = posixpath.normpath(posixpath.join(posixpath.dirname(canvas.src_uri), target))
+        file = files.get_file_from_path(relative) or wiki_resolve(target, published_files)
+        if file and file.inclusion.is_included():
+            return file.url_relative_to(viewer)
+        return ""
+
+    return resolve
+
+
+# 旧笔记的 Obsidian 注释可能还保留静态预览图片。
 SITE_IMAGE_RE = re.compile(r"%%[ \t]*(!\[\[[^\]\n]+\]\]|!\[[^\]\n]*\]\([^\)\n]*\))[ \t]*%%")
+CANVAS_SIZE = re.compile(r"\d+(?:x(\d+))?")
 
 
 def on_page_markdown(markdown, page, config, files, **kwargs):
     """把 Obsidian 折叠 callout 转成 details 块、[[wikilink]] 转成站内相对链接。"""
     markdown = convert_callouts(markdown)
-    markdown = SITE_IMAGE_RE.sub(lambda m: m.group(1), markdown)
+    markdown = SITE_IMAGE_RE.sub("", markdown)
     if "[[" not in markdown:
         return markdown
     try:
@@ -378,20 +416,41 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
         bang = m.group("bang")
 
         if target.lower().endswith(".canvas"):
-            label = text or "打开画布"
-            if label.replace("x", "").isdigit():  # ![[x.canvas|720]] 里的 720 是嵌入高度
-                label = "打开画布"
-            if bang:  # 笔记开头只放实时画布，站点上换成对应的静态预览图
-                png = CANVAS_PREVIEWS.get(target.replace("\\", "/")) \
-                    or CANVAS_PREVIEWS.get(target.rsplit("/", 1)[-1])
-                if png:
-                    img = wiki_resolve(png, media)
-                    if img is not None:
-                        return f"![{label}](<{get_relative_url(img.url, page.file.url)}>)"
-            canvas = wiki_resolve(target, media)
+            size = CANVAS_SIZE.fullmatch(text or "")
+            label = text if text and not size else "打开画布"
+            local = posixpath.normpath(posixpath.join(posixpath.dirname(page.file.src_uri), target))
+            canvas = files.get_file_from_path(local) or wiki_resolve(target, media)
             if canvas is None:
                 return label
-            return f"[{label}](<{get_relative_url(canvas.url, page.file.url)}>)"
+            original = canvas.url_relative_to(page.file)
+            preview = files.get_file_from_path(f"{canvas.src_uri}.svg")
+            if preview is None:
+                return f"[{label}](<{original}>)"
+            preview_url = preview.url_relative_to(page.file)
+            line_start = markdown.rfind("\n", 0, m.start()) + 1
+            line_end = markdown.find("\n", m.end())
+            if line_end == -1:
+                line_end = len(markdown)
+            if not bang or markdown[line_start:m.start()].strip() or markdown[m.end():line_end].strip():
+                return f"[{label}](<{preview_url}>)"
+            nodes, edges = read_canvas(canvas)
+            published_files = [f for f in files if f.inclusion.is_included()]
+            resolve = canvas_resolver(canvas, page.file, files, published_files)
+            prefix = "canvas-" + blake2s(f"{page.file.src_uri}:{m.start()}".encode(),
+                                        digest_size=6).hexdigest()
+            svg, width = render_canvas(
+                nodes, edges, resolve, title=canvas.name, prefix=prefix, standalone=True,
+            )
+            height = max(160, min(1440, int(size[1] or size[0]))) if size else 720
+            return (
+                '\n\n<figure class="canvas-embed">'
+                f'<div class="canvas-viewport" role="region" aria-label="{escape(canvas.name)}"'
+                f' tabindex="0" style="--canvas-width:{round(width * 0.65)}px;--canvas-height:{height}px">'
+                f'{svg}</div><figcaption>'
+                f'<a href="{escape(preview_url)}" target="_blank" rel="noopener">放大查看</a>'
+                f'<a href="{escape(original)}">原始画布</a>'
+                '</figcaption></figure>\n\n'
+            )
 
         if bang:  # ![[图片.png]]：按文件名找站内静态文件
             img = wiki_resolve(target, media)
@@ -414,9 +473,11 @@ def on_page_markdown(markdown, page, config, files, **kwargs):
 
 
 def on_nav(nav, config, files):
-    for item in nav.items:
-        if getattr(item, "is_page", False) and item.file.src_path == "index.md":
-            item.title = "首页"
+    for page in nav.pages:
+        if page.file.src_uri == "index.md":
+            page.title = "首页"
+        elif title := competition_lesson_title(page.file):
+            page.title = title
 
     # 按分区定义顺序重排顶级导航项（首页最前，分区按 PARTITIONS 顺序）
     def nav_key(item):
