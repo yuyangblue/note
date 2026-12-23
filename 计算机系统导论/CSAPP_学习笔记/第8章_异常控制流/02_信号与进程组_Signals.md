@@ -9,13 +9,9 @@
 - **配图** · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#5.2 待处理/阻塞位向量|待处理与阻塞位向量]]
 <!-- /csapp-canvas-preview -->
 
-> 依据：CMU 15-213 第 15 讲课件
->
-> `15-ecf-signals.pptx`（中译版）
->
-> （Bryant & O'Hallaron）+ 《深入理解计算机系统》原书第 3 版第八章 8.5–8.6 节（中文版）+ 课堂录音（《进程回收与僵尸进程讲解》《进程与线程及信号相关讲解》《计算机相关课程教学内容说明》）。
-> 📌 配套实验：[[实验8_迷你Shell_msh|实验课：迷你 Shell msh（SIGALRM/SIGCHLD/SIGINT 实战）]]
+> 依据：Bryant & O'Hallaron《深入理解计算机系统》第 3 版第 8 章；CMU 15-213 第 14–15 讲课件。课堂讲解与课件内容已融入正文。
 > 环境假设：Linux x86-64 系统。
+> 📌 配套实验：[[实验8_迷你Shell_msh|实验课：迷你 Shell msh（SIGALRM/SIGCHLD/SIGINT 实战）]]
 
 ***
 

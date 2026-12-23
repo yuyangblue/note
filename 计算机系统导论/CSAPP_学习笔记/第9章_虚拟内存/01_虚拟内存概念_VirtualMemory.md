@@ -9,7 +9,7 @@
 - **配图** · [[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#10. 地址翻译（9.6 / 9.7）|页表支持的地址翻译]]
 <!-- /csapp-canvas-preview -->
 
-> 依据：CMU 15-213 第 17 讲课件`17-vm-concepts.pptx` （Bryant & O'Hallaron）+ 《深入理解计算机系统》原书第 3 版第九章 + 课堂讲解。
+> 依据：Bryant & O'Hallaron《深入理解计算机系统》第 3 版第 9 章；CMU 15-213 第 17–20 讲课件。课堂讲解与课件内容已融入正文。
 > 环境假设：Linux x86-64 系统；课件与教材符号体系一致（VA / PA / VPN / PPN / PTE / TLB）。
 
 ***
