@@ -6,73 +6,133 @@
       "x": 36,
       "y": 36,
       "width": 944,
-      "height": 86,
-      "text": "# 第 10 章 · 系统级 I/O\n\n描述符统一 Unix I/O。文件偏移和缓冲由不同层维护，影响共享、短计数和重定向。",
-      "color": "4"
+      "height": 150,
+      "text": "**第 10 章 · 系统级 I/O**\n\n主线：描述符统一 Unix I/O；文件偏移和缓冲由不同层维护，进而影响共享、短计数和重定向。",
+      "color": "5"
     },
     {
-      "id": "b428766a5771694e",
-      "type": "group",
-      "x": 16,
-      "y": 140,
-      "width": 976,
-      "height": 372,
-      "label": "全章主线",
-      "color": "4"
+      "id": "6c5ae72f9744f092",
+      "type": "text",
+      "x": 36,
+      "y": 226,
+      "width": 944,
+      "height": 150,
+      "text": "**描述符与打开文件表**\n\nopen 取得进程内描述符编号，它指向记录偏移的打开文件表项；所有读写都通过描述符进入内核 I/O 路径。"
     },
     {
       "id": "791c35e75f01d72a",
       "type": "text",
       "x": 36,
-      "y": 162,
+      "y": 416,
       "width": 424,
-      "height": 150,
-      "text": "**文件描述符是入口**\n\nopen 取得进程内编号，它指向记录偏移的打开文件表项。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#2. Unix I/O 概览|正文]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/figure/01_系统级IO_UnixIO-导图.canvas|小节 Canvas]]",
-      "color": "4"
+      "height": 270,
+      "text": "**文件描述符入口**\n\n打开、关闭和描述符编号是 I/O 入口；共享打开文件表项时，多个描述符也共享同一文件偏移。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#2. Unix I/O 概览|正文]] · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/figure/01_系统级IO_UnixIO-导图.canvas|小节 Canvas]]",
+      "color": "2"
     },
     {
       "id": "96d6fbb4850a04d6",
       "type": "text",
       "x": 556,
-      "y": 162,
+      "y": 416,
       "width": 424,
-      "height": 150,
-      "text": "**RIO 与标准 I/O**\n\nRIO 封装短计数处理。标准 I/O 为流提供缓冲与格式化。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#6. RIO 包：健壮地读写|正文]]",
-      "color": "4"
+      "height": 270,
+      "text": "**RIO 与标准 I/O**\n\nRIO 封装短计数处理；标准 I/O 为流提供缓冲与格式化，缓冲层会改变实际读写时机和系统调用次数。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#6. RIO 包：健壮地读写|正文]]",
+      "color": "2"
     },
     {
       "id": "f9ecd423a50616b3",
       "type": "text",
       "x": 36,
-      "y": 340,
+      "y": 726,
+      "width": 424,
+      "height": 270,
+      "text": "**共享和重定向**\n\nfork 继承描述符，dup2 改变目标描述符引用；共享表项也共享文件偏移，重定向本质是改变引用关系。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#10. I/O 重定向|正文]]",
+      "color": "2"
+    },
+    {
+      "id": "3c73730117378588",
+      "type": "text",
+      "x": 36,
+      "y": 1036,
       "width": 944,
-      "height": 150,
-      "text": "**共享和重定向**\n\nfork 继承描述符，dup2 改变目标描述符引用。共享表项也共享文件偏移。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#10. I/O 重定向|正文]]",
+      "height": 270,
+      "text": "**易错点与分析视角**\n\n短计数不等于出错；标准 I/O 缓冲可能延迟写入；fork 后父子进程共享偏移；dup2 关闭目标描述符后再复制引用。",
       "color": "4"
+    },
+    {
+      "id": "3af4bfc5e960fc6c",
+      "type": "text",
+      "x": 36,
+      "y": 1346,
+      "width": 944,
+      "height": 116,
+      "text": "**选法速查**\n\n先取得描述符并确认文件偏移归属，再判断是否需要 RIO 或标准 I/O 缓冲；共享场景检查偏移继承，重定向场景检查描述符引用覆盖。",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
-      "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
-      "toSide": "left",
+      "id": "e3e0af23bd8680c6",
+      "fromNode": "6c5ae72f9744f092",
+      "fromSide": "bottom",
+      "toNode": "791c35e75f01d72a",
+      "toSide": "top",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "封装读写"
+      "label": "分支"
     },
     {
-      "id": "bf60c76999a02178",
-      "fromNode": "791c35e75f01d72a",
+      "id": "593f23676bbe7cc5",
+      "fromNode": "6c5ae72f9744f092",
       "fromSide": "bottom",
-      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "并行分支"
+    },
+    {
+      "id": "473d1b7323b195c2",
+      "fromNode": "6c5ae72f9744f092",
+      "fromSide": "bottom",
       "toNode": "f9ecd423a50616b3",
       "toSide": "top",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "共享与重接"
+      "label": "并行分支"
+    },
+    {
+      "id": "d6188bb6e9512d2e",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "toNode": "3c73730117378588",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "3c5c47e5d0e3d717",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "toNode": "3c73730117378588",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "68a713bf9640ef97",
+      "fromNode": "f9ecd423a50616b3",
+      "fromSide": "bottom",
+      "toNode": "3c73730117378588",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "088cb43747a1bd51",
+      "fromNode": "3c73730117378588",
+      "fromSide": "bottom",
+      "toNode": "3af4bfc5e960fc6c",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "结论"
     }
   ]
 }

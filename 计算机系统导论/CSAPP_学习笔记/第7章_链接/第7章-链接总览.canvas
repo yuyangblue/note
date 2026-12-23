@@ -6,94 +6,161 @@
       "x": 36,
       "y": 36,
       "width": 944,
-      "height": 86,
-      "text": "# 第 7 章 · 链接\n\n多个独立编译单元先匹配符号，再修正地址，最后装载运行。",
-      "color": "4"
+      "height": 150,
+      "text": "**第 7 章 · 链接**\n\n主线：多个独立编译单元先匹配符号，再修正地址，最后装载运行。",
+      "color": "5"
     },
     {
-      "id": "b428766a5771694e",
-      "type": "group",
-      "x": 16,
-      "y": 140,
-      "width": 976,
-      "height": 372,
-      "label": "全章主线",
-      "color": "4"
+      "id": "ecf22a2a569d8903",
+      "type": "text",
+      "x": 36,
+      "y": 226,
+      "width": 944,
+      "height": 150,
+      "text": "**链接的输入对象**\n\n汇编和编译形成可重定位目标文件；符号表、重定位条目和节区信息保留链接器匹配符号、修补地址所需信息。"
     },
     {
       "id": "791c35e75f01d72a",
       "type": "text",
       "x": 36,
-      "y": 162,
+      "y": 416,
       "width": 424,
-      "height": 150,
-      "text": "**ELF 链接输入**\n\n汇编形成可重定位 .o，符号表和重定位条目保留链接所需信息。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#4. ELF 可重定位目标文件格式（7.4）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第7章_链接/figure/01_链接_Linking-导图.canvas|小节 Canvas]]",
-      "color": "4"
+      "height": 270,
+      "text": "**ELF 目标文件与符号表**\n\n可重定位 .o 保存节区、符号表和重定位信息；链接器据此合并输入并定位定义与引用。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#4. ELF 可重定位目标文件格式（7.4）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第7章_链接/figure/01_链接_Linking-导图.canvas|小节 Canvas]]",
+      "color": "2"
     },
     {
       "id": "96d6fbb4850a04d6",
       "type": "text",
       "x": 556,
-      "y": 162,
+      "y": 416,
       "width": 424,
-      "height": 120,
-      "text": "**符号解析**\n\n将引用配到定义，静态库按需要提供成员。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|正文]]",
-      "color": "4"
+      "height": 270,
+      "text": "**符号解析与静态库**\n\n将引用匹配到定义；静态库只按需要提取成员，未定义符号和重复符号是链接阶段的主要问题。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|正文]]",
+      "color": "2"
     },
     {
       "id": "f9ecd423a50616b3",
       "type": "text",
       "x": 36,
-      "y": 340,
+      "y": 726,
       "width": 424,
-      "height": 150,
-      "text": "**重定位**\n\n给合并的节和符号安排输出位置，并修补地址引用。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|正文]]",
-      "color": "4"
+      "height": 270,
+      "text": "**重定位**\n\n给合并后的节和符号安排输出位置，并修补机器指令中的地址引用；相对地址和绝对地址有不同处理方式。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|正文]]",
+      "color": "2"
     },
     {
       "id": "ae155b7d641f0fbe",
       "type": "text",
       "x": 556,
-      "y": 340,
+      "y": 726,
       "width": 424,
-      "height": 150,
-      "text": "**装载和动态链接**\n\n按程序头映射可加载段，动态链接可在程序装载或运行时处理。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#10. 动态链接共享库（7.10）|正文]]",
+      "height": 270,
+      "text": "**装载与动态链接**\n\n按程序头映射可加载段；动态链接可在程序装载或运行时处理共享库，推迟部分符号解析和地址绑定。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#10. 动态链接共享库（7.10）|正文]]",
+      "color": "2"
+    },
+    {
+      "id": "65a461297d030a27",
+      "type": "text",
+      "x": 36,
+      "y": 1036,
+      "width": 944,
+      "height": 270,
+      "text": "**链接风险点**\n\n静态库成员提取顺序可能影响符号解析；重复定义、未定义符号和地址偏移错误会在链接或运行时暴露。",
       "color": "4"
+    },
+    {
+      "id": "2ca63dd000cc8635",
+      "type": "text",
+      "x": 36,
+      "y": 1346,
+      "width": 944,
+      "height": 116,
+      "text": "**选法速查**\n\n链路顺序固定为：目标文件输入 → 符号解析 → 重定位 → 装载。静态链接优先考虑库顺序和符号冲突；共享库才把部分绑定推迟到装载或运行时。",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
-      "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
-      "toSide": "left",
+      "id": "942777f7e3b44c2a",
+      "fromNode": "ecf22a2a569d8903",
+      "fromSide": "bottom",
+      "toNode": "791c35e75f01d72a",
+      "toSide": "top",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "匹配符号"
+      "label": "分支"
     },
     {
-      "id": "bf60c76999a02178",
-      "fromNode": "96d6fbb4850a04d6",
+      "id": "587817e11614c4a0",
+      "fromNode": "ecf22a2a569d8903",
       "fromSide": "bottom",
-      "fromEnd": "none",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "并行分支"
+    },
+    {
+      "id": "e5e0a147ca0f1c8b",
+      "fromNode": "ecf22a2a569d8903",
+      "fromSide": "bottom",
       "toNode": "f9ecd423a50616b3",
       "toSide": "top",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "修正地址"
+      "label": "并行分支"
     },
     {
-      "id": "b90b6d3c11910a19",
-      "fromNode": "f9ecd423a50616b3",
-      "fromSide": "right",
-      "fromEnd": "none",
+      "id": "c573f509a5740a1e",
+      "fromNode": "ecf22a2a569d8903",
+      "fromSide": "bottom",
       "toNode": "ae155b7d641f0fbe",
-      "toSide": "left",
+      "toSide": "top",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "映射并启动"
+      "label": "并行分支"
+    },
+    {
+      "id": "b5aec6db1d4d1049",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "toNode": "65a461297d030a27",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "e6f1af9f1154dfdb",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "toNode": "65a461297d030a27",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "e970ff0aac220b53",
+      "fromNode": "f9ecd423a50616b3",
+      "fromSide": "bottom",
+      "toNode": "65a461297d030a27",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "cd5787c99476d6c7",
+      "fromNode": "ae155b7d641f0fbe",
+      "fromSide": "bottom",
+      "toNode": "65a461297d030a27",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "d85571d7d76556ff",
+      "fromNode": "65a461297d030a27",
+      "fromSide": "bottom",
+      "toNode": "2ca63dd000cc8635",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "结论"
     }
   ]
 }

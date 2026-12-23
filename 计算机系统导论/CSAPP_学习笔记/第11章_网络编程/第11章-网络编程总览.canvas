@@ -6,52 +6,105 @@
       "x": 36,
       "y": 36,
       "width": 944,
-      "height": 86,
-      "text": "# 第 11 章 · 网络编程\n\n协议把数据送到对端，套接字把连接交给应用，HTTP 将字节组织成事务。",
-      "color": "4"
+      "height": 150,
+      "text": "**第 11 章 · 网络编程**\n\n主线：协议把数据送到对端，套接字把连接交给应用，HTTP 将字节组织成事务。",
+      "color": "5"
     },
     {
-      "id": "b428766a5771694e",
-      "type": "group",
-      "x": 16,
-      "y": 140,
-      "width": 976,
-      "height": 194,
-      "label": "全章主线",
-      "color": "4"
+      "id": "326a9319d0150466",
+      "type": "text",
+      "x": 36,
+      "y": 226,
+      "width": 944,
+      "height": 150,
+      "text": "**分层协议与地址解析**\n\n链路、IP 和传输层各有职责；应用解析主机地址、端口和套接字接口，再通过网络接口收发字节。"
     },
     {
       "id": "791c35e75f01d72a",
       "type": "text",
       "x": 36,
-      "y": 162,
+      "y": 416,
       "width": 424,
-      "height": 150,
-      "text": "**从局域网到套接字**\n\n链路、IP 与传输层各有职责。应用解析地址，并通过接口建立连接。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#13. 套接字接口|正文]] · [[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/figure/01_网络编程_从以太网到套接字-导图.canvas|小节 Canvas]]",
-      "color": "4"
+      "height": 270,
+      "text": "**从协议栈到套接字**\n\n理解协议封装、IP/UDP/TCP 保证的层级差异、IPv4 地址与字节序；应用最终通过套接字建立连接并读写数据。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/01_网络编程_从以太网到套接字#13. 套接字接口|正文]] · [[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/figure/01_网络编程_从以太网到套接字-导图.canvas|小节 Canvas]]",
+      "color": "2"
     },
     {
       "id": "96d6fbb4850a04d6",
       "type": "text",
       "x": 556,
-      "y": 162,
+      "y": 416,
       "width": 424,
-      "height": 150,
-      "text": "**HTTP 与 Tiny Web 服务器**\n\n请求与响应有各自消息格式。Tiny 演示静态文件与 CGI 的处理差异。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8. Tiny Web 服务器：教材的完整示例|正文]] · [[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/figure/02_Web服务器-导图.canvas|小节 Canvas]]",
+      "height": 270,
+      "text": "**HTTP 与 Tiny Web 服务器**\n\n请求和响应各有消息格式；Tiny 演示静态文件与 CGI 的处理差异，URL 负责定位资源，MIME 说明内容类型。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8. Tiny Web 服务器：教材的完整示例|正文]] · [[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/figure/02_Web服务器-导图.canvas|小节 Canvas]]",
+      "color": "2"
+    },
+    {
+      "id": "ea37ee1f3f8deae4",
+      "type": "text",
+      "x": 36,
+      "y": 726,
+      "width": 944,
+      "height": 270,
+      "text": "**网络与应用边界**\n\n地址解析涉及 DNS 和字节序；HTTP 事务要区分请求方法、响应状态、静态内容和动态内容；代理与缓存会影响内容路径。",
       "color": "4"
+    },
+    {
+      "id": "a03ccc9d49cfb107",
+      "type": "text",
+      "x": 36,
+      "y": 1036,
+      "width": 944,
+      "height": 116,
+      "text": "**选法速查**\n\n底层先理解协议封装、地址解析和套接字接口；应用层按 HTTP 事务组织请求与响应，再判断资源是静态文件还是动态生成。",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
-      "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
-      "toSide": "left",
+      "id": "9632b31879888af5",
+      "fromNode": "326a9319d0150466",
+      "fromSide": "bottom",
+      "toNode": "791c35e75f01d72a",
+      "toSide": "top",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "在 TCP 字节流上传输 HTTP"
+      "label": "分支"
+    },
+    {
+      "id": "e0af1dee3a9260cf",
+      "fromNode": "326a9319d0150466",
+      "fromSide": "bottom",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "并行分支"
+    },
+    {
+      "id": "7f3e6f90fd86766c",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "toNode": "ea37ee1f3f8deae4",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "d6179d63230ad1a3",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "toNode": "ea37ee1f3f8deae4",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "546852a35eadc03f",
+      "fromNode": "ea37ee1f3f8deae4",
+      "fromSide": "bottom",
+      "toNode": "a03ccc9d49cfb107",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "结论"
     }
   ]
 }

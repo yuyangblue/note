@@ -6,52 +6,105 @@
       "x": 36,
       "y": 36,
       "width": 944,
-      "height": 86,
-      "text": "# 第 8 章 · 异常控制流\n\n分别从处理器、内核和用户程序观察异常控制流怎样产生、又如何处理。",
-      "color": "4"
+      "height": 150,
+      "text": "**第 8 章 · 异常控制流**\n\n主线：分别从处理器、内核和用户程序观察异常控制流怎样产生，又如何被处理。",
+      "color": "5"
     },
     {
-      "id": "b428766a5771694e",
-      "type": "group",
-      "x": 16,
-      "y": 140,
-      "width": 976,
-      "height": 194,
-      "label": "全章主线",
-      "color": "4"
+      "id": "d4f32d8a2502f235",
+      "type": "text",
+      "x": 36,
+      "y": 226,
+      "width": 944,
+      "height": 150,
+      "text": "**ECF 的层次**\n\n硬件异常、内核进程控制和用户态信号共同构成异常控制流；正常顺序执行可能被异步事件打断并转入处理路径。"
     },
     {
       "id": "791c35e75f01d72a",
       "type": "text",
       "x": 36,
-      "y": 162,
+      "y": 416,
       "width": 424,
-      "height": 150,
-      "text": "**异常和进程**\n\n异常进入内核，内核调度支撑并发进程，fork、execve 与 waitpid 管理进程。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/01_进程ECF-导图.canvas|小节 Canvas]]",
-      "color": "4"
+      "height": 270,
+      "text": "**异常与进程**\n\n异常进入内核，内核调度支撑并发进程；fork、execve 和 waitpid 管理进程创建、程序替换与等待终止。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/01_进程ECF-导图.canvas|小节 Canvas]]",
+      "color": "2"
     },
     {
       "id": "96d6fbb4850a04d6",
       "type": "text",
       "x": 556,
-      "y": 162,
+      "y": 416,
       "width": 424,
-      "height": 150,
-      "text": "**信号和非本地跳转**\n\n内核向进程或进程组递送通知，处理程序与主流程借助掩码同步。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#4. 接收信号（8.5.3）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/02_信号与进程组_Signals-导图.canvas|小节 Canvas]]",
+      "height": 270,
+      "text": "**信号与非本地跳转**\n\n内核向进程或进程组递送通知；处理程序要借助掩码、阻塞和同步避免竞态，非本地跳转改变控制流位置。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#4. 接收信号（8.5.3）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/02_信号与进程组_Signals-导图.canvas|小节 Canvas]]",
+      "color": "2"
+    },
+    {
+      "id": "b670421d19483111",
+      "type": "text",
+      "x": 36,
+      "y": 726,
+      "width": 944,
+      "height": 270,
+      "text": "**安全与同步视角**\n\n信号处理函数应可重入，不依赖非线程安全全局状态；必要时阻塞相关信号，并用显式等待同步主流程与处理程序。",
       "color": "4"
+    },
+    {
+      "id": "d933e85e0a86c591",
+      "type": "text",
+      "x": 36,
+      "y": 1036,
+      "width": 944,
+      "height": 116,
+      "text": "**选法速查**\n\n硬件异常先判断类型和特权级；进程控制关注创建、替换、等待和退出；信号问题先检查处理函数可重入性、信号阻塞和竞态。",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
-      "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
-      "toSide": "left",
+      "id": "5ed162e86ed2db42",
+      "fromNode": "d4f32d8a2502f235",
+      "fromSide": "bottom",
+      "toNode": "791c35e75f01d72a",
+      "toSide": "top",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "进程是通知对象"
+      "label": "分支"
+    },
+    {
+      "id": "844af2b4cd6208ff",
+      "fromNode": "d4f32d8a2502f235",
+      "fromSide": "bottom",
+      "toNode": "96d6fbb4850a04d6",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "并行分支"
+    },
+    {
+      "id": "29aede246bb9dd3c",
+      "fromNode": "791c35e75f01d72a",
+      "fromSide": "bottom",
+      "toNode": "b670421d19483111",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "0fc9b335d715a803",
+      "fromNode": "96d6fbb4850a04d6",
+      "fromSide": "bottom",
+      "toNode": "b670421d19483111",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "分析"
+    },
+    {
+      "id": "e161dc1e9fe04a03",
+      "fromNode": "b670421d19483111",
+      "fromSide": "bottom",
+      "toNode": "d933e85e0a86c591",
+      "toSide": "top",
+      "toEnd": "arrow",
+      "label": "结论"
     }
   ]
 }
