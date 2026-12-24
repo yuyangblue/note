@@ -199,7 +199,7 @@ typedef struct {
 
     char type:4,   /* 函数还是数据（4 位）*/
 
-         binding:4;/* 本地还是全局（4 位）*/
+	binding:4;/* 本地还是全局（4 位）*/
 
     char reserved; /* 未使用 */
 
