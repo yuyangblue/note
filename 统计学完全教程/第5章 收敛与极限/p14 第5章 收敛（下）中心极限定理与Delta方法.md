@@ -2,7 +2,7 @@
 
 ![[统计学完全教程/第5章 收敛与极限/figure/p14 第5章 收敛（下）中心极限定理与Delta方法-导图.canvas|720]]
 
-> **参考来源**：课本第 5 章 5.4–5.5 节（中心极限定理、Delta 方法）；**视频主讲：MIT 6.041SC**（BV1JZhFzYEXH 上集）L19（上 p191–p197：中心极限定理与二项正态近似）；**讲义参考：MIT 18.600 Lecture 31**（本地 `原始材料\MIT18.600\Lecture31.pdf`：中心极限定理；Delta 方法不在 18.600 范围）；18.650 视频无对应集；补充讲义 CMU 36-705 Lec6（随机阶记号、Lyapunov CLT）。
+> **参考来源**：课本第 5 章 5.4–5.5 节（中心极限定理、Delta 方法）；**视频主讲：MIT 6.041SC**（BV1JZhFzYEXH 上集）L19（上 p191–p197：中心极限定理与二项正态近似）；**讲义参考：MIT 18.600 Lecture 31**（本地 `原始材料\MIT18.600\Lecture31.pdf`：中心极限定理；Delta 方法不在 18.600 范围）；18.650 视频无对应集；补充讲义 CMU 36-705 Lec6（随机阶记号、Lyapunov CLT）。**武大课件**：刘常钰《工科概率论与数理统计》Lecture_3_1 补充 A、B（特征函数与 CLT 证明线索），补入 §4.3。
 
 ## 目录
 - [[#1. 核心概念]]
@@ -176,9 +176,33 @@ $$\sqrt{n}(g(Y_n) - g(\theta)) \leadsto N(0,\ \nabla g(\theta)^T\Sigma\nabla g(\
 
 > **白话解读**：方差变成"梯度转置 × 协方差矩阵 × 梯度"（二次型）。$g$ 的每个分量方向上的不确定性按梯度权重累加。**估计多个参数的函数**（如比例差 $g(p_1,p_2) = p_1 - p_2$）时用这个版本。
 
+### 4.3 特征函数：为什么 CLT 可以证（武大课件补充 A、B）
+
+前面把 CLT 当结论用；课件用「补充 A、B」两页交代了它的证明工具——特征函数（characteristic function）。
+
+**定义**：$\varphi_X(t)=\mathbb E\,e^{itX}=\mathbb E\cos(tX)+i\,\mathbb E\sin(tX)$，$i^2=-1$。
+
+**三条性质**
+
+1. **总是存在**：$|e^{itX}|=1$，所以期望总存在，不需要任何矩条件；
+2. **独立求和 ↔ 相乘**：$X,Y$ 独立时 $\varphi_{X+Y}(t)=\varphi_X(t)\,\varphi_Y(t)$；
+3. **唯一确定分布**：分布由特征函数唯一确定；$X_n\xRightarrow{d}X$ 当且仅当 $\varphi_{X_n}(t)\to\varphi_X(t)$ 对每个 $t$ 成立（连续性定理）。
+
+性质 2 把「独立求和」变成「相乘」，这就是用特征函数证 CLT 的关键。
+
+**CLT 的证明线索（有限方差）**：设 $X_i$ 独立、均值 $\mu$、方差 $\sigma^2$，令 $Y_i=\dfrac{X_i-\mu}{\sigma}$（均值 0、方差 1），$Z_n=\dfrac1{\sqrt n}\sum_{i=1}^n Y_i$。对单个 $Y_i$ 的特征函数在 0 附近做二阶展开：$\varphi_Y(u)=1-\dfrac{u^2}{2}+o(u^2)$（$u\to0$）。独立性给出乘积：
+
+$$\varphi_{Z_n}(t)=\varphi_Y\!\left(\frac{t}{\sqrt n}\right)^n=\left(1-\frac{t^2}{2n}+o\!\left(\frac1n\right)\right)^n\longrightarrow e^{-t^2/2}=\varphi_Z(t),$$
+
+最后一步用连续性定理得到 $Z_n\xRightarrow{d}N(0,1)$。二阶展开只用到均值 0 与方差 1——**有限方差条件就在这一步用掉**，CLT 不要求三阶、四阶矩。
+
 ---
 
 ## 5. 随机阶记号
+
+> [!warning] 超出 PPT 范围
+> 课件与录音没有引入 $O_P$、$o_P$ 记号，属于证明用记号，期末复习可以略过。
+
 
 **定义 5.16（随机阶）**：
 

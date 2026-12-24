@@ -234,6 +234,10 @@ $$
 
 ### 6.2 渐近效率
 
+> [!warning] 超出 PPT 范围
+> 课件没有展开渐近效率（中位数与均值的比较）；作业 P147 第 7 题的考点会引用这里，做那道题时再回头看。
+
+
 **动机（一个具体比较）**：$X_1,\cdots,X_n \sim N(\theta,\sigma^2)$ 时 MLE 是 $\overline{X}_n$，另一个合理估计是样本中位数 $\widetilde{\theta}_n$。两者都相合，但
 
 $$\sqrt{n}(\overline{X}_n - \theta) \rightsquigarrow N(0, \sigma^2), \qquad \sqrt{n}(\widetilde{\theta}_n - \theta) \rightsquigarrow N\left(0, \sigma^2\frac{\pi}{2}\right)$$
@@ -335,6 +339,10 @@ $$\text{se}_{boot} = \sqrt{\frac{1}{B}\sum_{b=1}^B\left(\widehat{\tau}_b^* - \fr
 **两种方法的分工**（课本原话归纳）：Bootstrap 比 Delta 方法**容易得多**（不用手算梯度与信息矩阵）；Delta 方法的优势是给出**闭式表达式**，便于看误差如何随参数变化。两者互补，不是替代。
 
 ## 10. 检验假设条件
+
+> [!warning] 超出 PPT 范围
+> 课件只提过正则条件，没有单列这一小节，属于教材补充，期末复习可以略过。
+
 
 既然整套推断建立在"数据来自参数模型"上，就该检查这个假设。两条路：
 
