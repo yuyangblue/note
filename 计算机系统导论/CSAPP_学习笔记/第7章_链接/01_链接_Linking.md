@@ -402,7 +402,7 @@ int main() { f(); printf("x = 0x%x y = 0x%x\n", x, y); }
 
 // 为什么输出 x = 0x0 y = 80000000？
 
-// ① 链接器按规则 2 选强符号 int x，但分配空间时按弱符号 double x 的 size 给了 8 字节（0x601020\~0x601027）
+// ① 链接器按规则 2 选强符号 int x，bar5 中按 double 进行的 8 字节访问都重定位到同一地址 0x601020；x、y 仍各占 4 字节且相邻，并非把 x 扩成 8 字节
 
 // ② 强 int x 只占用前 4 字节；紧邻的 y（0x601024）恰好落在后 4 字节里 → 弱符号"吞掉"了 y 的存储
 
@@ -511,7 +511,7 @@ linux> ar rcs libvector.a addvec.o multvec.o
 
 * `ar rcs libvector.a addvec.o multvec.o`（归档器打包静态库）：
 
-  * `r`（replace）：把 .o 插入归档，同名成员已存在则替换；
+  * `r`（replace）：把 `.o` 加入静态库 `.a`，库里已有同名 `.o` 成员时用新文件替换旧文件；
 
   * `c`（create）：库不存在时直接创建，不报警告；
 
