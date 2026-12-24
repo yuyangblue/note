@@ -608,7 +608,7 @@ typedef struct {
 
     long type:32,  /* 重定位类型 */
 
-         symbol:32;/* 符号表索引 */
+		 symbol:32;/* 符号表索引 */
 
     long addend;   /* 有符号常数，对引用值做偏移调整 */
 
