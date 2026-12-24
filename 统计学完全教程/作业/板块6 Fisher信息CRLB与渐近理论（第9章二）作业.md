@@ -1,218 +1,23 @@
-# 概率论大章节三 · 参数估计（第6、9章）作业（重做册）
+# 概率论板块 6 · Fisher 信息、CRLB 与渐近理论（第9章二）作业（重做册）
 
 > 用法：先自己独立做（动笔或草稿纸），做完再点开每题的「解答」折叠对答案；错题顺着每题的「考点」链接回讲义对应小节重看。
 
-> 对应复习：第 6 章（估计量评价与区间估计）、第 9 章（矩估计、MLE、Fisher 信息、CRLB、充分统计量、M 估计与 Z 估计）。补充习题里标了「提高题（非考试要求）」的 A5、B5 可以先跳过。
+> 对应复习计划：第 6 板块 · 第9章（二）Fisher 信息、Cramér–Rao 与渐近理论（01-04）
 
-> 原分章文件（第1章 … 第10章 作业、专题、补充习题等）原样保留在 `作业/` 里，本册只是把它们按大章节合订成一本。
+> 讲义：[[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法|p18]]、[[统计学完全教程/第9章 参数推断/p19 第9章 参数推断（四）误差尺度与非正态极限|p19]]、[[统计学完全教程/第9章 参数推断/p20 第9章 参数推断（五）M估计与Z估计|p20]]
+
+> 原分章作业（第1章 … 第10章、专题、补充习题）原样保留在 `作业/` 里；8 本板块重做册按期末复习计划的 8 个板块切分，总目录见 [[统计学完全教程/作业/00-复习总览|00-复习总览]]。
 
 **本册内容**
 
-- 第6章 模型统计推断与学习：共 3 节（题目/要点：第 1 题（Poisson 估计量的 bias、se、MSE）、第 2 题（Uniform(0,θ) 最大值的 bias、se、MSE）、第 3 题（Uniform(0,θ) 矩估计 2X̄ 的 bias、se、MSE））
-- 第9章 参数推断（教材 §9.14 第 1–4 题）：共 4 节（题目/要点：第 1 题（Gamma 分布的矩估计）、第 2 题（Uniform(a,b)：矩估计、MLE、参数函数的 MLE、模拟 MSE）、第 3 题（正态 0.95 分位数：MLE、置信区间、标准误的两种求法）、第 4 题（Uniform(0,θ) MLE 的相合性；板书有划痕））
-- 第9章 参数推断（P147 第 5–8 题）：共 3 节（题目/要点：第 6 题 · 估计正态变量大于零的概率、第 7 题 · 比较两种治疗方案、第 8 题 · 正态模型的 Fisher 信息矩阵）
-- 极大似然估计课后补充习题（A / B / C 组）：共 3 节（题目/要点：M 估计的构造与相合性、Z 估计、MLE 与渐近推断、CRLB 与估计量改进）
+- **第9章 参数推断（教材 §9.14 第 6–8 题）**：共 3 节（题目/要点：第 6 题 · 估计正态变量大于零的概率、第 7 题 · 比较两种治疗方案、第 8 题 · 正态模型的 Fisher 信息矩阵）
+- **极大似然估计课后补充习题（A 组：M 估计的构造与相合性）**：共 7 题（题目/要点：例题 选择样本正确率最高的分类器、A1 区间内的 Bernoulli MLE、A2 绝对距离与样本中位数、A3 Huber 位置估计、A4 分位数的非对称损失、A5 最小二乘回归与 M 估计、A6 非线性回归与网格搜索）
+- **极大似然估计课后补充习题（B 组：Z 估计、MLE 与渐近推断）**：共 6 题（题目/要点：B1 用二阶矩估计标准差、B2 区间测量值的 MLE 与置信区间、B3 振幅超过阈值的概率、B4 参数位于边界时的 MLE、B5 有界得分与二分求根、B6 用真值两侧的符号证明相合）
+- **极大似然估计课后补充习题（C 组：CRLB 与估计量改进，C1、C2、C4、C6）**：共 4 节（题目/要点：C1 不同精度的传感器、C2 指数函数的无偏估计、C4 Bernoulli 成功概率的四次方、C6 Poisson 样本方差的改进）
 
 ---
 
-## 第6章 模型统计推断与学习
-
-> 来源：Wasserman《All of Statistics》§6.6 Exercises，英文版印刷页 P95–P96（板书标注 11.23）
-> 说明：板书标注「P95–96 §6.6 1,2,3」，即本节习题第 1–3 题；以下为英文原题的中文翻译，保留原编号与记号
-> 讲义：[[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习|p15 模型统计推断与学习]]
-
-### 第 1 题（Poisson 估计量的 bias、se、MSE）
-
-设 $X_1,\cdots,X_n \sim \text{Poisson}(\lambda)$，令 $\bar X = n^{-1}\sum_{i=1}^n X_i$。求这个估计量的偏差（bias）、标准误（se）与均方误差（MSE）。
-
-> [!note]- 解答
-> **思路**：三个量只依赖 $\bar X$ 的期望和方差，而这两个都由 Poisson 的一阶矩、二阶矩给出。先把单个观测的数字特征摆出来，再套样本均值的通用公式，最后用 MSE 分解收口。
->
-> **第一步：单个观测的期望与方差**。$X_i\sim\text{Poisson}(\lambda)$ 的最大特点是 $\mathbb{E}X_i=\mathbb{V}X_i=\lambda$——均值和方差相等（Poisson 的定义直接给出，见 p05 泊松分布）。
->
-> **第二步：$\bar X$ 的期望**（判定 bias）。期望可线性穿过求和：
-> $$\mathbb{E}_\lambda(\bar X)=\frac1n\sum_{i=1}^n\mathbb{E}X_i=\frac1n\cdot n\lambda=\lambda$$
-> 期望恰好等于真值，故
-> $$\text{bias}=\mathbb{E}_\lambda(\bar X)-\lambda=0$$
-> 即 $\bar X$ 是 $\lambda$ 的无偏估计。
->
-> **第三步：$\bar X$ 的方差**（给出 se）。独立观测的方差可加，常数 $1/n$ 提出来要平方：
-> $$\mathbb{V}(\bar X)=\mathbb{V}\!\left(\frac1n\sum_i X_i\right)=\frac{1}{n^2}\sum_i\mathbb{V}X_i=\frac{1}{n^2}\cdot n\lambda=\frac{\lambda}{n}$$
-> 标准误是方差的平方根：$\text{se}=\sqrt{\lambda/n}$。
->
-> **注意**：se 里含未知的 $\lambda$，实际用 $\widehat{\text{se}}=\sqrt{\bar X/n}$ 代入（相合性保证代入后仍有效，这步的机制见 p18 定理 9.18 第 2 条）。
->
-> **第四步：MSE**。用偏差-方差分解（讲义定理 6.9）：
-> $$\text{MSE}=\text{se}^2+\text{bias}^2=\frac{\lambda}{n}+0=\frac{\lambda}{n}$$
-> 无偏时 MSE 就等于方差，标准误的平方即 MSE。
-
-**考点**：[[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#4.3 偏差（bias）|p15 §4.3 偏差]] · [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#4.4 标准误|p15 §4.4 标准误]] · [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#4.5 均方误差（MSE）与偏差-方差分解|p15 §4.5 MSE 分解]]
-
-### 第 2 题（Uniform(0,θ) 最大值的 bias、se、MSE）
-
-设 $X_1,\cdots,X_n \sim \text{Uniform}(0,\theta)$，令 $\widehat\theta = \max\{X_1,\cdots,X_n\}$。求这个估计量的偏差、标准误与均方误差。
-
-> [!note]- 解答
-> **思路**：最大值 $M_n$ 的分布和样本均值完全不同——它是"极值"，要先求它的 CDF，再求导得密度，然后用密度积分出各阶矩。这题的关键就是**老老实实按次序统计量的分布算**，不能套均值的公式。
->
-> **第一步：$M_n$ 的 CDF**。最大值不超过 $m$ 当且仅当**每个**观测都不超过 $m$；独立观测的概率相乘（这是求极值分布的标准第一步）：
-> $$F_{M_n}(m)=\mathbb{P}(X_1\le m,\cdots,X_n\le m)=\prod_{i=1}^n\mathbb{P}(X_i\le m)=\left(\frac{m}{\theta}\right)^n,\quad 0<m<\theta$$
->
-> **第二步：求导得密度**。
-> $$f_{M_n}(m)=F'_{M_n}(m)=\frac{n\,m^{n-1}}{\theta^n},\quad 0<m<\theta$$
->
-> **第三步：算一阶矩**（归纳出一个通用公式，反复用）。直接积分 $\int_0^\theta m\cdot f(m)\,dm$，但更省事的是记一个模式：
-> $$\mathbb{E}(M_n^k)=\int_0^\theta m^k\,\frac{n m^{n-1}}{\theta^n}dm=\frac{n}{\theta^n}\cdot\frac{\theta^{n+k}}{n+k}=\frac{n\theta^k}{n+k}$$
-> 代 $k=1,2$：$\mathbb{E}M_n=\dfrac{n\theta}{n+1}$，$\mathbb{E}M_n^2=\dfrac{n\theta^2}{n+2}$。
->
-> **第四步：bias**。
-> $$\text{bias}=\mathbb{E}M_n-\theta=\frac{n\theta}{n+1}-\theta=\frac{n\theta-(n+1)\theta}{n+1}=-\frac{\theta}{n+1}$$
-> 负号说明**系统性低估**——最大值永远盖不到真值 $\theta$ 本身，总差一点。偏差量级 $1/n$，比 se 消失得更快（见下），所以相合。
->
-> **第五步：方差与 se**。
-> $$\mathbb{V}(M_n)=\mathbb{E}M_n^2-(\mathbb{E}M_n)^2=\frac{n\theta^2}{n+2}-\frac{n^2\theta^2}{(n+1)^2}=\frac{n\theta^2}{(n+1)^2(n+2)}$$
-> （通分化简：$\frac{n\theta^2[(n+1)^2-n(n+2)]}{(n+1)^2(n+2)}=\frac{n\theta^2\cdot 1}{(n+1)^2(n+2)}$，中括号里 $(n^2+2n+1)-(n^2+2n)=1$。）于是 $\text{se}=\dfrac{\theta\sqrt n}{(n+1)\sqrt{n+2}}$，量级 $1/n$。
->
-> **第六步：MSE**。用 $\text{MSE}=\mathbb{E}M_n^2-2\theta\mathbb{E}M_n+\theta^2$ 或直接用 $\mathbb{V}+\text{bias}^2$：
-> $$\text{MSE}=\frac{n\theta^2}{(n+1)^2(n+2)}+\frac{\theta^2}{(n+1)^2}=\frac{\theta^2\left[n+(n+2)\right]}{(n+1)^2(n+2)}=\frac{2\theta^2(n+1)}{(n+1)^2(n+2)}=\frac{2\theta^2}{(n+1)(n+2)}$$
->
-> **注意（与第 3 题对照的意义）**：这里 MSE $\sim 2\theta^2/n^2$，是 $1/n^2$ 量级；第 3 题的 $2\bar X$ 是 $1/n$ 量级。$n$ 大时**有偏的 $M_n$ 反而比无偏的 $2\bar X$ 准得多**——这正是"无偏未必最好"的标准例。极限分布不是正态而是指数，见 [[统计学完全教程/第9章 参数推断/p19 第9章 参数推断（四）误差尺度与非正态极限.md#3. Uniform 最大值的非正态极限|p19 §3]]；完整数字推导见讲义例题 9。
-
-**考点**：[[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#4.5 均方误差（MSE）与偏差-方差分解|p15 §4.5 MSE 分解]] · [[统计学完全教程/第9章 参数推断/p19 第9章 参数推断（四）误差尺度与非正态极限.md#3. Uniform 最大值的非正态极限|p19 §3 Uniform 的非正态极限]]
-
-### 第 3 题（Uniform(0,θ) 矩估计 2X̄ 的 bias、se、MSE）
-
-设 $X_1,\cdots,X_n \sim \text{Uniform}(0,\theta)$，令 $\widehat\theta = 2\bar X$。求这个估计量的偏差、标准误与均方误差。
-
-> [!note]- 解答
-> **思路**：这题用**样本均值**而非极值，所以直接套 $\bar X$ 的期望方差公式，再整体乘 2 即可。关键是先把 Uniform 的均值方差摆出来——它们由 $a=0,b=\theta$ 两端决定。
->
-> **第一步：单个观测的期望与方差**。$\mathbb{E}X_i=\dfrac{0+\theta}{2}=\dfrac\theta2$，$\mathbb{V}X_i=\dfrac{(b-a)^2}{12}=\dfrac{\theta^2}{12}$。
->
-> **第二步：为什么乘 2**。目标是估 $\theta$，但 $\mathbb{E}\bar X=\theta/2$ 只到一半——乘 2 才对齐真值。矩估计的做法正是"令样本矩等于理论矩"解出来的（见 p16 §3）。
->
-> **第三步：bias**。
-> $$\mathbb{E}(2\bar X)=2\mathbb{E}\bar X=2\cdot\frac\theta2=\theta\ \Longrightarrow\ \text{bias}=0$$
-> 无偏。
->
-> **第四步：方差与 se**。常数 2 提到方差外要平方：
-> $$\mathbb{V}(2\bar X)=4\,\mathbb{V}(\bar X)=4\cdot\frac{\mathbb{V}X_i}{n}=4\cdot\frac{\theta^2/12}{n}=\frac{\theta^2}{3n}$$
-> 故 $\text{se}=\dfrac{\theta}{\sqrt{3n}}$，量级 $1/\sqrt n$。
->
-> **第五步：MSE**。无偏时 MSE = 方差：$\text{MSE}=\dfrac{\theta^2}{3n}$。
->
-> **对照第 2 题（本题的真正考点）**：
->
-> | | 第 2 题 $M_n$（MLE） | 第 3 题 $2\bar X$（矩估计） |
-> |---|---|---|
-> | bias | $-\theta/(n+1)$，有偏 | $0$，无偏 |
-> | MSE | $\approx 2\theta^2/n^2$ | $\theta^2/(3n)$ |
-> | 量级 | $1/n$ | $1/\sqrt n$ |
->
-> $n\ge3$ 时 $M_n$ 的 MSE 更小——**有偏的估计赢了无偏的**。原因：$M_n$ 虽然系统性低估，但偏差按 $1/n$ 消失、波动也按 $1/n$ 缩小；$2\bar X$ 靠平均，误差只能按 $1/\sqrt n$ 缩小。代价是 $M_n$ 的优良性**赌数据真是均匀分布**——极值对离群点极敏感，分布一偏就砸。这就是参数方法（用对了假设极高效）与非参数方法（不挑分布但慢）的权衡。讲义例题 9 有完整数字对照。
-
-**考点**：[[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#4.5 均方误差（MSE）与偏差-方差分解|p15 §4.5 MSE 分解]] · [[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md#3. 矩估计|p16 §3 矩估计]]
-
-## 第9章 参数推断（教材 §9.14 第 1–4 题）
-
-> 来源：Wasserman《All of Statistics》§9.14 Exercises，英文版印刷页 P146–P147（板书标注两张：11.23「P146–147 §9.14 1,4」、另一张「§9.14 2,3,4」且 4 上有划痕）
-> 说明：两张板书合起来覆盖第 1–4 题，但第 4 题一处写了、一处划掉，**是否要做请按课上最终要求判断**。以下为英文原题的中文翻译，保留原编号、分问与数据。
-> 讲义：[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然|p16 矩估计与极大似然]]、[[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法|p18 渐近理论与 Delta 方法]]、[[统计学完全教程/第9章 参数推断/p19 第9章 参数推断（四）误差尺度与非正态极限|p19 误差尺度与非正态极限]]
-
-### 第 1 题（Gamma 分布的矩估计）
-
-设 $X_1,\cdots,X_n \sim \text{Gamma}(\alpha,\beta)$。求 $\alpha$ 与 $\beta$ 的矩估计
-
-> [!note]- 解答
-> **思路**：矩估计就是"令样本矩等于理论矩、解方程组"（p16 §3）。这里有两个未知参数 $\alpha,\beta$，所以要配两个方程——用一阶矩（均值）和二阶矩。二阶矩用方差更方便，因为 Gamma 的方差公式比 $\mathbb{E}X^2$ 干净。
->
-> **第一步：Gamma 的均值与方差**。$\mathbb{E}X=\alpha\beta$，$\mathbb{V}X=\alpha\beta^2$（参数化约定：$\alpha$ 是形状、$\beta$ 是 scale，见 p05 §5）。注意方差里有 $\alpha\beta^2$——它和均值的比恰好能消掉 $\alpha$，这是选它做第二个方程的原因。
->
-> **第二步：写出两个样本矩**。用样本均值 $\bar X$ 估均值、用（分母 $n$ 的）样本方差 $S^2=\frac1n\sum(X_i-\bar X)^2$ 估方差：
-> $$\widehat\mu=\bar X,\qquad \widehat\sigma^2=S^2$$
-> （矩估计用分母 $n$ 的方差，不是无偏的 $n-1$ 版——它直接对应"样本二阶中心矩"。）
->
-> **第三步：解方程组**。令理论矩等于样本矩：
-> $$\alpha\beta=\bar X,\qquad \alpha\beta^2=S^2$$
-> 两式相除消去 $\alpha$：$\dfrac{\alpha\beta^2}{\alpha\beta}=\dfrac{S^2}{\bar X}$，即
-> $$\widehat\beta=\frac{S^2}{\bar X}$$
-> 把它代回第一式 $\alpha=\bar X/\beta$：
-> $$\widehat\alpha=\frac{\bar X}{\widehat\beta}=\frac{\bar X}{S^2/\bar X}=\frac{\bar X^2}{S^2}$$
->
-> **注意**：两个估计量都是样本矩的比，要求 $S^2>0$（数据不全相等）；它们天然为正，符合 $\alpha,\beta>0$ 的参数约束。这就是 p16 例题 1 的一般形式——Gamma 把 Bernoulli、正态那套"几个参数配几个矩"用到了两个参数的情形。
-
-**考点**：[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md#3. 矩估计|p16 §3 矩估计]] · [[统计学完全教程/第2章 随机变量/p05 第2章 随机变量（三）重要的连续分布.md#5.1 期望方差与缩放推导|p05 §5.1 Gamma 的期望方差]]
-
-### 第 2 题（Uniform(a,b)：矩估计、MLE、参数函数的 MLE、模拟 MSE）
-
-设 $X_1,\cdots,X_n \sim \text{Uniform}(a,b)$，其中 $a<b$ 都是未知参数。
-
-(a) 求 $a$、$b$ 的矩估计。
-
-(b) 求 $a$、$b$ 的极大似然估计。
-
-(c) 令 $T=\int x\,dF(x)$（总体均值）。求 $T$ 的 MLE。
-
-(d) 令 $\widehat T$ 为 (c) 中 $T$ 的 MLE，$\widetilde T$ 为 $T=\int x\,dF(x)$ 的非参数 plug-in 估计。设 $a=1$、$b=3$、$n=10$，用模拟求 $\widehat T$ 的 MSE，再解析地求出 MSE，比较两者。
-
-> [!note]- 解答
-> (a) $\mathbb{E}X=\frac{a+b}{2}$、$\mathbb{V}X=\frac{(b-a)^2}{12}$，矩估计 $\widehat a=\bar X-\sqrt3\,S$、$\widehat b=\bar X+\sqrt3\,S$（$S^2$ 为分母 $n$ 的样本方差）。
-> (b) 似然 $\mathcal L(a,b)=(b-a)^{-n}\mathbb{1}(a\le X_{(1)}\le X_{(n)}\le b)$，令 $b-a$ 最小得 $\widehat a=X_{(1)}$、$\widehat b=X_{(n)}$。
-> (c) $T=\frac{a+b}{2}$，由同变性 $\widehat T=\frac{\widehat a+\widehat b}{2}=\frac{X_{(1)}+X_{(n)}}{2}$（注意它不是 $\bar X$）。
-> (d) 非参数 plug-in 是 $\widetilde T=\bar X$。$a=1,b=3$ 时真值 $T=2$；$\mathbb{E}\widehat T=2$、$\mathbb{V}(\widehat T)=\frac{(b-a)^2}{2(n+1)(n+2)}=\frac{4}{2\cdot11\cdot12}$，故 $\text{MSE}(\widehat T)=\frac1{66}\approx0.0152$；$\text{MSE}(\bar X)=\frac{(b-a)^2}{12n}=\frac4{120}\approx0.0333$——MLE 更小。
-
-**考点**：[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md#3. 矩估计|p16 §3 矩估计]] · [[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md#7. 例题|p16 §7 例题]] · [[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md#5.2 同变性|p16 §5.2 同变性]]
-
-### 第 3 题（正态 0.95 分位数：MLE、置信区间、标准误的两种求法）
-
-设 $X_1,\cdots,X_n \sim N(\mu,\sigma^2)$。令 $T$ 为 $0.95$ 分位数，即 $\mathbb{P}(X<T)=0.95$。
-
-(a) 求 $T$ 的 MLE。
-
-(b) 给出 $T$ 的近似 $1-\alpha$ 置信区间的表达式。
-
-(c) 给定数据：
-
-```
-3.23  -2.50   1.88  -0.68   4.43   0.17   1.03  -0.07
--0.01  0.76   1.76   3.18   0.33  -0.31   0.30  -0.61
- 1.52  5.43   1.54   2.28   0.42   2.33  -1.03   4.00
- 0.39
-```
-
-求 MLE $\widehat T$；用 Delta 方法求标准误；用参数 Bootstrap 求标准误。
-
-> [!note]- 解答
-> (a) $T=\mu+\sigma\Phi^{-1}(0.95)\approx\mu+1.645\sigma$，由同变性 $\widehat T=\bar X+1.645\,S$（$S$ 为分母 $n$ 的 MLE）。
-> (b) 记 $\tau=\Phi^{-1}(0.95)$，$\nabla g=(1,\tau)^T$，用 p18 定理 9.28（多参数 Delta 方法）与 $I_n^{-1}=\begin{pmatrix}\sigma^2/n&0\\0&\sigma^2/(2n)\end{pmatrix}$ 得 $\widehat{\text{se}}(\widehat T)=\sqrt{\frac{S^2}{n}+\frac{\tau^2S^2}{2n}}$，区间 $\widehat T\pm z_{\alpha/2}\widehat{\text{se}}$。
-> (c) 数据 $n=25$，$\sum X_i=29.77$、$\bar X=1.1908$；$\sum(X_i-\bar X)^2=82.5876$，$S=\sqrt{82.5876/25}=1.8176$，故 $\widehat T=1.1908+1.645\times1.8176\approx4.18$；$\widehat{\text{se}}=\sqrt{\frac{S^2}{n}+\frac{\tau^2S^2}{2n}}\approx0.558$。参数 Bootstrap：从 $N(1.1908,1.8176^2)$ 重抽，每次算 $\bar X^*+1.645S^*$，取样本标准差。
-> 数据逐项抄自英文版 P146（25 个数，含 "1. 88" 这类印刷空格已还原为 1.88），数值按上述公式复算；本课程笔记用 1.96 作 95% 分位数近似，这里 $z_{0.05}=1.645$ 是精确值。
-
-**考点**：[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md#5.2 同变性|p16 §5.2 同变性]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#7. Delta 方法|p18 §7 Delta 方法]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#9. 参数 Bootstrap|p18 §9 参数 Bootstrap]]
-
-### 第 4 题（Uniform(0,θ) MLE 的相合性；板书有划痕）
-
-设 $X_1,\cdots,X_n \sim \text{Uniform}(0,\theta)$。证明 MLE $\widehat\theta=X_{(n)}=\max\{X_1,\cdots,X_n\}$ 是相合的。提示：令 $Y=\max\{X_1,\cdots,X_n\}$。对任意 $c$，$\mathbb{P}(Y<c)=\mathbb{P}(X_1<c,\cdots,X_n<c)=\mathbb{P}(X_1<c)\mathbb{P}(X_2<c)\cdots\mathbb{P}(X_n<c)$。
-
-> [!note]- 解答
-> **思路**：相合的定义是 $\widehat\theta_n\xrightarrow{P}\theta$，即对任意 $\varepsilon>0$，"估计偏离真值超过 $\varepsilon$"的概率要趋于 0（p15 §4.6 定义 6.7）。所以整题就是把 $\mathbb{P}(|\widehat\theta_n-\theta|>\varepsilon)$ 这个概率**算出来**，再看它是否 $\to0$。
->
-> **第一步：化简事件**。因为 $X_{(n)}=\max X_i\le\theta$ 恒成立，所以 $\widehat\theta$ 永远不会**超过** $\theta$——误差 $\widehat\theta-\theta\le0$，绝对值里只剩一个方向。于是当 $0<\varepsilon<\theta$ 时
-> $$|\widehat\theta-\theta|>\varepsilon\iff\theta-X_{(n)}>\varepsilon\iff X_{(n)}<\theta-\varepsilon$$
-> （**这一步为什么能去掉绝对值**：最大值不超过 $\theta$，"偏离超过 $\varepsilon$"只可能是"比 $\theta-\varepsilon$ 还小"，不可能是"比 $\theta+\varepsilon$ 还大"。）
->
-> **第二步：用提示里的独立性算概率**。$X_{(n)}<\theta-\varepsilon$ 当且仅当**每个** $X_i<\theta-\varepsilon$；独立同分布，概率相乘。单个观测 $\mathbb{P}(X_i<\theta-\varepsilon)=\dfrac{\theta-\varepsilon}{\theta}=1-\dfrac\varepsilon\theta$，故
-> $$\mathbb{P}(X_{(n)}<\theta-\varepsilon)=\prod_{i=1}^n\left(1-\frac\varepsilon\theta\right)=\left(1-\frac\varepsilon\theta\right)^n$$
->
-> **第三步：取极限**。因为 $0<1-\varepsilon/\theta<1$，一个数绝对值小于 1 的 $n$ 次方趋于 0：
-> $$\mathbb{P}(|\widehat\theta_n-\theta|>\varepsilon)=\left(1-\frac\varepsilon\theta\right)^n\xrightarrow{n\to\infty}0$$
-> 对任意 $\varepsilon>0$ 都成立（$\varepsilon\ge\theta$ 时事件本就不可能、概率为 0），故 $\widehat\theta_n\xrightarrow{P}\theta$，**相合得证**。
->
-> **注意（收敛速度，别停在这）**：相合只说"最终收敛"，不说多快。这里把放大倍数取 $n$ 而不是 $\sqrt n$，才是非退化的极限——$n(\theta-X_{(n)})/\theta\leadsto\text{Exp}(1)$，是**单侧指数分布而非正态**（p19 §3）。因此这个 MLE 虽然相合，却**不能套** $\widehat\theta\pm1.96\,\widehat{\text{se}}$ 的正态区间——支撑依赖参数破坏了正则条件。这是 p18 例题 1 的结论，完整极限推导见 p19 §3。
-
-**考点**：[[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#3. MLE 的相合性|p18 §3 MLE 的相合性]] · [[统计学完全教程/第9章 参数推断/p19 第9章 参数推断（四）误差尺度与非正态极限.md#3. Uniform 最大值的非正态极限|p19 §3 Uniform 的非正态极限]] · [[统计学完全教程/第5章 收敛与极限/p13 第5章 收敛（上）收敛类型与大数定律.md#2.1 依概率收敛|p13 §2.1 依概率收敛]]
-
-## 第9章 参数推断（P147 第 5–8 题）
+## 第9章 参数推断（教材 §9.14 第 6–8 题）
 
 > 来源：Larry Wasserman，《All of Statistics》，§9.14 Exercises，英文版印刷页 147。第 8 题引用的例 9.29 在印刷页 134。
 >
@@ -221,32 +26,6 @@
 > 用法：每题答案默认收起，点「解答」标题展开；答案后的「考点」一行直接跳到讲义对应小节（Obsidian 与站点都能跳）。
 >
 > 讲义：[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md|p16 矩估计与极大似然]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md|p18 渐近理论与 Delta 方法]] · [[统计学完全教程/第9章 参数推断/p19 第9章 参数推断（四）误差尺度与非正态极限.md|p19 误差尺度与非正态极限]]
-  ## 第 5 题 · 泊松分布的参数估计
-设 $X_1,\ldots,X_n\sim\operatorname{Poisson}(\lambda)$。求 $\lambda$ 的矩估计量、极大似然估计量，以及 Fisher 信息 $I(\lambda)$。
-> [!note]- 解答（矩估计 · MLE · Fisher 信息）
-> **思路**：三问共用同一组计算。矩估计对齐一阶矩、MLE 解似然方程、Fisher 信息看二阶导的期望——Poisson 恰好让三者都落在 $\lambda$ 上，答案“重复”不是巧合，而是分布的指数族结构决定的。
->
-> **第一步：矩估计**。Poisson 的一阶矩就等于参数本身（$\mathbb E_\lambda X=\lambda$，见 p05 泊松分布），令总体矩等于样本矩：
-> $$\mathbb E_\lambda X=\lambda,\qquad \widehat\alpha_1=\bar X\quad\Longrightarrow\quad \widehat\lambda_{\text{MOM}}=\bar X$$
-> 一个未知参数配一个方程，解唯一；只要数据不全为零就有 $\bar X>0$，落在参数空间内（$n^{-1}\sum X_i=0$ 的概率是 $e^{-n\lambda}$，可忽略）。
->
-> **第二步：MLE**。写出似然与对数似然（定义 9.7）：
-> $$\mathcal L(\lambda)=\prod_{i=1}^{n}\frac{\lambda^{X_i}e^{-\lambda}}{X_i!}=\frac{\lambda^{\sum_i X_i}\,e^{-n\lambda}}{\prod_i X_i!}$$
-> $$\ell(\lambda)=\Big(\sum_{i=1}^{n}X_i\Big)\log\lambda-n\lambda-\sum_{i=1}^{n}\log(X_i!)$$
-> 求导得得分函数（定义 9.16），置零解方程：
-> $$\ell'(\lambda)=\frac{\sum_i X_i}{\lambda}-n=\frac{n(\bar X-\lambda)}{\lambda}=0\quad\Longrightarrow\quad \widehat\lambda_{\text{MLE}}=\bar X$$
-> 还要确认是最大值：$\ell''(\lambda)=-\sum_i X_i/\lambda^2<0$，$\ell$ 在 $\lambda>0$ 上严格凹，所以驻点即唯一最大值点。**于是 $\widehat\lambda_{\text{MOM}}=\widehat\lambda_{\text{MLE}}=\bar X$**——Poisson 的充分统计量是 $\sum X_i$，得分方程对 $\lambda$ 是线性的，矩方程与似然方程重合（Bernoulli 的例 9.4 是同一现象）。
->
-> **第三步：Fisher 信息**。用定理 9.17 的第二种算法“负二阶导的期望”，先算单条观测：
-> $$I(\lambda)=-\mathbb E_\lambda\,\ell_1''(\lambda)=-\mathbb E_\lambda\Big[-\frac{X}{\lambda^2}\Big]=\frac{\mathbb E_\lambda X}{\lambda^2}=\frac{\lambda}{\lambda^2}=\frac{1}{\lambda}$$
-> $n$ 条独立观测的信息线性相加（$I_n=nI$）：
-> $$I_n(\lambda)=nI(\lambda)=\frac{n}{\lambda}$$
-> 题目写 $I(\lambda)$ 时注意记号歧义：**按整批样本理解是 $n/\lambda$，按单条观测理解是 $1/\lambda$**，课本 $I_n$ 表整批、$I$ 表单条，答题时把用的是哪个写清楚。
->
-> **用得分方差复核**（两条路必须一致，考场上最省事的自检）：单条得分 $s(X;\lambda)=X/\lambda-1$，$\mathbb V_\lambda(s)=\mathbb V(X)/\lambda^2=\lambda/\lambda^2=1/\lambda$ ✓（引理 9.31 保证 $\mathbb E s=0$，故方差就是二阶矩）。
->
-> **顺带的结论**：$\mathbb V(\widehat\lambda)=\lambda/n=1/I_n(\lambda)$，恰好达到 Cramér–Rao 下界，$\bar X$ 是有效估计；代入未知参数得 $\widehat{\text{se}}=\sqrt{\bar X/n}$，渐近 95% 区间 $\bar X\pm1.96\sqrt{\bar X/n}$（例 9.22）。另外 $\sum X_i$ 充分且完全，$\bar X$ 还是 UMVUE（p17 Rao–Blackwell）。
-**考点**：[[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md#3. 矩估计|p16 §3 矩估计]] · [[统计学完全教程/第9章 参数推断/p16 第9章 参数推断（一）矩估计与极大似然.md#4.2 三个标准例|p16 §4.2 MLE 标准例]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#4. 得分函数与 Fisher 信息|p18 §4 得分函数与 Fisher 信息]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#5. 渐近正态与置信区间|p18 §5 渐近置信区间]]
 
 ### 第 6 题 · 估计正态变量大于零的概率
 
@@ -384,18 +163,15 @@ $$
 >
 > **自检：换参数化要对得上**。若改用 $(\mu,v)$、$v=\sigma^2$，得 $I(\mu,v)=\mathrm{diag}(n/\sigma^2,\ n/(2\sigma^4))$；按 $I(\sigma)=I(v)\,(dv/d\sigma)^2$ 变换，$\frac{n}{2\sigma^4}\cdot(2\sigma)^2=\frac{2n}{\sigma^2}$ ✓，与上面一致。差一个 2 的常见错误，十有八九就是把参数当成了方差。
 
-**考点**：[[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#8. 多参数模型|p18 §8 多参数模型]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#4. 得分函数与 Fisher 信息|p18 §4 Fisher 信息]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#7. Delta 方法|p18 §7 Delta 方法]] · [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#5.7 样本均值与样本方差的独立性|p15 §5.7 均值与方差独立]]
+**考点**：[[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#8. 多参数模型|p18 §8 多参数模型]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#4. 得分函数与 Fisher 信息|p18 §4 Fisher 信息]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法.md#7. Delta 方法|p18 §7 Delta 方法]] · [[统计学完全教程/第6章 模型统计推断与学习/p15b 第6章 模型统计推断与学习（二）置信集与假设检验.md#5.7 样本均值与样本方差的独立性|p15 §5.7 均值与方差独立]]
 
-## 极大似然估计课后补充习题（A / B / C 组）
+---
 
-> 来源：[《极大似然估计课后补充习题》](https://chatgpt.com/library?file_id=libfile_feb909e84ec88191ba224f76d4201037&account_id=personal)，工科概率论与数理统计 2026–2027。原讲义部分题目参考或改编自 A. W. van der Vaart, *Asymptotic Statistics* (1998)。
-- [[#M 估计的构造与相合性|A 组 · M 估计]]
-- [[#Z 估计、MLE 与渐近推断|B 组 · Z 估计与渐近推断]]
-- [[#CRLB 与估计量改进|C 组 · 信息下界与估计量改进]]
+## 极大似然估计课后补充习题（A 组：M 估计的构造与相合性）
 
-### M 估计的构造与相合性
+> 说明：本册收 A 组（M 估计）、B 组（Z 估计）与 C 组的 C1、C2、C4、C6（CRLB 与估计量改进）；C3、C5 考充分统计量，放在板块 5。原题见 [[统计学完全教程/作业/极大似然估计课后补充习题|极大似然估计课后补充习题]]。
 
-#### 例题 选择样本正确率最高的分类器
+### 例题 选择样本正确率最高的分类器
 
 设 $(X_i,Y_i)$ 独立同分布，$Y_i\in\{0,1\}$。给定事先固定的候选分类器 $H=\{h_1,\ldots,h_m\}$，$m\ge2$，且 $h(X_i)\in\{0,1\}$。定义
 $$
@@ -460,7 +236,7 @@ $$
 >
 > 这是让上界降到 $0.05$ 的充分样本量。实际选错概率还取决于分类器在同一批数据上如何共同出错。
 
-#### A1 区间内的 Bernoulli MLE
+### A1 区间内的 Bernoulli MLE
 
 设 $X_1,\ldots,X_n\overset{\mathrm{iid}}{\sim}\operatorname{Bernoulli}(p_0)$，$0<a<p_0<b<1$，候选 $p\in[a,b]$。
 
@@ -511,7 +287,7 @@ $$
 >
 > 所以 $\hat p\xrightarrow{P}p_0$。
 
-#### A2 绝对距离与样本中位数
+### A2 绝对距离与样本中位数
 
 设 $X_i$ 独立同分布，密度连续且处处为正，分布函数为 $F$，$\mathbb E|X|<\infty$。设 $F(\theta_0)=1/2$。取 $m(x;\theta)=-|x-\theta|$，于是 $M_n(\theta)=-n^{-1}\sum_i|X_i-\theta|$。除 (2)、(4) 外，$\theta\in[-B,B]$ 且 $B>|\theta_0|$。
 
@@ -567,7 +343,7 @@ $$
 >
 > 所以在均值 $\mathbb EX$ 最小。均值和中位数可以不同。例如 $\operatorname{Exp}(1)$ 的均值为 $1$，中位数为 $\log 2$。
 
-#### A3 Huber 位置估计
+### A3 Huber 位置估计
 
 提高题（非考试要求）。五次测量为 $9,10,10,11,30$。对较小残差用平方损失，对较大残差用线性损失。给定 $c>0$，
 $$
@@ -609,7 +385,7 @@ $$
 >
 > **(4) 验证相合。** $q_c$ 在拼接点也可微，且 $|q_c'(u)|\le c$，故中值定理给出 $|q_c(u)-q_c(v)|\le c|u-v|$。由 $q_c(0)=0$ 得 $|q_c(X-\theta)|\le c(|X|+B)$，从而目标可积。对 $[-B,B]$ 上的固定 $\delta$ 网格，一致误差至多为网格最大误差加 $2c\delta$，按 [[#A2 绝对距离与样本中位数|A2 的网格证明]] 依次控制两项。总体目标在紧区间内连续且有唯一最大点，所以分离；样本目标连续，也能在区间上精确取到最大值。三条条件给出相合。
 
-#### A4 分位数的非对称损失
+### A4 分位数的非对称损失
 
 提高题（非考试要求）。设 $X_i$ 是独立同分布的请求延迟，$F$ 连续且 $\mathbb E|X|<\infty$。给定 $\tau\in(0,1)$，假设 $F(\theta_0)=\tau$ 有唯一解，$\theta_0\in\Theta=[-B,B]$。取 $m(x;\theta)=q_\tau(x-\theta)$，其中
 $$
@@ -650,7 +426,7 @@ $$
 >
 > **(3) 验证相合。** 总体目标连续，在紧区间上的最大点唯一，故目标分离。令 $L=\max(\tau,1-\tau)$。由分段斜率可知目标为 $L$-Lipschitz，且 $|q_\tau(X-\theta)|\le L(|X|+B)$ 可积。固定 $\delta$ 网格后，整体误差不超过有限网格点的最大误差加 $2L\delta$，所以一致收敛。最后，样本目标连续且在紧区间精确取到最大值。因此任何这样选出的最大点都依概率趋于 $\theta_0$。
 
-#### A5 最小二乘回归与 M 估计
+### A5 最小二乘回归与 M 估计
 
 提高题（非考试要求）。传感器输出为 $Y=\theta_0X+\varepsilon$，其中 $X$ 为输入电压，$\mathbb E(\varepsilon\mid X)=0$。观测 $(X_i,Y_i)$ 独立同分布。设 $\Theta=[-B,B]$，$B>0$，$\theta_0\in\Theta$，$0<\mathbb EX^2<\infty$，$\mathbb EY^2<\infty$。估计量最小化 $\sum_i(Y_i-\theta X_i)^2$。
 
@@ -698,7 +474,7 @@ $$
 >
 > 右边已没有待优化的 $\theta$。$\mathbb E|XY|\le\sqrt{\mathbb EX^2\,\mathbb EY^2}<\infty$，其他两项也可积，所以逐项应用大数定律即可。第 (2) 问保证精确最大化，故 $\hat\theta\xrightarrow{P}\theta_0$。
 
-#### A6 非线性回归与网格搜索
+### A6 非线性回归与网格搜索
 
 提高题（非考试要求）。设 $(X_i,Y_i)$ 独立同分布，$X_i\sim\operatorname{Unif}(0,1)$，$Y_i=e^{\theta_0X_i}+\varepsilon_i$。误差与 $X_i$ 独立，$\mathbb E\varepsilon_i=0$、$\mathbb E\varepsilon_i^2=1$。设 $\Theta=[0,B]$、$0<\theta_0<B$，取 $m(x,y;\theta)=-(y-e^{\theta x})^2$。
 
@@ -755,9 +531,11 @@ $$
 >
 > **(4) 固定网格。** 若有限网格 $G$ 始终不含 $\theta_0$，则 $d=\min_{g\in G}|g-\theta_0|>0$。每次估计值都在 $G$，所以 $P(|\hat\theta_n-\theta_0|>d/2)=1$。即使样本无限增大，估计也不相合。
 
-### Z 估计、MLE 与渐近推断
+---
 
-#### B1 用二阶矩估计标准差
+## 极大似然估计课后补充习题（B 组：Z 估计、MLE 与渐近推断）
+
+### B1 用二阶矩估计标准差
 
 设 $X_i\overset{\mathrm{iid}}{\sim}N(0,\sigma_0^2)$，$\sigma_0>0$ 未知。取 $\psi(x;\sigma)=x^2-\sigma^2$（$\sigma>0$）。记 $Q_n=n^{-1}\sum_iX_i^2$、$\Psi_n(\sigma)=n^{-1}\sum_i\psi(X_i;\sigma)$、$\Psi(\sigma)=\mathbb E_{\sigma_0}\psi(X;\sigma)$。可用 $\mathbb E_{\sigma_0}X^2=\sigma_0^2$、$\operatorname{Var}_{\sigma_0}(X^2)=2\sigma_0^4$。
 
@@ -806,7 +584,7 @@ $$
 >
 > 这是放大 $\sqrt n$ 后的误差方差。回到原估计量的刻度，标准误近似为 $\sigma_0/\sqrt{2n}$；以相合估计代替未知的 $\sigma_0$ 后，$\widehat{\mathrm{se}}(\tilde\sigma)=\tilde\sigma/\sqrt{2n}$。
 
-#### B2 区间测量值的 MLE 与置信区间
+### B2 区间测量值的 MLE 与置信区间
 
 设 $X_i$ 独立同分布，密度为 $f(x;\theta)=\theta x^{\theta-1}\mathbf1\{0<x<1\}$，$\theta>0$。真值为 $\theta_0$，MLE 记为 $\hat\theta$。可用 $\mathbb E_\theta[-\log X]=1/\theta$、$\operatorname{Var}_\theta(\log X)=1/\theta^2$。本模型满足课堂正则 MLE 定理的求导条件。
 
@@ -853,7 +631,7 @@ $$
 >
 > **(3) 代入数据。** $\hat\theta=100/50=2$。估计标准误为 $2/\sqrt{100}=0.2$，区间半宽为 $1.96\times0.2=0.392$，近似 $95\%$ 置信区间为 $[1.608,2.392]$。
 
-#### B3 振幅超过阈值的概率
+### B3 振幅超过阈值的概率
 
 设 $X_i$ 独立同分布，密度为 $f(x;\theta)=(2x/\theta)e^{-x^2/\theta}\mathbf1\{x>0\}$，$\theta>0$。给定 $c>0$，目标为 $\tau_0=\tau(\theta_0)$，其中 $\tau(\theta)=P_\theta(X>c)$。可用 $\mathbb E_\theta X^2=\theta$、$\operatorname{Var}_\theta(X^2)=\theta^2$，模型满足课堂正则 MLE 定理的求导条件。
 
@@ -907,7 +685,7 @@ $$
 >
 > 本题 $\hat\theta=9$，$c^2=9$，所以 $\hat\tau=e^{-1}\approx0.36788$，$\widehat{\mathrm{se}}(\hat\tau)=e^{-1}/10\approx0.03679$。近似 $95\%$ 区间为 $0.36788\pm1.96(0.03679)\approx[0.29578,0.43998]$。
 
-#### B4 参数位于边界时的 MLE
+### B4 参数位于边界时的 MLE
 
 提高题（非考试要求）。设 $X_i\overset{\mathrm{iid}}{\sim}N(\theta_0,1)$，$\theta_0\in\Theta=[0,\infty)$。
 
@@ -947,7 +725,7 @@ $$
 >
 > **(3) 真值在内点。** 当 $\theta_0>0$，$P(\bar X_n<0)=\Phi(-\sqrt n\,\theta_0)\to0$。除这一事件外，$\hat\theta_n$ 与 $\bar X_n$ 完全相同。两者标准化后的分布函数之差至多为 $P(\bar X_n<0)$，所以有同一极限。因为 $\sqrt n(\bar X_n-\theta_0)\sim N(0,1)$，得到 $\sqrt n(\hat\theta_n-\theta_0)\rightsquigarrow N(0,1)$。
 
-#### B5 有界得分与二分求根
+### B5 有界得分与二分求根
 
 提高题（非考试要求）。设 $X_i=\theta_0+\varepsilon_i$，误差独立同分布，密度连续且关于零对称，允许均值不存在。设 $\theta_0\in(-B,B)$，$B>0$。取
 $$
@@ -1003,7 +781,7 @@ $$
 >
 > **(3.3) 相合。** 任取 $t>0$。当 $1/(2n)<t$ 时，$E_n$ 上残差一定不超过 $t$，所以 $P(|\Psi_n(\hat\theta_n)|>t)\le P(E_n^c)\to0$。结合第 (2) 问的分离与一致收敛，由 Z 估计相合性定理得 $\hat\theta_n\xrightarrow{P}\theta_0$。
 
-#### B6 用真值两侧的符号证明相合
+### B6 用真值两侧的符号证明相合
 
 提高题（非考试要求）。设 $X_i\overset{\mathrm{iid}}{\sim}N(\theta_0+\theta_0^3,1)$，$\theta_0\in\mathbb R$。令 $\Psi_n(\theta)=\theta+\theta^3-\bar X_n$，将方程的解记为 $\hat\theta_n$。
 
@@ -1038,9 +816,11 @@ $$
 >
 > **(3) 把根夹在真值附近。** 两侧符号都正确的概率趋于 $1$。在该事件上，介值定理给出区间内有根，而第 (1) 问已说明全实线上只有一个根。所以 $\theta_0-\varepsilon<\hat\theta_n<\theta_0+\varepsilon$。对任意 $\varepsilon>0$，都有 $P(|\hat\theta_n-\theta_0|<\varepsilon)\to1$，这就是相合。
 
-### CRLB 与估计量改进
+---
 
-#### C1 不同精度的传感器
+## 极大似然估计课后补充习题（C 组：CRLB 与估计量改进，C1、C2、C4、C6）
+
+### C1 不同精度的传感器
 
 设 $X_1,\ldots,X_n$ 相互独立，$X_i\sim N(\mu,\sigma_i^2)$，$\mu\in\mathbb R$ 未知，$\sigma_i^2>0$ 已知。考虑固定权重的估计量 $T=\sum_i a_iX_i$。
 
@@ -1094,7 +874,7 @@ $$
 >
 > 总信息是 $49/36$，估计量方差为 $36/49\approx0.7347$。前一个数来自本次读数，后一个数只与三台仪器的已知方差有关。
 
-#### C2 指数函数的无偏估计
+### C2 指数函数的无偏估计
 
 设 $X_i$ 独立同分布于 $N(\mu,\sigma^2)$，$\mu\in\mathbb R$ 未知，$\sigma^2>0$ 已知，目标为 $g(\mu)=e^\mu$。可用 $Z\sim N(0,w)$ 时 $\mathbb E e^{tZ}=e^{t^2w/2}$。
 
@@ -1132,63 +912,7 @@ $$
 >
 > **进阶结论。** 已知方差的正态位置族是一参数满秩指数族，自然参数 $\mu/\sigma^2$ 取遍 $\mathbb R$。因此 $\sum_i X_i$ 是完备充分统计量，和它一一对应的 $\bar X$ 也完备充分。这里 $T$ 已是 $\bar X$ 的无偏函数，由 Lehmann–Scheffé 定理，它就是最小方差无偏估计。这道题恰好展示了最优无偏估计仍可能达不到 CRLB。
 
-#### C3 充分统计量与函数型 CRLB
-
-设 $X_i$ 独立同分布，$f(x;\theta)=\theta x^{\theta-1}\mathbf1\{0<x<1\}$，$\theta>0$，目标 $g(\theta)=1/\theta$。已知 $\mathbb E_\theta[-\log X]=1/\theta$，$\operatorname{Var}_\theta(-\log X)=1/\theta^2$，且模型满足课堂 CRLB 的求导条件。
-
-1. 用因子分解证明 $S=-\sum_i\log X_i$ 充分。
-2. 写出单观测的指数族形式，识别 $h(x),\eta(\theta),t(x),A(\theta)$。
-3. 验证 $T=S/n$ 无偏，求其方差。
-4. 求得分、$I_n$ 和函数型 CRLB，判断 $T$ 是否达到下界。
-
-**考点** · [[统计学完全教程/第9章 参数推断/p17 第9章 参数推断（二）充分统计量与指数族#3. 常用定义与因子分解定理|因子分解]] · [[统计学完全教程/第9章 参数推断/p17 第9章 参数推断（二）充分统计量与指数族#6. 指数族|指数族形式]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法#6.1 有限样本的 Cramér–Rao 下界|函数型下界]]
-
-> [!note]- 知识点与详细解答
->
-> **先学知识点**
->
-> 因子分解要把联合密度写成 $g_\theta(S(x))h(x)$。其中 $h$ 可以含全部样本，但与参数无关；含参数的部分只允许通过 $S$ 读取数据。函数型 CRLB 用的是目标 $g(\theta)=1/\theta$ 的导数，即使得分仍然对原参数 $\theta$ 求导。
->
-> **详细解答**
->
-> **(1) 因子分解。** 在数据支撑内，$x_i^{\theta-1}=x_i^{-1}e^{\theta\log x_i}$。令 $S=-\sum_i\log x_i$，乘上支撑限制后，
->
-> $$
-> f_n(x;\theta)=
-> \underbrace{\theta^n e^{-\theta S}}_{\text{只通过 }S\text{ 读取数据}}
-> \underbrace{\prod_i\left[x_i^{-1}\mathbf1\{0<x_i<1\}\right]}_{\text{与 }\theta\text{ 无关}}.
-> $$
->
-> 这里支撑外的密度为零，式中含对数或倒数的部分只需在支撑内定义。由因子分解定理，$S$ 对 $\theta$ 充分。
->
-> **(2) 识别指数族。** 按 $f(x;\theta)=h(x)\exp\{\eta(\theta)t(x)-A(\theta)\}$ 写，
->
-> $$
-> h(x)=x^{-1}\mathbf1\{0<x<1\},\qquad
-> t(x)=-\log x,\qquad
-> \eta(\theta)=-\theta,\qquad A(\theta)=-\log\theta.
-> $$
->
-> 核对两项，$\eta t=\theta\log x$，$-A=\log\theta$，相乘后确实得到 $\theta x^{\theta-1}$。把正规化项看成自然参数 $\eta$ 的函数时，写作 $A(\eta)=-\log(-\eta)$，$\eta<0$。
->
-> **(3) 验证无偏并求方差。** $T=S/n$ 是 $-\log X_i$ 的样本均值。由题给矩和独立性，
->
-> $$
-> \mathbb E_\theta T=\frac{1}{n}\cdot\frac n\theta=\frac1\theta,\qquad
-> \operatorname{Var}_\theta(T)=\frac1{n^2}\cdot\frac n{\theta^2}=\frac1{n\theta^2}.
-> $$
->
-> **(4) 求函数型下界。** 单条得分 $s(x;\theta)=1/\theta+\log x$，相加得到总得分 $n/\theta-S$，其方差为 $I_n(\theta)=n/\theta^2$。因为 $g'(\theta)=-1/\theta^2$，所以
->
-> $$
-> \frac{[g'(\theta)]^2}{I_n(\theta)}
-> =\frac{1/\theta^4}{n/\theta^2}
-> =\frac1{n\theta^2}.
-> $$
->
-> 这与第 (3) 问算出的方差相同，所以 $T$ 达到下界。
-
-#### C4 Bernoulli 成功概率的四次方
+### C4 Bernoulli 成功概率的四次方
 
 设 $X_i$ 独立同分布于 $\operatorname{Bernoulli}(p)$，$0<p<1$、$n\ge4$。目标为 $p^4$，取 $T=X_1X_2X_3X_4$、$S=\sum_i X_i$。
 
@@ -1250,51 +974,7 @@ $$
 >
 > 利用充分统计量确实降低了方差，在本题给定的 $n,p$ 下仍高于下界。
 
-#### C5 移位指数分布的充分统计量
-
-提高题（非考试要求）。测量读数包含未知基准偏移 $a$ 和平均值为 $b$ 的指数误差。设 $X_i$ 独立同分布，密度为 $f(x;a,b)=b^{-1}e^{-(x-a)/b}\mathbf1\{x\ge a\}$，其中 $a\in\mathbb R$、$b>0$ 均未知。
-
-1. 写联合密度，用因子分解证明 $(\min_i X_i,\sum_iX_i)$ 对 $(a,b)$ 充分。
-2. 若 $a$ 已知，给出 $b$ 的一维充分统计量。
-3. 当 $a$ 未知时，哪项常规 CRLB 正则条件不成立？为什么仍可用因子分解？
-
-**考点** · [[统计学完全教程/第9章 参数推断/p17 第9章 参数推断（二）充分统计量与指数族#3. 常用定义与因子分解定理|支撑指示函数参与分解]] · [[统计学完全教程/第9章 参数推断/p18 第9章 参数推断（三）MLE的渐近理论与Delta方法#6.1 有限样本的 Cramér–Rao 下界|下界的正则条件]]
-
-> [!note]- 知识点与详细解答
->
-> **先学知识点**
->
-> 支撑指的是数据在模型下可出现的范围。支撑随参数变化时，写联合似然仍然要保留限制数据范围的指示函数。因子分解允许它进入含参数的因子；常规 CRLB 则依赖求导与积分可交换，移动的积分边界需要另行处理。
->
-> **详细解答**
->
-> **(1) 两个参数都未知。** 独立性给出联合密度
->
-> $$
-> f_n(x;a,b)=
-> b^{-n}\exp\!\left[-\frac{\sum_i x_i-na}{b}\right]\prod_i\mathbf1\{x_i\ge a\}.
-> $$
->
-> 只有当每个 $x_i$ 都不小于 $a$，指示项的乘积才是 $1$。这等价于最小值 $x_{(1)}\ge a$，所以
->
-> $$
-> f_n(x;a,b)=
-> b^{-n}\exp\!\left[-\frac{\sum_i x_i-na}{b}\right]\mathbf1\{x_{(1)}\ge a\}.
-> $$
->
-> 联合密度只通过最小值和总和依赖数据。将整个右侧作为因子 $g_{a,b}$、取 $h(x)=1$，由因子分解定理可知 $(X_{(1)},\sum_i X_i)$ 对 $(a,b)$ 充分。
->
-> **(2) $a$ 已知。** $b$ 变化时，支撑指示项 $\mathbf1\{x_{(1)}\ge a\}$ 是固定的数据函数，可以放入 $h(x)$。含 $b$ 的指数部分只通过 $\sum_i x_i$ 依赖数据，所以 $\sum_iX_i$ 对 $b$ 充分。减去已知的 $na$ 后，$\sum_i(X_i-a)$ 也充分。
->
-> **(3) 为什么常规 CRLB 的推导受影响。** 看单条密度的归一化：
->
-> $$
-> \int_a^\infty b^{-1}e^{-(x-a)/b}\,dx=1.
-> $$
->
-> 对 $a$ 求导时，既有被积函数的导数，也有下限移动产生的边界项。前者的积分为 $1/b$，边界项为 $-1/b$，合起来才是 $0$。如果只对支撑内部的对数密度求导，会得到恒为 $1/b$ 的得分，无法使用常规推导中的“得分均值为零”。因子分解只需把原联合密度写成两个因子，已经由 $\mathbf1\{x_{(1)}\ge a\}$ 保留了这个移动边界。
-
-#### C6 Poisson 样本方差的改进
+### C6 Poisson 样本方差的改进
 
 提高题（非考试要求）。设 $X_i\overset{\mathrm{iid}}{\sim}\operatorname{Poisson}(\lambda)$，$\lambda>0$、$n\ge2$。可用 Poisson 模型满足 CRLB 的求导条件。记 $S=\sum_iX_i$，$V_n=(n-1)^{-1}\sum_i(X_i-\bar X_n)^2$。
 

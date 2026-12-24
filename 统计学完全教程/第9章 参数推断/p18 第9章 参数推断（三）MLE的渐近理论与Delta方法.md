@@ -193,9 +193,9 @@ $$\mathbb{P}_\theta(\theta \in C_n) = \mathbb{P}_\theta\left(-z_{\alpha/2} \le \
 - 左端点：对任意 $\delta>0$，$F_n(-z-\delta)\le\mathbb{P}_\theta(Z_n<-z)\le F_n(-z)$。取 $n\to\infty$ 再令 $\delta\downarrow0$，两边都趋于 $\Phi(-z)$，故 $\mathbb{P}_\theta(Z_n<-z)\to\Phi(-z)$。
 于是 $\mathbb{P}_\theta(\theta\in C_n)=F_n(z)-\mathbb{P}_\theta(Z_n<-z)\to\Phi(z)-\Phi(-z)=1-\alpha$。∎
 
-**注意**：这正是课本定理 6.16 的一般形式（$T_n$ 不必是 MLE，只需 $(T_n-\theta)/s_n\leadsto N(0,1)$；见 [[统计学完全教程/第6章 模型统计推断与学习/p15 第6章 模型统计推断与学习.md#5.5 基于正态的置信区间|p15 §5.5]]）。$Z_n$ 对每个 $n$ 精确正态时（如 $\sigma$ 已知的正态均值），覆盖率对每个 $n$ 精确为 $1-\alpha$；这里只有极限保证，有限样本可能明显低于 nominal 水平。
+**注意**：这正是课本定理 6.16 的一般形式（$T_n$ 不必是 MLE，只需 $(T_n-\theta)/s_n\leadsto N(0,1)$；见 [[统计学完全教程/第6章 模型统计推断与学习/p15b 第6章 模型统计推断与学习（二）置信集与假设检验.md#5.5 基于正态的置信区间|p15 §5.5]]）。$Z_n$ 对每个 $n$ 精确正态时（如 $\sigma$ 已知的正态均值），覆盖率对每个 $n$ 精确为 $1-\alpha$；这里只有极限保证，有限样本可能明显低于 nominal 水平。
 
-**例 9.20（Bernoulli）：用 Fisher 信息求硬币比例的标准误。** §4 已求得 $I(p)=1/[p(1-p)]$，所以把 $\hat p$ 代入后，$\widehat{\operatorname{se}}(\hat p)=1/\sqrt{nI(\hat p)}=\sqrt{\hat p(1-\hat p)/n}$。这与第 6 章从正面比例的方差直接得到的公式一致。$n=10,\hat p=0.7$ 时约为 $0.145$。区间端点及这个小样本下的实际覆盖率见 [[p15 第6章 模型统计推断与学习#5.5 基于正态的置信区间|p15 §5.5]]。
+**例 9.20（Bernoulli）：用 Fisher 信息求硬币比例的标准误。** §4 已求得 $I(p)=1/[p(1-p)]$，所以把 $\hat p$ 代入后，$\widehat{\operatorname{se}}(\hat p)=1/\sqrt{nI(\hat p)}=\sqrt{\hat p(1-\hat p)/n}$。这与第 6 章从正面比例的方差直接得到的公式一致。$n=10,\hat p=0.7$ 时约为 $0.145$。区间端点及这个小样本下的实际覆盖率见 [[p15b 第6章 模型统计推断与学习（二）置信集与假设检验#5.5 基于正态的置信区间|p15 §5.5]]。
 
 另外两个例子说明怎样从模型得到信息和标准误。
 
