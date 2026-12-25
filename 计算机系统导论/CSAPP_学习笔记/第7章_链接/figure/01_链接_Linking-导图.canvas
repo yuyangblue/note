@@ -1,159 +1,733 @@
 {
   "nodes": [
     {
-      "id": "1e0584a25d9f43bf",
+      "id": "8133e17d85604836",
       "type": "text",
       "x": 36,
       "y": 36,
-      "width": 944,
-      "height": 86,
-      "text": "# ELF 链接：从目标文件到加载\n\n第 7 章 · 链接",
+      "width": 940,
+      "height": 140,
+      "text": "# 第 7 章 · 链接（Linking）期末查缺补漏导图\n**主线流水线**：四步编译产出 `.o` → ELF 节与符号表（强弱符号、COMMON/.bss）→ 符号解析与静态库 E/U/D 扫描 → 重定位 `S+A` / `S+A-P` → 可执行加载 → PIC（GOT+PLT）与三种打桩\n**期末考法**：模拟卷**第 1 题**（符号解析与重定位计算），课本 **7.6、7.8、7.9、7.10**；考前速背看笔记 §15",
       "color": "4"
     },
     {
-      "id": "c99b4600900db480",
+      "id": "8034bace27ea468a",
+      "type": "text",
+      "x": 296,
+      "y": 228,
+      "width": 680,
+      "height": 185,
+      "text": "**gcc 驱动四步流水线**\n`gcc` 依次调用：`cpp` 预处理器（`.c`→`.i` 文本）→ `cc1` C 编译器（`.i`→`.s` 汇编）→ `as` 汇编器（`.s`→`.o` 可重定位目标文件）→ `ld` 链接器（多个 `.o` + 库 → 可执行文件 `prog`）。\n严格说「编译」仅指 cc1 那步；**链接每次必做不能跳过**，改单文件只需重编该文件再重新链接（按时间戳判断，`make` 原理）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#1. 编译器驱动程序与编译流程（7.1）|↗ §1 编译流程]]",
+      "color": "5"
+    },
+    {
+      "id": "24d4e62bf5894958",
+      "type": "text",
+      "x": 296,
+      "y": 435,
+      "width": 680,
+      "height": 185,
+      "text": "**链接器两大任务（总纲）**\n① **符号解析 symbol resolution**：把每个符号引用与**恰好一个**符号定义关联（符号表 `.symtab` 是结构体数组，存名字/大小/位置）；\n② **重定位 relocation**：把各 `.o` 的同名节合并，分配最终运行时地址，按**重定位记录**回填指令/数据中对符号的引用。编译时引用处先填 0 占位。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#2. 链接器做什么？（7.2）|↗ §2 两大任务]]",
+      "color": "5"
+    },
+    {
+      "id": "e72829e363424e4b",
+      "type": "text",
+      "x": 296,
+      "y": 642,
+      "width": 680,
+      "height": 185,
+      "text": "**三种目标文件（后缀与用途）**\n• **可重定位 `.o`**：每个 `.c` 对应一个，可合并成可执行文件；\n• **可执行目标文件**（默认名 `a.out`）：可直接加载进内存执行（Linux 不靠 `.exe` 后缀识别）；\n• **共享目标文件 `.so`**（Windows DLL）：特殊可重定位文件，加载时或运行时可被动态加载链接。三者都用 **ELF** 格式。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#3. 目标文件的三种形式（7.3）|↗ §3 三种目标文件]]",
+      "color": "5"
+    },
+    {
+      "id": "5ff6e08d7fd74d3b",
+      "type": "text",
+      "x": 296,
+      "y": 849,
+      "width": 680,
+      "height": 140,
+      "text": "**链接发生三个时机 + 为什么学**\n编译时（静态链接器）、加载时（加载器 `execve` 时动态链接）、运行时（程序自己 `dlopen`）。\n学链接为了懂多重定义静默覆盖、作用域与 static、虚拟内存映射和共享库更新。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#0. 链接是什么？为什么学它？|↗ §0 链接动机]]",
+      "color": "5"
+    },
+    {
+      "id": "874466aa3a184a58",
       "type": "text",
       "x": 36,
-      "y": 150,
-      "width": 944,
-      "height": 44,
-      "text": "**静态链接及装载的顺序**",
+      "y": 544,
+      "width": 188,
+      "height": 128,
+      "text": "### 编译流程与链接任务\n§0–§3\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#1. 编译器驱动程序与编译流程（7.1）|↗ 本节正文]]",
+      "color": "5"
+    },
+    {
+      "id": "08c05bf6f19c4417",
+      "type": "text",
+      "x": 296,
+      "y": 1041,
+      "width": 680,
+      "height": 185,
+      "text": "**各节装什么（填空必考）**\n`.text` 机器代码；`.rodata` 只读数据（printf 格式串、switch 跳转表）；`.data` 已初始化全局/静态变量；`.bss` **未初始化或初始化为 0** 的全局/静态变量（**目标文件中不占实际空间**，只占位，运行时内存分配清零，BSS 戏称 Better Save Space）；`.symtab` 符号表；`.rel.text`/`.rel.data` 重定位条目表；最后 `节头部表`。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#4. ELF 可重定位目标文件格式（7.4）|↗ §4 ELF 节]]",
+      "color": "3"
+    },
+    {
+      "id": "49e0a2789afa4aec",
+      "type": "text",
+      "x": 296,
+      "y": 1248,
+      "width": 680,
+      "height": 208,
+      "text": ".symtab 不含谁？局部变量与 static 辨析**\n**普通局部变量**（非 static）在运行时存**栈**里，`.symtab` 里**没有条目**！（`.symtab` 也不需要 `-g` 就存在。）\n**static 局部变量**：不在栈中，分配在 `.data` 或 `.bss`，在符号表中建**名字唯一化的本地符号**（如 `x.1`、`x.2`），函数多次调用间值保留。\n**static 全局变量/函数**：LOCAL 本地符号，仅本文件可见，不与外部冲突。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#5. 符号与符号表（7.5）|↗ §5 符号表]]",
+      "color": "3"
+    },
+    {
+      "id": "75750e4a90aa4715",
+      "type": "text",
+      "x": 296,
+      "y": 1478,
+      "width": 680,
+      "height": 208,
+      "text": "**三种链接器符号**\n• **全局符号 Global**：本模块定义、其他模块也可引用（非 static 函数与全局变量）；\n• **外部符号 External**：本模块引用、定义在其他模块（`extern` 声明或函数调用）；\n• **本地符号 Local**：本模块定义且只供本模块用（带 `static` 的函数与全局变量）。\n`readelf -s` 列：`Bind` 看 LOCAL/GLOBAL，`Ndx` 看节号（数字如 1=.text、3=.data）或 `UND`（未定义外部引用）/`ABS`（绝对符号）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#5. 符号与符号表（7.5）|↗ §5 三种符号]]",
+      "color": "3"
+    },
+    {
+      "id": "9f2d405cf5554b4a",
+      "type": "text",
+      "x": 296,
+      "y": 1708,
+      "width": 680,
+      "height": 163,
+      "text": "**三个伪节（只在 .o 中出现）**\n`ABS`：不该被重定位的绝对符号；`UNDEF`：本模块引用但在别处定义；`COMMON`：**未初始化的非静态全局变量**（暂存，value 记对齐要求、size 记最小大小）。\n**伪节只在可重定位文件 `.o` 里**，可执行文件没有。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#5. 符号与符号表（7.5）|↗ 伪节说明]]",
+      "color": "3"
+    },
+    {
+      "id": "faa3c64f1fd74f11",
+      "type": "text",
+      "x": 296,
+      "y": 1893,
+      "width": 680,
+      "height": 208,
+      "text": "**COMMON vs .bss（高频易混！）**\n• **未初始化的普通全局变量**（弱符号）→ **COMMON**（编译器不知道别的模块有没有同名定义，留给链接器决定）；\n• **初始化为 0 的全局变量**、**未初始化或初始化的 static 变量** → **.bss**（强/唯一符号，无需留给链接器合并）。\n链接完成后 COMMON 合并消失，最终**统一落在可执行文件的 `.bss`**，运行时整段清零。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#5. 符号与符号表（7.5）|↗ COMMON vs .bss]]",
+      "color": "3"
+    },
+    {
+      "id": "498e9be45c3d4b85",
+      "type": "text",
+      "x": 296,
+      "y": 2123,
+      "width": 680,
+      "height": 208,
+      "text": "**口诀：三步判定符号表题型（7.1/7.6 型）**\n① 函数内非 static 局部变量 → **无条目**（不管它！）；\n② 看定义在哪 → 本模块全局定义 = `GLOBAL`，别模块定义本模块引用（`extern`）= 外部引用 `Ndx=UND`；\n③ 看落哪个节 → **函数进 .text，已初始化全局进 .data，未初始化普通全局进 COMMON（链接后进 .bss），static 与显式 =0 全局进 .bss**。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#5. 符号与符号表（7.5）|↗ 7.1 符号分析例题]]",
+      "color": "3"
+    },
+    {
+      "id": "8a185e18aa4c431a",
+      "type": "text",
+      "x": 36,
+      "y": 1622,
+      "width": 188,
+      "height": 128,
+      "text": "### ELF 格式与符号表\n§4–§5\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#4. ELF 可重定位目标文件格式（7.4）|↗ 本节正文]]",
+      "color": "3"
+    },
+    {
+      "id": "b4e40115715d4f76",
+      "type": "text",
+      "x": 296,
+      "y": 2383,
+      "width": 680,
+      "height": 163,
+      "text": "**强符号 vs 弱符号判定**\n**强符号**：**函数**（代码只能一份）、**已初始化的全局变量**（初值只能有一个）。\n**弱符号**：**未初始化的全局变量**（C 暂定定义 tentative definition，无初值冲突可合并）。\n函数哪怕写成 `int main;`（未初始化变量）和 `int main()`（函数）比，函数也是强符号！\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ 强弱符号定义]]",
+      "color": "2"
+    },
+    {
+      "id": "cb02fa578a304bfd",
+      "type": "text",
+      "x": 296,
+      "y": 2568,
+      "width": 680,
+      "height": 208,
+      "text": "**多重定义三条规则（必背）**\n• **规则 1**：多个同名**强**符号 → **链接错误**（multiple definition）；\n• **规则 2**：1 个强 + 多个弱 → **选强符号**，所有弱引用都解析到强定义；\n• **规则 3**：多个**弱**符号 → **任意选一个**（大小可能不同！）。\n记题输出格式：`REF(x.模块号) → DEF(x.定义所在模块号)`；遇规则 1 写「错误」，规则 3 写「未知」。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ 三条规则]]",
+      "color": "2"
+    },
+    {
+      "id": "536c2854526b4f92",
+      "type": "text",
+      "x": 296,
+      "y": 2798,
+      "width": 680,
+      "height": 230,
+      "text": "**为什么危险：静默覆盖与越界（7.8/7.9 原型）**\n链接器对规则 2/3 **不报错**，导致：\n• 别的文件 `int x;` 引用了你定义的 `x=15213` 并改成别的值（静默篡改）；\n• 强弱类型大小不同（如 `int x` 4B 强 vs `double x` 8B 弱写 `-0.0`）：`double` 8 字节按小端覆盖相邻变量（`y` 高 4 字节变 `0x80000000`）！\n对策：编译加 **`-fno-common`**（多重定义直接报错）、`-Werror`（警告变错误）；写全局变量**一定初始化 + 尽量 static**。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ 危险案例]]",
+      "color": "2"
+    },
+    {
+      "id": "d7ce6ee62b3d489e",
+      "type": "text",
+      "x": 296,
+      "y": 3050,
+      "width": 680,
+      "height": 163,
+      "text": "**练习题 7.2 / 7.8 速练**\n• A：`int main()`（强）vs `int main;`（弱）→ 规则 2，全指向 `main()`；\n• B：`void main()`（强函数）vs `int main=1;`（强已初始化）→ 规则 1 **错误**；\n• C：`int x;`（弱）vs `double x=1.0`（强）→ 规则 2 全指向 `double x`。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ 练习 7.2 答案]]",
+      "color": "2"
+    },
+    {
+      "id": "adc76aa9aa1d434d",
+      "type": "text",
+      "x": 36,
+      "y": 2734,
+      "width": 188,
+      "height": 128,
+      "text": "### 强弱符号与解析\n§6\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ 本节正文]]",
+      "color": "2"
+    },
+    {
+      "id": "64fe27517ca7466f",
+      "type": "text",
+      "x": 296,
+      "y": 3265,
+      "width": 680,
+      "height": 208,
+      "text": "**静态库制作命令 `ar rcs`**\n`gcc -c addvec.c multvec.c` 先只编译出 `.o`（`-c` 只编译不链接）；`ar rcs libvector.a addvec.o multvec.o` 打包：`r` 替换同名成员、`c` 不存在则创建、`s` 建符号索引。\n链接用 `-lvector`（自动找 `libvector.a`）。静态库按需复制：只把**被引用的 `.o` 成员**拉进可执行文件（未引用的 `multvec.o` 不拉），解决把所有函数放一个 `libc.o` 的浪费问题。常用 `libc.a`、`libm.a`。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ 静态库打包]]",
       "color": "4"
     },
     {
-      "id": "791c35e75f01d72a",
+      "id": "312e1796be5c4abf",
       "type": "text",
-      "x": 36,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**可重定位目标文件**\n\n汇编产出 .o。ELF 用节保存代码、数据、符号和重定位条目。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#4. ELF 可重定位目标文件格式（7.4）|正文]]",
+      "x": 296,
+      "y": 3495,
+      "width": 680,
+      "height": 253,
+      "text": "**E / U / D 三集合扫描算法**\n从左到右扫命令行参数：\n• **E**：将合并进可执行文件的目标文件集合；**U**：未解析符号集合（引用了还没定义）；**D**：已定义符号集合。\n遇 **`.o`**：直接加入 E，更新 U/D；\n遇 **`.a` 库**：从库中找能定义 U 中符号的成员加入 E 并更新 U/D，**反复直到 U/D 不再变化**，剩余未用成员丢弃；\n扫完 **U 非空 → 报 undefined reference 错误**。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ E/U/D 算法]]",
       "color": "4"
     },
     {
-      "id": "96d6fbb4850a04d6",
+      "id": "022db9bcd692451d",
       "type": "text",
-      "x": 556,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**符号解析**\n\n为未定义引用找定义。区分局部、全局和外部符号，处理多重定义。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#5.1 三种链接器符号|正文]]",
+      "x": 296,
+      "y": 3770,
+      "width": 680,
+      "height": 185,
+      "text": "**命令行顺序铁律（7.10 必考）**\n① **库必须放在引用它的目标文件之后**（`gcc main2.o libvector.a` 对；库放前面时 U 为空 → 库里成员全不拉 → 后面报 undefined reference）；\n② 库之间有依赖 `x → y`（x 依赖 y 符号）：**被依赖的 y 放后面**；\n③ **循环依赖**（x↔y）：**把先出现的库重复列一次** `libx.a liby.a libx.a`（或合并成一个库）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ 最小命令行练习 7.3]]",
       "color": "4"
     },
     {
-      "id": "f9ecd423a50616b3",
+      "id": "d204c49f58a6496b",
       "type": "text",
       "x": 36,
-      "y": 380,
-      "width": 424,
-      "height": 150,
-      "text": "**重定位**\n\n确定合并后的节和符号地址，再修正引用位置。典型 PC 相对表达式为 S + A − P。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7.2 重定位算法|正文]]",
+      "y": 3546,
+      "width": 188,
+      "height": 128,
+      "text": "### 静态库扫描顺序\n§6.3–6.4\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6. 符号解析（7.6）|↗ 本节正文]]",
       "color": "4"
     },
     {
-      "id": "ae155b7d641f0fbe",
+      "id": "8f0046f377ff4353",
       "type": "text",
-      "x": 556,
-      "y": 380,
-      "width": 424,
-      "height": 150,
-      "text": "**加载**\n\n按程序头映射可加载段，再把控制交给入口。节组织链接数据，段描述运行映射。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#9. 加载可执行目标文件（7.9）|正文]]",
+      "x": 296,
+      "y": 4007,
+      "width": 680,
+      "height": 230,
+      "text": "**重定位条目 Elf64_Rela 四字段**\n`r.offset`：待修改**地址字段**的节内偏移（不是指令起始偏移！如 `e8` 占 1B 操作码，`call` 起始 `0xe`，则位移字段 offset=`0xf`）；\n`r.symbol`：被引用符号在 `.symtab` 索引；\n`r.type`：类型；`r.addend`：有符号常数偏移（`&arr[3]` 则 addend=12）。\n两类：`R_X86_64_PC32`（PC 相对，用于 call/跳转）与 `R_X86_64_32`（绝对地址，用于取全局地址）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|↗ 重定位条目结构]]",
+      "color": "5"
+    },
+    {
+      "id": "15d219e8e964450c",
+      "type": "text",
+      "x": 296,
+      "y": 4259,
+      "width": 680,
+      "height": 208,
+      "text": "**重定位两大公式（一字不差背）**\n`refptr = ADDR(s) + r.offset`（待改字段的运行时地址）\n`refaddr = refptr`（公式里记作 P，数值 = 字段自身运行时地址）\n• **PC 相对 `R_X86_64_PC32`**：`*refptr = ADDR(r.symbol) + r.addend - refaddr`（即 **S + A − P**）；\n• **绝对 `R_X86_64_32`**：`*refptr = ADDR(r.symbol) + r.addend`（即 **S + A**）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|↗ 重定位算法]]",
+      "color": "5"
+    },
+    {
+      "id": "be75785bdc6f47d8",
+      "type": "text",
+      "x": 296,
+      "y": 4489,
+      "width": 680,
+      "height": 208,
+      "text": "**为什么 addend = -4？（核心原理）**\nCPU 执行 `call` 时，PC 已经指到**下一条指令的起始地址**（位移字段末尾）；\n而公式里的 `refaddr`（P）是**位移字段本身的地址**（指令起始 + 1 字节操作码）——二者正好相差 **4 字节**（位移字段长度），所以 `addend = -4` 用字段地址换出下一条指令 PC！\n注意：区分题目问「重定位引用的地址」（指指令 `call` 的地址或字段地址按题意）与「编码的位移值」。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|↗ addend=-4 推导]]",
+      "color": "5"
+    },
+    {
+      "id": "e826955d98434bcb",
+      "type": "text",
+      "x": 296,
+      "y": 4719,
+      "width": 680,
+      "height": 208,
+      "text": "**手算标准例题（教材 7.3 & 7.5 题）**\n例 1（笔记）：`r.offset=0xf`、`addend=-4`，`ADDR(.text)=0x4004d0`、`ADDR(sum)=0x4004e8`：\n`refaddr = 0x4004d0 + 0xf = 0x4004df` → 写入值 = `0x4004e8 + (-4) - 0x4004df = 0x5`（最终 `callq 4004e8`）。\n例 2（练习 7.5）：`r.offset=0xa`，同样基址和 swap 地址：`refaddr = 0x4004d0 + 0xa = 0x4004da` → 位移 = `0x4004e8 - 4 - 0x4004da = 0xa`（编码 `0x0000000a`）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|↗ PC 相对算例]]",
+      "color": "5"
+    },
+    {
+      "id": "ae98314187f941df",
+      "type": "text",
+      "x": 36,
+      "y": 4403,
+      "width": 188,
+      "height": 128,
+      "text": "### 重定位计算\n§7 · 必考手算\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|↗ 本节正文]]",
+      "color": "5"
+    },
+    {
+      "id": "fba463b98a684a82",
+      "type": "text",
+      "x": 296,
+      "y": 4979,
+      "width": 680,
+      "height": 230,
+      "text": "**可执行 ELF 与程序头部表**\n可执行文件**已完全重定位**（通常**不再含 `.rel.text`/`.rel.data`**），ELF 头含**入口点**（entry point），多 `.init` 节（`_init`）。\n**程序头部表**描述磁盘 chunk → 内存段映射：只读代码段 `r-x`（ELF头+`.init`+`.text`+`.rodata`，从 `0x400000` 起）与读写数据段 `rw-`（`.data` + `.bss`）。\n注意 `.bss` 在磁盘上 filesz 不含它（`memsz - filesz` 为其大小），磁盘 0 字节、内存运行时清零。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#8. 可执行目标文件（7.8）|↗ §8 可执行格式]]",
+      "color": "6"
+    },
+    {
+      "id": "3e979fd173c44553",
+      "type": "text",
+      "x": 296,
+      "y": 5231,
+      "width": 680,
+      "height": 208,
+      "text": "**加载流程与运行时内存映像**\nshell `fork` → 子进程 `execve` 调**加载器**：映射虚拟页到可执行文件块（**不立即复制全部数据**，按需调页）→ 跳 `_start`（ctrl.o）→ `__libc_start_main` → `main`。\n运行时地址低 → 高：`.init/.text/.rodata`（0x400000）→ `.data/.bss` → 运行时堆（**向上增长**，brk）→ 共享库映射区 → 用户栈（**向下增长**，%rsp）→ 内核内存（用户不可见）。栈/共享库/堆基址受 **ASLR** 随机化（相对距离不变）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#9. 加载可执行目标文件（7.9）|↗ §9 加载]]",
+      "color": "6"
+    },
+    {
+      "id": "9bc3f9ff7e664cfe",
+      "type": "text",
+      "x": 36,
+      "y": 5145,
+      "width": 188,
+      "height": 128,
+      "text": "### 可执行文件与加载\n§8–§9\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#8. 可执行目标文件（7.8）|↗ 本节正文]]",
+      "color": "6"
+    },
+    {
+      "id": "dd092a11129f4478",
+      "type": "text",
+      "x": 296,
+      "y": 5491,
+      "width": 680,
+      "height": 208,
+      "text": "**静态库 vs 共享库优缺点**\n静态库缺点：库更新后所有应用须重新链接；每个可执行文件/每个进程都各存一份函数副本（浪费磁盘与内存）。\n共享库 `.so`（`-shared -fpic` 编译）：文件只存一份、内存中代码段可被多进程共享；链接时**不复制库代码**进可执行文件，只记重定位信息留给加载时的**动态链接器**（`.interp` 节指定 `ld-linux.so` 路径）完成。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#10. 动态链接共享库（7.10）|↗ §10 动态链接]]",
       "color": "4"
     },
     {
-      "id": "6cbdf17e728f0634",
+      "id": "3e2bd6fb48fc4ef8",
+      "type": "text",
+      "x": 296,
+      "y": 5721,
+      "width": 680,
+      "height": 208,
+      "text": "**PIC 核心思想与 GOT（数据引用）**\n**PIC 位置无关代码**：代码可加载到任意地址而无需链接器修改代码段，实现无限多进程共享同一 `.text`（数据段各进程私有）。\n依据：**模块加载到哪，代码段与数据段的距离恒定不变**！编译器在数据段开头建 **GOT（全局偏移量表）**，每项 8B 存一个被引用外部全局变量的绝对地址，加载时动态链接器填好 GOT；代码用 PC 相对寻址取 GOT 项（如 `movq 0x...(%rip), %rax`），再间接取数据。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#12. 位置无关代码 PIC（7.12）|↗ 12.1 GOT]]",
+      "color": "4"
+    },
+    {
+      "id": "866d9c82189e4242",
+      "type": "text",
+      "x": 296,
+      "y": 5951,
+      "width": 680,
+      "height": 230,
+      "text": "**PLT + GOT 延迟绑定（必考流程）**\n动机：把外部库函数地址解析推迟到**第一次调用**，省加载时开销（libc 函数多但常用少）。\n结构：**PLT** 在代码段（每项 16B）：PLT[0] 跳动态链接器、PLT[1] 启动函数、PLT[2] 起对应各库函数；**GOT** 在数据段（每项 8B）：**初始时 GOT[k] 指向对应 PLT 条目的第二条指令**！\n首次调用 `foo`：`call PLT[i]` → `jmp *GOT[k]`（跳回 PLT[i] 下一条指令）→ 压函数 ID 并跳 PLT[0] → 进动态链接器找到真实地址，**改写 GOT[k]** 后跳 `foo`。\n之后调用：进 PLT[i] → `jmp *GOT[k]` **直接跳 `foo`**（只多一条指令+一次内存引用，零解析开销）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#12. 位置无关代码 PIC（7.12）|↗ 12.2 PLT 延迟绑定]]",
+      "color": "4"
+    },
+    {
+      "id": "a76a990aa45b406c",
+      "type": "text",
+      "x": 296,
+      "y": 6203,
+      "width": 680,
+      "height": 185,
+      "text": "**运行时动态加载 API（`<dlfcn.h>`）**\n`dlopen(file, flag)`：加载库返回句柄（flag 用 `RTLD_LAZY` 延迟解析或 `RTLD_NOW` 立即解析）；`dlsym(handle, \"name\")` 查符号地址（出错靠 `dlerror()` 判，不一定只看返回值）；`dlclose(handle)` 卸载；`dlerror()` 取错误串。\n编译加 `-ldl`。应用：Web 服务器 CGI 函数缓存免 fork、热更新补丁、Java JNI。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#11. 从应用程序中加载和链接共享库（7.11）|↗ §11 dlopen]]",
+      "color": "4"
+    },
+    {
+      "id": "26ef68f3d2794fbc",
       "type": "text",
       "x": 36,
-      "y": 550,
-      "width": 944,
-      "height": 44,
-      "text": "**库与位置无关代码**",
-      "color": "5"
+      "y": 5863,
+      "width": 188,
+      "height": 153,
+      "text": "### 动态链接、PIC 与 GOT/PLT\n§10–§12\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#10. 动态链接共享库（7.10）|↗ 本节正文]]",
+      "color": "4"
     },
     {
-      "id": "cf93b66c662cbfca",
+      "id": "9d3a6ee1eafe43bb",
+      "type": "text",
+      "x": 296,
+      "y": 6440,
+      "width": 680,
+      "height": 253,
+      "text": "**三种库打桩对比（时机 vs 需要什么）**\n• **编译时打桩**：需要 **`.c` 源代码** → 本地同名头文件宏 `#define malloc(s) mymalloc(s)` + 编译加 `-I.`（先搜当前目录）；\n• **链接时打桩**：需要 **`.o` 可重定位目标文件** → 链接参数 `-Wl,--wrap,malloc`（引用 `malloc` 解析到 `__wrap_malloc`，`__real_malloc` 解析到真 `malloc`）；\n• **运行时打桩**：只需 **可执行文件**（最强大，无需重编重链）→ 自编译 `mymalloc.so` 设 **`LD_PRELOAD=\"./mymalloc.so\"`** 环境变量（动态链接器最先搜它），包装内部用 **`dlsym(RTLD_NEXT, \"malloc\")`** 调真函数。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#13. 库打桩（Library Interpositioning）（7.13）|↗ §13 打桩]]",
+      "color": "3"
+    },
+    {
+      "id": "9d54d9e9a1db4c40",
+      "type": "text",
+      "x": 296,
+      "y": 6715,
+      "width": 680,
+      "height": 163,
+      "text": "**binutils 工具一句话速记**\n`objdump -d/-dx`：**反汇编** `.text`（`-r` 显示重定位条目，`objdump -dx main.o` 最常用）；`readelf -s`：看完整 ELF 结构与符号表；`nm`：列符号表符号；`ar`：操作 `.a` 静态库；`size`：看段大小；`strings`：提取可打印字符串；`strip`：删符号表信息；`ldd`：列可执行文件依赖的共享库。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#14. 处理目标文件的工具（7.14，binutils）|↗ §14 工具]]",
+      "color": "3"
+    },
+    {
+      "id": "95c35814f93542c6",
       "type": "text",
       "x": 36,
-      "y": 610,
-      "width": 424,
-      "height": 150,
-      "text": "**静态库**\n\n传统扫描按命令行顺序从 .a 抽取满足未解析引用的成员。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#6.4 链接器如何使用静态库解析引用（7.6.3）—— 命令行顺序陷阱！|正文]]",
-      "color": "5"
+      "y": 6595,
+      "width": 188,
+      "height": 128,
+      "text": "### 库打桩与工具速查\n§13–§14\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#13. 库打桩（Library Interpositioning）（7.13）|↗ 本节正文]]",
+      "color": "3"
     },
     {
-      "id": "6f3bb138f41e6773",
+      "id": "018d49931e9e4250",
       "type": "text",
-      "x": 556,
-      "y": 610,
-      "width": 424,
-      "height": 120,
-      "text": "**运行时装载**\n\ndlopen 打开共享库，dlsym 查询符号地址。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#11. 从应用程序中加载和链接共享库（7.11）|正文]]",
-      "color": "5"
+      "x": 296,
+      "y": 6930,
+      "width": 680,
+      "height": 208,
+      "text": "**坑 1：符号与节判定三连错**\n• `extern int x;`（声明引用）与 `int x;`（定义）不同：`extern` 引用自身是外部符号（Ndx=UND），不分配 COMMON；\n• `static int x = 0;`（含 `=0`）进 **.bss** 且 LOCAL；`int x = 0;` 也是强符号进 **.bss**（不是 .data！初值非 0 才进 .data）；\n• 普通局部变量（含 `int a = 5;`）永远不进 `.symtab`。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#5. 符号与符号表（7.5）|↗ §5 符号与节]]",
+      "color": "1"
     },
     {
-      "id": "62bdaea913d71a9f",
+      "id": "734a415031474564",
+      "type": "text",
+      "x": 296,
+      "y": 7160,
+      "width": 680,
+      "height": 208,
+      "text": "**坑 2：重定位与库顺序细节**\n• `refaddr` 是**被修改的位移字段**的运行时地址（`节基址 + r.offset`），不是指令首地址；`addend` 在 PC 相对里常为 -4，在绝对重定位数组元素偏移时非零；\n• 静态库报 `undefined reference` 第一反应查：库是不是写在了 `.o` 后面？循环依赖有没有重复列？\n• 共享库链接进可执行文件时**不复制代码**，只留重定位信息。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|↗ §7 重定位]]",
+      "color": "1"
+    },
+    {
+      "id": "8316c03b2d234718",
+      "type": "text",
+      "x": 296,
+      "y": 7390,
+      "width": 680,
+      "height": 253,
+      "text": "**闭卷自测 Q&A**\nQ1：为什么函数和已初始化全局是强符号，未初始化全局是弱？A：函数代码与全局初值只能有一份（冲突即错），未初始化全局无初值冲突可合并存储（C 暂定定义）。\nQ2：GOT 和 PLT 分别在什么段？各自存什么？A：GOT 在数据段存 8B 目标地址；PLT 在代码段存 16B 跳板指令序列。\nQ3：`char main;` 为什么能打印 0x55（7.9 型）？A：弱符号 `main`（1B）与强符号或弱符号对齐后相邻放置，链接器选定的存储与引用解析一致或重叠到函数/变量首字节（0x55 是 ASCII 'U' 或机器码首字节，具体看对应 7.9 解析）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#15. 小结与考点清单（7.15）|↗ §15 考点清单]]",
+      "color": "1"
+    },
+    {
+      "id": "eaac2177a9344554",
+      "type": "text",
+      "x": 296,
+      "y": 7665,
+      "width": 680,
+      "height": 163,
+      "text": "**期末对应题型（模拟卷第 1 题）**\n课本必做：**7.6**（判每个变量符号类型与所在节）、**7.8**（三组 A/B/C 多重定义判报错/选谁）、**7.9**（强弱符号覆盖打印值）、**7.10**（静态库最小命令行），另手算一道 PC 相对重定位（用 `S+A-P` 算 `call` 位移）。\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#15. 小结与考点清单（7.15）|↗ 本章考点汇总]]",
+      "color": "1"
+    },
+    {
+      "id": "d9e6dbef4abb48bc",
       "type": "text",
       "x": 36,
-      "y": 780,
-      "width": 424,
-      "height": 150,
-      "text": "**GOT**\n\n位置无关代码可经全局偏移量表读取由加载器填好的地址。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#12.1 PIC 数据引用：全局偏移量表（GOT）|正文]]",
-      "color": "5"
-    },
-    {
-      "id": "fa92927ac17d54a1",
-      "type": "text",
-      "x": 556,
-      "y": 780,
-      "width": 424,
-      "height": 150,
-      "text": "**PLT**\n\n函数首次经 PLT 调用时可以延迟绑定，后续复用已解析的地址。\n\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#12.2 PIC 函数调用：PLT + GOT 延迟绑定（lazy binding）|正文]]",
-      "color": "5"
-    },
-    {
-      "id": "176ca52906b001da",
-      "type": "text",
-      "x": 36,
-      "y": 950,
-      "width": 944,
-      "height": 52,
-      "text": "**重定位合并各目标文件的节** · [[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#7. 重定位（7.7）|查看正文]]",
-      "color": "5"
+      "y": 7315,
+      "width": 188,
+      "height": 128,
+      "text": "### ⚠️ 易错坑与自测\n考前扫雷\n[[计算机系统导论/CSAPP_学习笔记/第7章_链接/01_链接_Linking#15. 小结与考点清单（7.15）|↗ 本节正文]]",
+      "color": "1"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
+      "id": "9e1dc99cc7a344b1",
+      "fromNode": "874466aa3a184a58",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
+      "toNode": "8034bace27ea468a",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "解析引用"
+      "color": "5"
     },
     {
-      "id": "bf60c76999a02178",
-      "fromNode": "96d6fbb4850a04d6",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "f9ecd423a50616b3",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "color": "4",
-      "label": "修正地址"
-    },
-    {
-      "id": "b90b6d3c11910a19",
-      "fromNode": "f9ecd423a50616b3",
+      "id": "86bd2936e7154321",
+      "fromNode": "874466aa3a184a58",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "ae155b7d641f0fbe",
+      "toNode": "24d4e62bf5894958",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "映射到内存"
+      "color": "5"
+    },
+    {
+      "id": "62359dae938841c6",
+      "fromNode": "874466aa3a184a58",
+      "fromSide": "right",
+      "toNode": "e72829e363424e4b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "2f31cd0abc4f4059",
+      "fromNode": "874466aa3a184a58",
+      "fromSide": "right",
+      "toNode": "5ff6e08d7fd74d3b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "3281fdd4a95e4180",
+      "fromNode": "8a185e18aa4c431a",
+      "fromSide": "right",
+      "toNode": "08c05bf6f19c4417",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "fe7aecb6819a4007",
+      "fromNode": "8a185e18aa4c431a",
+      "fromSide": "right",
+      "toNode": "49e0a2789afa4aec",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "5d76290f48fd4943",
+      "fromNode": "8a185e18aa4c431a",
+      "fromSide": "right",
+      "toNode": "75750e4a90aa4715",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "e96ace99bf8e4992",
+      "fromNode": "8a185e18aa4c431a",
+      "fromSide": "right",
+      "toNode": "9f2d405cf5554b4a",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "66f949083a5b49ea",
+      "fromNode": "8a185e18aa4c431a",
+      "fromSide": "right",
+      "toNode": "faa3c64f1fd74f11",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "eace325b046d483a",
+      "fromNode": "8a185e18aa4c431a",
+      "fromSide": "right",
+      "toNode": "498e9be45c3d4b85",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "edd0f00c01754dcf",
+      "fromNode": "adc76aa9aa1d434d",
+      "fromSide": "right",
+      "toNode": "b4e40115715d4f76",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "262132aebcda439f",
+      "fromNode": "adc76aa9aa1d434d",
+      "fromSide": "right",
+      "toNode": "cb02fa578a304bfd",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "41a93b4f2aac4655",
+      "fromNode": "adc76aa9aa1d434d",
+      "fromSide": "right",
+      "toNode": "536c2854526b4f92",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "30108ec590a8491f",
+      "fromNode": "adc76aa9aa1d434d",
+      "fromSide": "right",
+      "toNode": "d7ce6ee62b3d489e",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "8cdfe5f213304134",
+      "fromNode": "d204c49f58a6496b",
+      "fromSide": "right",
+      "toNode": "64fe27517ca7466f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "ac6b5330a7254997",
+      "fromNode": "d204c49f58a6496b",
+      "fromSide": "right",
+      "toNode": "312e1796be5c4abf",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "baf361167d4e4d1e",
+      "fromNode": "d204c49f58a6496b",
+      "fromSide": "right",
+      "toNode": "022db9bcd692451d",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "df2c423c506b47c3",
+      "fromNode": "ae98314187f941df",
+      "fromSide": "right",
+      "toNode": "8f0046f377ff4353",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "d69b7a996ba14dbc",
+      "fromNode": "ae98314187f941df",
+      "fromSide": "right",
+      "toNode": "15d219e8e964450c",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "19d046b71b3649c6",
+      "fromNode": "ae98314187f941df",
+      "fromSide": "right",
+      "toNode": "be75785bdc6f47d8",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "0be9923727974624",
+      "fromNode": "ae98314187f941df",
+      "fromSide": "right",
+      "toNode": "e826955d98434bcb",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "b806f1997ef042de",
+      "fromNode": "9bc3f9ff7e664cfe",
+      "fromSide": "right",
+      "toNode": "fba463b98a684a82",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "ef6be22abd604111",
+      "fromNode": "9bc3f9ff7e664cfe",
+      "fromSide": "right",
+      "toNode": "3e979fd173c44553",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "8376de3a857a4390",
+      "fromNode": "26ef68f3d2794fbc",
+      "fromSide": "right",
+      "toNode": "dd092a11129f4478",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "51b512db1967486f",
+      "fromNode": "26ef68f3d2794fbc",
+      "fromSide": "right",
+      "toNode": "3e2bd6fb48fc4ef8",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "262553ee5183431d",
+      "fromNode": "26ef68f3d2794fbc",
+      "fromSide": "right",
+      "toNode": "866d9c82189e4242",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "26e53e5f85da4f18",
+      "fromNode": "26ef68f3d2794fbc",
+      "fromSide": "right",
+      "toNode": "a76a990aa45b406c",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "c34f593dfd1d4271",
+      "fromNode": "95c35814f93542c6",
+      "fromSide": "right",
+      "toNode": "9d3a6ee1eafe43bb",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "8906e8910fe449b2",
+      "fromNode": "95c35814f93542c6",
+      "fromSide": "right",
+      "toNode": "9d54d9e9a1db4c40",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "8cf94bd2ed414b54",
+      "fromNode": "d9e6dbef4abb48bc",
+      "fromSide": "right",
+      "toNode": "018d49931e9e4250",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "2945e4f19d444ac6",
+      "fromNode": "d9e6dbef4abb48bc",
+      "fromSide": "right",
+      "toNode": "734a415031474564",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "d950812afa4f41da",
+      "fromNode": "d9e6dbef4abb48bc",
+      "fromSide": "right",
+      "toNode": "8316c03b2d234718",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "062be0927f2c4b67",
+      "fromNode": "d9e6dbef4abb48bc",
+      "fromSide": "right",
+      "toNode": "eaac2177a9344554",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
     }
   ]
 }

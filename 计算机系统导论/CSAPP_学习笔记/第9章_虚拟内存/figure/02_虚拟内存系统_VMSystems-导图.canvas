@@ -1,180 +1,408 @@
 {
   "nodes": [
     {
-      "id": "1e0584a25d9f43bf",
+      "id": "0866441d02044d52",
       "type": "text",
       "x": 36,
       "y": 36,
-      "width": 944,
-      "height": 86,
-      "text": "# 实例化翻译、缺页与 mmap\n\n第 9 章 · 虚拟内存",
+      "width": 940,
+      "height": 128,
+      "text": "# 第 9 章 · 虚拟内存系统（VM Systems）查缺补漏导图\n**主线**：假想小系统手算（VA→TLB→页表→PA→L1）→ Core i7 四级页表与 VIPT → Linux `vm_area_struct` 缺页判断 → 内存映射与 COW\n**期末考法**：课本 **9.11**（完整地址翻译）与 **9.14**（mmap 改文件三条件）+ COW/fork/execve 概念辨析",
       "color": "4"
     },
     {
-      "id": "d284f07d7887584b",
+      "id": "99698dab8b614213",
       "type": "text",
-      "x": 36,
-      "y": 150,
-      "width": 944,
-      "height": 44,
-      "text": "**简化系统的一次读访问**",
-      "color": "4"
-    },
-    {
-      "id": "791c35e75f01d72a",
-      "type": "text",
-      "x": 36,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**拆分虚拟地址**\n\n按给定页大小分出 VPO 和 VPN，笔记用 0x03D4 作手算算例。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.6 手算示例 虚拟地址 $0x03D4$|正文]]",
-      "color": "4"
-    },
-    {
-      "id": "96d6fbb4850a04d6",
-      "type": "text",
-      "x": 556,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**比较 TLB 项**\n\n用 VPN 选 TLB 组并比较标记。命中取得 PPN，否则查页表。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.2 TLB|正文]]",
-      "color": "4"
-    },
-    {
-      "id": "f9ecd423a50616b3",
-      "type": "text",
-      "x": 36,
-      "y": 380,
-      "width": 944,
-      "height": 150,
-      "text": "**访问 L1 缓存**\n\n合成物理地址后，用 tag、index 和 offset 取得块内字节。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.4 L1 缓存|正文]]",
-      "color": "4"
-    },
-    {
-      "id": "4095ed110c1ecc99",
-      "type": "text",
-      "x": 36,
-      "y": 550,
-      "width": 944,
-      "height": 44,
-      "text": "**处理器与 Linux 的分工**",
+      "x": 296,
+      "y": 216,
+      "width": 680,
+      "height": 185,
+      "text": "**四组硬件参数与位数（先背切分）**\nVA 14 位 / PA 12 位 / 页 64B（$P=2^6$）：VPO=6 位、VPN=8 位；PPO=6 位、PPN=6 位。\nTLB：16 项 4 路 → 4 组，TLBI = VPN 低 $\\log_2(16/4)=2$ 位，TLBT = VPN 高 6 位。\n页表：单级 256 项（对应 8 位 VPN）。L1 缓存：16 组直接映射、块 4B、**物理索引** → CO=2 位、CI=4 位、CT=12-2-4=6 位。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.4 L1 缓存|↗ 1.4 缓存参数]]",
       "color": "5"
     },
     {
-      "id": "cf93b66c662cbfca",
+      "id": "0ec59e00b82747ac",
       "type": "text",
-      "x": 36,
-      "y": 610,
-      "width": 424,
-      "height": 150,
-      "text": "**Core i7 的 VIPT**\n\n先用页内偏移选 L1 缓存组，再用物理标记判断命中。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2.4 一个巧妙的加速：虚拟索引、物理标记|正文]]",
+      "x": 296,
+      "y": 423,
+      "width": 680,
+      "height": 208,
+      "text": "**完整访存 4 步（PTEA 与 PA 两次 miss）**\n① 拆 VA：VPN=VA≫6，VPO=VA&63 → ② 用 TLBI 选 TLB 组、比 TLBT：命中得 PPN，不命中用 VPN 查内存页表并把新映射填回 TLB → ③ PA = (PPN≪6)|VPO → ④ 用 CI 选 L1 行、比 CT，命中按 CO 取字节，miss 去主存取整块。\n术语：**PTEA** = MMU 查 TLB 拿 PTE 这一步（PTEA hit ≈ TLB 命中）；一次访存最多 miss 两次（PTEA miss 查页表 + PA miss 取数据）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.5 一次完整的地址访问流程|↗ 1.5 访存流程]]",
       "color": "5"
     },
     {
-      "id": "6f3bb138f41e6773",
+      "id": "c1dbf11c653b4488",
       "type": "text",
-      "x": 556,
-      "y": 610,
-      "width": 424,
-      "height": 150,
-      "text": "**Linux 缺页处理**\n\n内核找虚拟内存区域、核查访问权限，再按映射类型补页或报错。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#3.3 缺页异常处理|正文]]",
+      "x": 296,
+      "y": 653,
+      "width": 680,
+      "height": 185,
+      "text": "**手算例题：VA = 0x03D4 全流程**\nVA 二进制切分：VPO=`010100`=$0x14$，VPN=`00001111`=$0x0F$。\nTLBI=`11`=$0x3$（查第 3 组），TLBT=`000011`=$0x03$ → TLB 命中，取 PPN=$0x0D$。\nPA = ($0x0D$≪6)|$0x14$ = **$0x354$** → 拆 PA：CO=0，CI=`0101`=$5$，CT=$0x0D$ → 第 5 组标记匹配命中，按 CO=0 取出字节 **0x36**。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.6 手算示例 虚拟地址 $0x03D4$|↗ 1.6 完整手算]]",
       "color": "5"
     },
     {
-      "id": "bd7d172b78a5c805",
+      "id": "a13bacea90984a71",
       "type": "text",
-      "x": 36,
-      "y": 780,
-      "width": 944,
-      "height": 44,
-      "text": "**两种内存映射**",
-      "color": "3"
-    },
-    {
-      "id": "19bfa964a28fe028",
-      "type": "text",
-      "x": 36,
-      "y": 840,
-      "width": 424,
-      "height": 150,
-      "text": "**mmap**\n\n将虚拟地址范围关联到文件或匿名对象，物理页可用到时再建立。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.5 用户态 mmap API|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "8ed49cf5f3d0c9ee",
-      "type": "text",
-      "x": 556,
-      "y": 840,
-      "width": 424,
-      "height": 150,
-      "text": "**共享映射**\n\n其他相应映射可以观察共享页的修改，文件映射按系统规则回写。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.2 共享对象|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "f66ada18240b4bd3",
-      "type": "text",
-      "x": 36,
-      "y": 1010,
-      "width": 944,
-      "height": 150,
-      "text": "**私有映射**\n\n初期可以共用物理页，写入时复制。fork 常用类似机制保存彼此独立的视图。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.3 私有对象与写时复制（COW）|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "176ca52906b001da",
-      "type": "text",
-      "x": 36,
-      "y": 1180,
-      "width": 944,
-      "height": 52,
-      "text": "**Core i7 端到端地址翻译** · [[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2.2 端到端地址转换|查看正文]]",
+      "x": 296,
+      "y": 860,
+      "width": 680,
+      "height": 163,
+      "text": "**CT 恰好等于 PPN 只是巧合**\n本例 L1 的 CT 为 6 位，本例数值恰好等于 PPN（都是 $0x0D$），老师课上特意强调**纯属巧合**！\n若缓存组数增多使 CI 位数增加，CI 就会侵入 PPN 的低位，CT 位数减少且数值不再等于 PPN。两者没有必然相等关系。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.4 L1 缓存|↗ 1.4 L1 缓存]]",
       "color": "5"
+    },
+    {
+      "id": "4382820d7a9b4925",
+      "type": "text",
+      "x": 36,
+      "y": 556,
+      "width": 188,
+      "height": 128,
+      "text": "### 小参数系统与手算\n§1\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1. 一个简化的内存系统示例|↗ 本节正文]]",
+      "color": "5"
+    },
+    {
+      "id": "821520bcbfe74c28",
+      "type": "text",
+      "x": 296,
+      "y": 1075,
+      "width": 680,
+      "height": 208,
+      "text": "**Core i7 硬件层级与延迟直觉**\n48 位 VA、4KB 页：VPO=12 位，VPN=36 位。\nD-TLB（L1 数据 TLB）64 项 4 路；I-TLB 128 项 4 路（比 D-TLB 大：取指 miss 会卡住整个取指流）；另加 L2 TLB「对冲」指令/数据负载。\n缓存：L1d/L1i 各 32KB 8 路、L2 256KB 8 路、L3 8MB 16 路（全核共享）。延迟：L1≈4 周期、L2≈10、L3≈30–50、主存几百周期。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2.1 硬件层级|↗ 2.1 硬件层级]]",
+      "color": "6"
+    },
+    {
+      "id": "b34b37174d124609",
+      "type": "text",
+      "x": 296,
+      "y": 1305,
+      "width": 680,
+      "height": 208,
+      "text": "**CR3 与四级页表（VPN 分 4 段各 9 位）**\nVA = VPN1(9) ‖ VPN2(9) ‖ VPN3(9) ‖ VPN4(9) ‖ VPO(12)。\n**CR3** 寄存器存当前进程最外层页表**物理基址**，进程切换时 OS 换 CR3 就换了整套地址空间。\nCR3 出发：VPN1 查 L4 → VPN2 查 L3 → VPN3 查 L2 → VPN4 查最内 L1 表项才得真正 **PPN**（前 3 级 PTE 指向下一级页表，最后 1 级指向物理页）。\n每级覆盖：最内 L1 表=2MB、L2=1GB、L3=512GB、最外 L4 表=256TB。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2.3 四级页表|↗ 2.3 四级页表]]",
+      "color": "6"
+    },
+    {
+      "id": "2815031a592d426f",
+      "type": "text",
+      "x": 296,
+      "y": 1535,
+      "width": 680,
+      "height": 185,
+      "text": "**Core i7 PTE 七个关键位**\n**P**（存在位：0 则页表/页不在内存）、**R/W**（写权限）、**U/S**（用户/内核态）、**A**（访问位：被访问过硬件置 1，供 OS 置换参考）、**D**（脏位：写过才置 1，决定换出是否写盘）、**G**（全局位：共享页切进程时 TLB 不用刷掉）、**XD**（执行禁止位 = NX，栈页置 XD 后 shellcode 无法执行，防栈溢出注入）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2.3 四级页表|↗ 2.3 四级页表]]",
+      "color": "6"
+    },
+    {
+      "id": "bf0db6a7c8324f67",
+      "type": "text",
+      "x": 296,
+      "y": 1742,
+      "width": 680,
+      "height": 208,
+      "text": "**VIPT：虚拟索引、物理标记（L1 为何卡在 32KB）**\nCI 位落在 VPO 范围内（翻译前后不变），故**查 TLB 与用 CI 索引 L1 缓存可并行**，等 PPN 出来只比 CT。\n为什么 L1d 难做大（硬约束）：Core i7 块 64B（CO=6 位）、8 路 → 最多 64 组（CI=6 位），CI+CO=12 位正好顶满 4KB 页的 VPO；CI 一旦超过 12 位侵入 VPN 区，VIPT 失效。因此 L1d 卡在 **32KB** 量级（不是设计巧合，是并行索引硬上限）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2.4 一个巧妙的加速：虚拟索引、物理标记|↗ 2.4 VIPT]]",
+      "color": "6"
+    },
+    {
+      "id": "be920b2eea5349d1",
+      "type": "text",
+      "x": 36,
+      "y": 1448,
+      "width": 188,
+      "height": 128,
+      "text": "### Core i7 与四级页表\n§2\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2. 真实案例：Intel Core i7 / Linux|↗ 本节正文]]",
+      "color": "6"
+    },
+    {
+      "id": "3bdaa4f4848e491f",
+      "type": "text",
+      "x": 296,
+      "y": 2002,
+      "width": 680,
+      "height": 185,
+      "text": "**vm_area_struct 与红黑树**\nLinux 不为每页建描述结构，而把连续、权限相同的地址段称「区域 area」，用 `vm_area_struct` 描述：`vm_start/vm_end`（起止）、`vm_prot`（权限）、`vm_next`。\n挂载链：`task_struct → mm_struct → mmap`；课本画链表，**实际内核用红黑树**组织（按虚拟地址排序），缺页时 O(log n) 定位区域。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#3. Linux 进程的虚拟地址空间|↗ §3 Linux 地址空间]]",
+      "color": "3"
+    },
+    {
+      "id": "183806c900864533",
+      "type": "text",
+      "x": 296,
+      "y": 2209,
+      "width": 680,
+      "height": 208,
+      "text": "**Linux 缺页三步判（CR2 故障地址）**\nCPU 缺页时把故障虚拟地址存入 **CR2**，内核依次判断：\n① **查区域**：`vm_area_struct` 里找不到（野指针/越界）→ 发 **SIGSEGV**；\n② **查权限**：访问权限不符（写只读 .text、用户碰内核页）→ 也发 **SIGSEGV**；\n③ **分配/调入**：区域与权限都合法但存在位 P=0 → 分配物理页、填内容、建 PTE，返回**重新执行出错指令**。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#3.3 缺页异常处理|↗ 3.3 缺页处理]]",
+      "color": "3"
+    },
+    {
+      "id": "7d99c23b19f24ec0",
+      "type": "text",
+      "x": 36,
+      "y": 2146,
+      "width": 188,
+      "height": 128,
+      "text": "### Linux 区域与缺页处理\n§3\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#3. Linux 进程的虚拟地址空间|↗ 本节正文]]",
+      "color": "3"
+    },
+    {
+      "id": "38cad1b0ef604996",
+      "type": "text",
+      "x": 296,
+      "y": 2469,
+      "width": 680,
+      "height": 208,
+      "text": "**内存映射两类对象：普通文件 vs 匿名文件**\n内存映射 = 虚拟地址区域绑定到磁盘对象，首次访问缺页才分配物理页，多进程映射同一对象可共享物理内存。\n• **普通文件**：虚拟页初始内容取自文件某段（如 .text）；\n• **匿名文件**：无真实磁盘文件，首次缺页给**全零物理页**（内核模拟的全零文件），栈、堆、`.bss` 都是匿名映射。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.1 基本思想|↗ 4.1 基本思想]]",
+      "color": "4"
+    },
+    {
+      "id": "39c88a77fe6348e9",
+      "type": "text",
+      "x": 296,
+      "y": 2699,
+      "width": 680,
+      "height": 185,
+      "text": "**共享对象 vs 私有 COW（写时复制）**\n• **MAP_SHARED**：多进程 PTE 指向**同一物理页**，任一进程写，大家都能看到（如 libc 代码段）；\n• **MAP_PRIVATE + COW**：初始多进程共享同一物理页，但 PTE 全标**只读**、区域标私有 COW；任一进程写入 → 触发**保护异常**（非缺页异常）→ 内核分配新物理页、拷内容、把**该进程 PTE 改指新页并改可写** → 重执行写指令。**COW 精髓：能共享就不拷，写时才延后复制。**\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.3 私有对象与写时复制（COW）|↗ 4.3 COW]]",
+      "color": "4"
+    },
+    {
+      "id": "b7772c2cc31940f3",
+      "type": "text",
+      "x": 296,
+      "y": 2906,
+      "width": 680,
+      "height": 208,
+      "text": "**用 VM 重看 fork 与 execve（必考对比）**\n• `fork()`：复制 `mm_struct`、`vm_area_struct` 和**页表**，但**不复制物理页**——父子 PTE 全设只读+COW，所以 fork 很快；\n• `execve()`：不创建新进程，在当前进程内**抛弃旧区域与页表**按新程序重建（代码/.data 映射文件，.bss/栈映射匿名页），跳到新入口；也不立即读文件进内存，靠按需加载。libc 代码段用 MAP_SHARED，独立数据段用 MAP_PRIVATE+COW。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.4 用 VM 的视角重看 fork 和 execve|↗ 4.4 fork/execve]]",
+      "color": "4"
+    },
+    {
+      "id": "1b3eb375eded4ac0",
+      "type": "text",
+      "x": 296,
+      "y": 3136,
+      "width": 680,
+      "height": 185,
+      "text": "**mmap 六个参数与三个经典用法**\n`mmap(start, len, prot, flags, fd, offset)`：`start` 只是建议（内核常自挑）；`prot` 用 `PROT_READ/WRITE/EXEC`；`fd` 是 open 返回的整数句柄。失败返回 **`MAP_FAILED`（不是 NULL）**。\n三用法：① 读文件 `PROT_READ, MAP_PRIVATE` 省一次内核→用户拷贝；② 匿名共享内存 `MAP_SHARED|MAP_ANONYMOUS` 且 **`fd=-1`**；③ 大块连续内存按需分配。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.5 用户态 mmap API|↗ 4.5 mmap API]]",
+      "color": "4"
+    },
+    {
+      "id": "b95b5b6b74334057",
+      "type": "text",
+      "x": 296,
+      "y": 3343,
+      "width": 680,
+      "height": 208,
+      "text": "**mmap 改文件三条件 + SIGBUS 坑（9.14 核心）**\n要改到磁盘原文件，**三条件缺一不可**：① `open` 带 **`O_RDWR`**；② `prot` 带 **`PROT_WRITE`**；③ `flags` 用 **`MAP_SHARED`**。\n• 用 `MAP_PRIVATE` 写：程序里看到改了，**文件没变**（COW 私有副本，脏页丢弃）；\n• 写超出映射长度 → **`SIGBUS`**；文件要变长先 `ftruncate` 再重新 mmap（长度建映射时固定）；立即落盘用 `msync(..., MS_SYNC)`。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.5 用户态 mmap API|↗ 4.5 mmap 踩坑]]",
+      "color": "4"
+    },
+    {
+      "id": "101e63fb5066497d",
+      "type": "text",
+      "x": 36,
+      "y": 2946,
+      "width": 188,
+      "height": 128,
+      "text": "### 内存映射与 COW\n§4\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4. 内存映射（Memory Mapping）|↗ 本节正文]]",
+      "color": "4"
+    },
+    {
+      "id": "60a54d4cb82341c7",
+      "type": "text",
+      "x": 296,
+      "y": 3603,
+      "width": 680,
+      "height": 185,
+      "text": "**坑：寄存器与触发异常类型别混**\n• **CR3** 存当前进程页表的**物理基址**；**CR2** 存发生缺页时的**故障虚拟地址**（一个物理基址一个虚拟地址，常考选择填空）；\n• COW 写共享只读页触发的是**保护异常**，由内核 COW 逻辑处理后重执行；\n• 缺页访问不在 `vm_area_struct` 里的地址或权限不够，走的都是 **SIGSEGV**，不会调页。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#3.3 缺页异常处理|↗ 3.3 缺页处理]]",
+      "color": "1"
+    },
+    {
+      "id": "6a99a150de2244d6",
+      "type": "text",
+      "x": 296,
+      "y": 3810,
+      "width": 680,
+      "height": 185,
+      "text": "**闭卷自测 Q&A**\nQ1：为什么 fork 后子进程改全局变量不影响父进程？A：fork 只复制页表并把 PTE 设只读+COW，首次写时内核复制新物理页给写方私有，双方物理页分离。\nQ2：不同进程同一虚拟地址为何对应不同数据？A：各进程 CR3 指向不同页表，VPN 映射到不同 PPN，物理地址不同。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4.4 用 VM 的视角重看 fork 和 execve|↗ 4.4 fork/execve]]",
+      "color": "1"
+    },
+    {
+      "id": "5e8b556eacfb428d",
+      "type": "text",
+      "x": 296,
+      "y": 4017,
+      "width": 680,
+      "height": 163,
+      "text": "**对应期末模拟卷第 4 题 & 习题**\n课本必做：**9.11**（按 `0x03D4` 同套路填 VPN/VPO/TLBI/TLBT/PPN/PA/CI/CT/CO 与返回值，闭卷做两遍）、**9.14**（mmap 改 hello.txt：牢记 O_RDWR + PROT_WRITE + MAP_SHARED）。综合题常把地址翻译与四级页表/VIPT 位数结合考。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1.5 一次完整的地址访问流程|↗ 1.5 访存流程]]",
+      "color": "1"
+    },
+    {
+      "id": "f17e9a2154484278",
+      "type": "text",
+      "x": 36,
+      "y": 3828,
+      "width": 188,
+      "height": 128,
+      "text": "### ⚠️ 易错与自测\n9.11 / 9.14\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#5. 小结|↗ 本节正文]]",
+      "color": "1"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
+      "id": "05b59f8d4d5b4d3f",
+      "fromNode": "4382820d7a9b4925",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
+      "toNode": "99698dab8b614213",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "查映射"
+      "color": "5"
     },
     {
-      "id": "bf60c76999a02178",
-      "fromNode": "96d6fbb4850a04d6",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "f9ecd423a50616b3",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "color": "4",
-      "label": "读目标字节"
-    },
-    {
-      "id": "b90b6d3c11910a19",
-      "fromNode": "19bfa964a28fe028",
+      "id": "340038b820ae45f7",
+      "fromNode": "4382820d7a9b4925",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "8ed49cf5f3d0c9ee",
+      "toNode": "0ec59e00b82747ac",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "3",
-      "label": "修改可共享"
+      "color": "5"
     },
     {
-      "id": "5205f41de6725620",
-      "fromNode": "19bfa964a28fe028",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "f66ada18240b4bd3",
-      "toSide": "top",
+      "id": "0492d554a45e492c",
+      "fromNode": "4382820d7a9b4925",
+      "fromSide": "right",
+      "toNode": "c1dbf11c653b4488",
+      "toSide": "left",
       "toEnd": "arrow",
-      "color": "3",
-      "label": "写时复制"
+      "color": "5"
+    },
+    {
+      "id": "91df7804864241ac",
+      "fromNode": "4382820d7a9b4925",
+      "fromSide": "right",
+      "toNode": "a13bacea90984a71",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "1207a7c1990b4b32",
+      "fromNode": "be920b2eea5349d1",
+      "fromSide": "right",
+      "toNode": "821520bcbfe74c28",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "492e6ab2847d4840",
+      "fromNode": "be920b2eea5349d1",
+      "fromSide": "right",
+      "toNode": "b34b37174d124609",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "d4934f627d144721",
+      "fromNode": "be920b2eea5349d1",
+      "fromSide": "right",
+      "toNode": "2815031a592d426f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "4dd9b24e3a5f4186",
+      "fromNode": "be920b2eea5349d1",
+      "fromSide": "right",
+      "toNode": "bf0db6a7c8324f67",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "f2f81c98550e4d7d",
+      "fromNode": "7d99c23b19f24ec0",
+      "fromSide": "right",
+      "toNode": "3bdaa4f4848e491f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "33e71a1eb3e340f3",
+      "fromNode": "7d99c23b19f24ec0",
+      "fromSide": "right",
+      "toNode": "183806c900864533",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "92ea46ba9c5c455d",
+      "fromNode": "101e63fb5066497d",
+      "fromSide": "right",
+      "toNode": "38cad1b0ef604996",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "b389a45b9ab94891",
+      "fromNode": "101e63fb5066497d",
+      "fromSide": "right",
+      "toNode": "39c88a77fe6348e9",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "dd5b1f99a6c046da",
+      "fromNode": "101e63fb5066497d",
+      "fromSide": "right",
+      "toNode": "b7772c2cc31940f3",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "1ae70a1b2c0e40e1",
+      "fromNode": "101e63fb5066497d",
+      "fromSide": "right",
+      "toNode": "1b3eb375eded4ac0",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "61746b33672043c0",
+      "fromNode": "101e63fb5066497d",
+      "fromSide": "right",
+      "toNode": "b95b5b6b74334057",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "bbd893edcaa24a24",
+      "fromNode": "f17e9a2154484278",
+      "fromSide": "right",
+      "toNode": "60a54d4cb82341c7",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "73cdf40d4ea24b0f",
+      "fromNode": "f17e9a2154484278",
+      "fromSide": "right",
+      "toNode": "6a99a150de2244d6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "2a30ebe7a66d4093",
+      "fromNode": "f17e9a2154484278",
+      "fromSide": "right",
+      "toNode": "5e8b556eacfb428d",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
     }
   ]
 }

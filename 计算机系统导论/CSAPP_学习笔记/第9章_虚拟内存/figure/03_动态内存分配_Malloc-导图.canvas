@@ -1,148 +1,647 @@
 {
   "nodes": [
     {
-      "id": "1e0584a25d9f43bf",
+      "id": "514ba5a842bc49b5",
       "type": "text",
       "x": 36,
       "y": 36,
-      "width": 944,
-      "height": 86,
-      "text": "# 堆块分配、分裂与合并\n\n第 9 章 · 虚拟内存",
+      "width": 940,
+      "height": 128,
+      "text": "# 第 9 章 · 动态内存分配（Malloc）查缺补漏导图\n**主线**：接口与两目标权衡 → 内外碎片与块格式 → 隐式链表 + 脚部四种合并 → 显式/分离链表与伙伴系统 → GC 与 11 类内存坑\n**期末考法**：模拟卷**第 5 题**（块大小与合并推演），课本 **9.15、9.16、9.19**",
       "color": "4"
     },
     {
-      "id": "a01258467636fc13",
+      "id": "60d0bceef3d540fd",
+      "type": "text",
+      "x": 296,
+      "y": 216,
+      "width": 680,
+      "height": 185,
+      "text": "**malloc / free 家族接口**\n`malloc(n)`：返回至少 n 字节、按 8B（x86）/16B（x86-64）对齐的块，失败 NULL，`n=0` 返回 NULL；`free(p)` 释放块（p 必须来自 malloc/realloc）；`calloc(n,size)` = malloc 后清零；`realloc` 扩缩块（可能搬家）；`sbrk(n)` 推堆顶。\n显式分配（C 程序员 free）vs 隐式分配（Java/Go 靠 GC 回收）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#1.2 malloc/free 接口|↗ 1.2 接口]]",
+      "color": "5"
+    },
+    {
+      "id": "2ba44d48babe47ba",
+      "type": "text",
+      "x": 296,
+      "y": 423,
+      "width": 680,
+      "height": 163,
+      "text": "**两目标权衡：吞吐量 vs 峰值利用率**\n吞吐量 = 单位时间完成请求数；峰值利用率 $U_k = \\frac{\\max_{i\\le k}P_i}{H_k}$（已分配 payload 总和峰值 ÷ 当前堆大小 $H_k$，$H_k$ 单调不减）。\n想快就少整理（碎片多），想利用率高就勤合并分裂（吞吐低）——两者天然冲突。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#2. 性能目标：吞吐量与峰值利用率|↗ §2 性能目标]]",
+      "color": "5"
+    },
+    {
+      "id": "1be929df8b744343",
+      "type": "text",
+      "x": 296,
+      "y": 608,
+      "width": 680,
+      "height": 163,
+      "text": "**硬性约束：为什么 C 不能压缩堆**\n必须立即响应、**块一旦分配指针就不能移动**、只在空闲内存分配、不能重排请求、**不允许内存压缩 compaction**、**必须满足对齐要求**。\n所以外部碎片在 C 里是真问题；GC 语言能搬块并改指针，外部碎片轻得多。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#3. 分配器必须遵守的约束|↗ §3 约束]]",
+      "color": "5"
+    },
+    {
+      "id": "d068e6cbbddd4645",
       "type": "text",
       "x": 36,
-      "y": 150,
-      "width": 944,
-      "height": 44,
-      "text": "**两类碎片影响空间利用率**",
+      "y": 430,
+      "width": 188,
+      "height": 128,
+      "text": "### 接口、目标与约束\n§1–§3\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#1. 为什么需要 malloc|↗ 本节正文]]",
+      "color": "5"
+    },
+    {
+      "id": "79b47cddfea64e50",
+      "type": "text",
+      "x": 296,
+      "y": 823,
+      "width": 680,
+      "height": 185,
+      "text": "**内部碎片 vs 外部碎片（必考辨析）**\n• **内部碎片**：块内浪费（块大小 − 有效载荷）——头/脚元数据、对齐填充、不分裂整块给；只取决于**当前请求**，易测量。\n• **外部碎片**：**空闲总量够，但没有单个连续空闲块够大**（例：空闲 5+2=7 字，要 6 字分不出）——取决于**未来请求**，难预测。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#4.2 外部碎片|↗ 4.2 外部碎片]]",
+      "color": "3"
+    },
+    {
+      "id": "c17e0cd13c6b42b0",
+      "type": "text",
+      "x": 296,
+      "y": 1030,
+      "width": 680,
+      "height": 185,
+      "text": "**块格式与「借低位记分配位」**\n头部（第 1 字：块大小+分配位）→ 有效载荷（`free(p)` 的 `p` 指这里，退 1 字即头部）→ 填充 → 脚部（末尾复制头部）。\n块按 8/16 字节对齐 → 低 3/4 位恒为 0 → **最低位存分配位**零成本；读大小 `size = hdr & ~0x7` 屏蔽低位。裸指针本身不带长度。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#5.4 用低位记分配位|↗ 5.4 分配位]]",
+      "color": "3"
+    },
+    {
+      "id": "e91f51ddde34421f",
+      "type": "text",
+      "x": 296,
+      "y": 1237,
+      "width": 680,
+      "height": 163,
+      "text": "**序言块与结尾块（哨兵）**\n• **序言块 prologue**：8B 已分配块（只有头+脚，大小 8，alloc=1），位于堆最前；\n• **结语块 epilogue**：大小 **0**、头 `alloc=1`（只有头部），位于最末（`size==0` 表示到底）。\n两者永不参与合并，让 coalesce 的前/后邻居恒存在（恒已分配），消除边界特判。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#5.5 堆两端的哨兵块|↗ 5.5 哨兵块]]",
+      "color": "3"
+    },
+    {
+      "id": "2fde6cfb275049a9",
+      "type": "text",
+      "x": 36,
+      "y": 1048,
+      "width": 188,
+      "height": 128,
+      "text": "### 碎片与块格式\n§4–§5\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#4. 碎片（Fragmentation）|↗ 本节正文]]",
+      "color": "3"
+    },
+    {
+      "id": "e80ea6d0ec4f40c6",
+      "type": "text",
+      "x": 296,
+      "y": 1452,
+      "width": 680,
+      "height": 140,
+      "text": "**隐式链表 & 分裂条件**\n隐式链表：块间不靠指针，靠「当前块地址 + 块大小」算下一个块头，扫所有块间接扫空闲块。\n分裂规则：**仅当剩余部分 ≥ 最小块大小才分裂**，否则整块给请求（避免留下不可用的小碎块）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6.2 分配：查找 + 分裂|↗ 6.2 分裂]]",
+      "color": "2"
+    },
+    {
+      "id": "06289888e14547db",
+      "type": "text",
+      "x": 296,
+      "y": 1614,
+      "width": 680,
+      "height": 140,
+      "text": "**假碎片与堆不变量**\n只把分配位清 0 不合并 → 相邻空闲块各自太小（如两个 4 字空闲，要 5 字分不出）= **假碎片**。\n核心不变量：**堆上永远不存在两个相邻的空闲块**（任意两空闲块之间必隔已分配块）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|↗ §6 隐式链表]]",
+      "color": "2"
+    },
+    {
+      "id": "0652d4fa65e54bfe",
+      "type": "text",
+      "x": 296,
+      "y": 1776,
+      "width": 680,
+      "height": 163,
+      "text": "**脚部（边界标签）实现 O(1) 合并**\n看「后块」只需当前地址+大小；看「前块」没脚部就得从头扫（O(n)）。\nKnuth 脚部在块末复制头部 → 退一个字读前块脚部拿大小反向定位，合并降为 **O(1)**，代价是每块多一个字元数据。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6.5 边界标签（脚部）：Knuth73|↗ 6.5 脚部]]",
+      "color": "2"
+    },
+    {
+      "id": "9a680a91ddff443b",
+      "type": "text",
+      "x": 296,
+      "y": 1961,
+      "width": 680,
+      "height": 208,
+      "text": "**coalesce 四种情况（默写级）**\n① 前已分配 + 后已分配：只清当前分配位；\n② 前已分配 + 后空闲：与后块合并，写当前头脚；\n③ 前空闲 + 后已分配：与前块合并，`bp` 改为前块地址，更新前块头与当前块脚；\n④ 前空闲 + 后空闲：三块合一，`bp = PREV_BLKP(bp)`，写最前块头与最后块脚。注意合并后总大小都写 `PACK(size,0)`。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6.6 常数时间合并：四种情况|↗ 6.6 四情况]]",
+      "color": "2"
+    },
+    {
+      "id": "7c1f48b531544cd1",
+      "type": "text",
+      "x": 296,
+      "y": 2191,
+      "width": 680,
+      "height": 163,
+      "text": "**优化：省掉已分配块的脚部（头 bit 1）**\n只有空闲块需脚部。利用块大小低 3 位为 0：**bit 0 = 当前块分配位，bit 1 = 前一个块分配位**。\n合并时读当前块头 bit 1：前块空闲（0）才读前块脚部；前块已分配（1）直接跳过。已分配块脚部可省，但相邻块 bit 1 需同步维护（教材 `mm.c` 为简单未用，习题考）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6.7 边界标签的缺点（课件 p31）|↗ 6.7 省略脚部]]",
+      "color": "2"
+    },
+    {
+      "id": "9e1c8155ff644338",
+      "type": "text",
+      "x": 296,
+      "y": 2376,
+      "width": 680,
+      "height": 208,
+      "text": "**三种放置策略（反直觉考点）**\n• **首次适配**：从堆头扫第一个够大的，快但堆头攒小碎片；\n• **下次适配 next fit**：从上次停处继续扫——直觉省时，**实测碎片比首次适配还差**（切碎大空闲段）；\n• **最佳适配 best fit**：够大里选最小，碎片少但慢。\n特例：空闲链表按大小**递增排序**时，首次适配 = 最佳适配。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6.8 放置策略|↗ 6.8 放置策略]]",
+      "color": "2"
+    },
+    {
+      "id": "261519ed15954b49",
+      "type": "text",
+      "x": 36,
+      "y": 1954,
+      "width": 188,
+      "height": 128,
+      "text": "### 隐式链表与合并\n§6\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|↗ 本节正文]]",
+      "color": "2"
+    },
+    {
+      "id": "7cf57252184d4237",
+      "type": "text",
+      "x": 296,
+      "y": 2636,
+      "width": 680,
+      "height": 185,
+      "text": "**宏与 bp 指向（9.15 基础）**\n`WSIZE=4`（头/脚 4B）、`DSIZE=8`（双字 8B）；`PACK(size,alloc)=(size)|(alloc)`；`GET_SIZE` 用 `&~0x7`。\n**bp 指向 payload 首字节（非头部）**：`HDRP(bp)=bp-4`；`FTRP(bp)=bp+size-8`；`NEXT_BLKP(bp)=bp+size`；`PREV_BLKP(bp)` 在 `bp-8` 处读前块脚部大小后往前跳。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7.1 基本常数与宏|↗ 7.1 宏]]",
       "color": "4"
     },
     {
-      "id": "791c35e75f01d72a",
+      "id": "40e8da4cfb094a2c",
       "type": "text",
-      "x": 36,
-      "y": 210,
-      "width": 424,
-      "height": 180,
-      "text": "**分配器目标**\n\n分配块须对齐且互不重叠。吞吐量衡量处理请求的速度，利用率衡量有效载荷相对堆大小。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#2. 性能目标：吞吐量与峰值利用率|正文]]",
+      "x": 296,
+      "y": 2843,
+      "width": 680,
+      "height": 185,
+      "text": "**初始堆四字的排列**\n`mem_sbrk(4*WSIZE)` 依次写入：对齐填充字 `0`（把堆起始从 4B 对齐推到 8B 对齐，遍历时跳过）→ 序言块头 `PACK(8,1)` → 序言块脚 `PACK(8,1)` → 结尾块头 `PACK(0,1)`；`heap_listp += 8`，再 `extend_heap` 扩空闲块。\n布局顺序：**填充字 → 序言块 → 普通块 → 结尾块**。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7.2 初始空闲链表：序言块与结尾块|↗ 7.2 初始堆]]",
       "color": "4"
     },
     {
-      "id": "96d6fbb4850a04d6",
+      "id": "74e3357df8a64e76",
       "type": "text",
-      "x": 556,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**内部碎片**\n\n已分配块大于有效载荷，差额可来自元数据、对齐或无法分裂的尾部。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#4. 碎片（Fragmentation）|正文]]",
+      "x": 296,
+      "y": 3050,
+      "width": 680,
+      "height": 163,
+      "text": "**asize 调整公式（双字对齐）**\n`size == 0` → NULL；`size <= 8` → `asize = 16`；`size > 8` → `asize = 8 * ((size + 8 + 7) / 8)`（即 size + 4 头 + 7 后向下 8 取整，等价于 8 的倍数向上取整 `size+4`）。\n默认双字对齐+头脚齐全时**最小块 = 16 字节**。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7.3 分配：mm_malloc|↗ 7.3 mm_malloc]]",
       "color": "4"
     },
     {
-      "id": "f9ecd423a50616b3",
+      "id": "ce0fd83177884bc1",
       "type": "text",
-      "x": 36,
-      "y": 410,
-      "width": 944,
-      "height": 150,
-      "text": "**外部碎片**\n\n空闲总量够，单个连续空闲块却不够。合并相邻块可以缓解。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#4. 碎片（Fragmentation）|正文]]",
+      "x": 296,
+      "y": 3235,
+      "width": 680,
+      "height": 185,
+      "text": "**9.15 经典数值速查**\n默认双字对齐（块大小为 8 倍数）：\n`malloc(1)` → 块 16（0x10），头/脚 = `16|1` = **0x11**；`malloc(5)` → 0x11；`malloc(12)` → 0x11；`malloc(13)` → 块 24（0x18），头部 **0x19**。\n释放后写 `块大小|0`（如 **0x10**）；合并则把相邻块大小加起来重写头脚；结语块头恒为 **0x1**。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7.5 最小块大小：对齐要求决定的硬下限|↗ 7.5 最小块]]",
       "color": "4"
     },
     {
-      "id": "5d08f6e1704565f7",
+      "id": "64979b4c56d04a07",
+      "type": "text",
+      "x": 296,
+      "y": 3442,
+      "width": 680,
+      "height": 185,
+      "text": "**隐式链表总评与通用最小块公式**\n隐式链表：实现简单；分配最坏 **O(总块数)**、释放最坏 **O(1)**；通用 malloc 嫌慢，用于块数少的专用场景。\n9.16 通用公式：最小块 = **对齐单位向上取整( max(已分配块最小字节, 空闲块最小字节) )**，空闲块最小字节要算头部 +（脚部若有）+（显式链表的 prev/next 两指针若有）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7.5 最小块大小：对齐要求决定的硬下限|↗ 7.5 最小块]]",
+      "color": "4"
+    },
+    {
+      "id": "8243f8a9973141bf",
       "type": "text",
       "x": 36,
-      "y": 580,
-      "width": 944,
-      "height": 44,
-      "text": "**分配器的操作和查找组织**",
-      "color": "5"
+      "y": 3068,
+      "width": 188,
+      "height": 128,
+      "text": "### 教材分配器实现\n§7 · 9.15/9.16\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7. 完整实现：一个简单的分配器（教材 9.9.12）|↗ 本节正文]]",
+      "color": "4"
     },
     {
-      "id": "cf93b66c662cbfca",
+      "id": "69657eb8fe8e416d",
+      "type": "text",
+      "x": 296,
+      "y": 3679,
+      "width": 680,
+      "height": 163,
+      "text": "**显式链表：指针放 payload 里**\n只链**空闲块**，prev/next 双指针放在空闲块**有效载荷区**（已分配块无指针）；物理乱序、逻辑成链。\n分配时间 O(总块数) → **O(空闲块数)**；空闲块最小尺寸变大（要装下 prev/next）。\n插入策略：**LIFO**（插头 O(1)，碎片略差）vs **地址序**（按地址插碎片少，插入查找最坏 O(n)）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#8.4 释放时的插入策略：LIFO vs 地址序（20 讲 p7）|↗ 8.4 插入策略]]",
+      "color": "6"
+    },
+    {
+      "id": "650da1fa2139425c",
+      "type": "text",
+      "x": 296,
+      "y": 3864,
+      "width": 680,
+      "height": 163,
+      "text": "**分离空闲链表（分离适配）**\n一组链表对应不同**大小类 size class**（小块逐尺寸，大块按 2 的幂区间）。\n分配 n：本类首次适配 → 分裂余块放对应类 → 找不到去**下一更大类** → 全无 `sbrk` 扩堆。\n优点：**吞吐高，且简单首次适配的利用率近似全局最佳适配**（GNU malloc 采用）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#9.2 分配与释放流程（20 讲 p16-17）|↗ 9.2 分离适配]]",
+      "color": "6"
+    },
+    {
+      "id": "06e4f04f30544eb6",
+      "type": "text",
+      "x": 296,
+      "y": 4049,
+      "width": 680,
+      "height": 163,
+      "text": "**伙伴系统（2 的幂特例）**\n大小类全是 $2^k$，请求向上舍入到 2 的幂。分配递归二分块；释放时**只有「伙伴」空闲才能二合一**（物理相邻但非同一次分出的非伙伴块不能合并）。\n伙伴地址 = **块地址 XOR 块大小**（二进制只差一位）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#9.4 伙伴系统（Buddy System，教材 9.9.14）|↗ 9.4 伙伴系统]]",
+      "color": "6"
+    },
+    {
+      "id": "325c21cc5967493f",
+      "type": "text",
+      "x": 296,
+      "y": 4234,
+      "width": 680,
+      "height": 185,
+      "text": "**伙伴系统碎片数据（背数字）**\n• **内部碎片上界逼近 50%**：$s\\in(2^{m-1},2^m]$ 落 $2^m$ 块，最坏浪费 $<2^{m-1}$（如 1025B 分 2048B 浪费 1023B），均匀请求平均浪费约 **25%**；\n• **外部碎片没消除**：伙伴被占就合并不了，总量够也可能分不出大块。\n隐式链表正好相反：内部浪费小、外部碎片主导。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#9.4 伙伴系统（Buddy System，教材 9.9.14）|↗ 9.4 碎片分析]]",
+      "color": "6"
+    },
+    {
+      "id": "16710a85a2e848fb",
       "type": "text",
       "x": 36,
-      "y": 640,
-      "width": 424,
-      "height": 150,
-      "text": "**malloc 查找并分裂**\n\n加上元数据并按对齐取整，找合适块。剩余空间够组成合法空闲块才分裂。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|正文]]",
-      "color": "5"
+      "y": 3985,
+      "width": 188,
+      "height": 128,
+      "text": "### 显式与分离链表\n§8–§9\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#8. 显式空闲链表（教材 9.9.13，20 讲）|↗ 本节正文]]",
+      "color": "6"
     },
     {
-      "id": "6f3bb138f41e6773",
+      "id": "73468875a08c4f07",
       "type": "text",
-      "x": 556,
-      "y": 640,
-      "width": 424,
-      "height": 150,
-      "text": "**free 释放并合并**\n\n标记空闲后检查物理相邻块，边界标签可帮助定位前块。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|正文]]",
+      "x": 296,
+      "y": 4471,
+      "width": 680,
+      "height": 163,
+      "text": "**可达性与 Mark&Sweep**\n块为节点、指针为边，寄存器/栈/全局变量指向堆的位置为**根**；根可达即活块，不可达即垃圾。\nMark&Sweep（不移动块）：`mark` 从根 DFS 标可达块 → `sweep` 扫全堆（已标记清标记，未标记已分配块释放）。四类对比：引用计数（数引用）、复制（搬活块）、分代（优先清最近分配的）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#10.3 Mark&Sweep 收集器|↗ 10.3 Mark&Sweep]]",
       "color": "5"
     },
     {
-      "id": "62bdaea913d71a9f",
+      "id": "29d8825486154f9f",
       "type": "text",
-      "x": 36,
-      "y": 810,
-      "width": 424,
-      "height": 150,
-      "text": "**显式空闲链表**\n\n只连空闲块，减少扫描范围，空闲块须留出链指针空间。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#8. 显式空闲链表（教材 9.9.13，20 讲）|正文]]",
+      "x": 296,
+      "y": 4656,
+      "width": 680,
+      "height": 185,
+      "text": "**C 的 GC 为什么是「保守」的**\n精确 GC 三前提 C 全破：①分不清指针与整数、②指针可指块中间（指针运算，需平衡树辅助 `isPtr` 找块首）、③指针可强转 int 隐藏（隐含指针）。\n后果：可达块绝不误收（正确），但不可达块可能因数值像地址被误标为可达 → **漏收垃圾**，产生额外外部碎片。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#10.4 C 的保守收集器（conservative GC）|↗ 10.4 保守 GC]]",
       "color": "5"
     },
     {
-      "id": "fa92927ac17d54a1",
-      "type": "text",
-      "x": 556,
-      "y": 810,
-      "width": 424,
-      "height": 150,
-      "text": "**分离空闲链表**\n\n按大小类组织空闲块，从合适的类优先查找。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#9. 分离空闲链表（教材 9.9.14，20 讲）|正文]]",
-      "color": "5"
-    },
-    {
-      "id": "fd2e1ca2bd32ef48",
+      "id": "db9c1b56b1024faa",
       "type": "text",
       "x": 36,
-      "y": 980,
-      "width": 944,
-      "height": 180,
-      "text": "**追踪回收**\n\n标记清扫从根对象追踪引用并清扫未标记块。C 手动分配程序通常自行管理对象生命周期。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#10. 垃圾收集（教材 9.10，20 讲）|正文]]",
+      "y": 4592,
+      "width": 188,
+      "height": 128,
+      "text": "### 垃圾收集 GC\n§10\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#10. 垃圾收集（教材 9.10，20 讲）|↗ 本节正文]]",
       "color": "5"
     },
     {
-      "id": "176ca52906b001da",
+      "id": "affbdcbceb3e4523",
+      "type": "text",
+      "x": 296,
+      "y": 4893,
+      "width": 680,
+      "height": 163,
+      "text": "**指针与初始化类坑**\n① `scanf(\"%d\", val)` 漏 `&`（拿 val 的值当地址写）；② 以为 malloc 堆清零（只有 `.bss` 清零，堆不清，用 `calloc`）；③ 指针数组写成 `malloc(n*sizeof(int))` 而非 `sizeof(int*)`（64 位指针 8B、int 4B）；④ `gets` 栈溢出改 `fgets`。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#11.4 假设指针和它们指向的对象是相同大小的|↗ 11.4 指针大小]]",
+      "color": "1"
+    },
+    {
+      "id": "26d7ae7324b942c2",
+      "type": "text",
+      "x": 296,
+      "y": 5078,
+      "width": 680,
+      "height": 163,
+      "text": "**越界、运算符与指针运算类坑**\n⑤ `i <= n` off-by-one 多写一格（踩坏邻块头部，很久后 free 才崩）；⑥ `*size--` 右结合减的是指针（应写 `(*size)--`）；⑦ `p += sizeof(int)` 重复缩放（int* 加 1 本就前进 4B）；⑧ `return &val` 返回局部变量地址 = 悬垂指针（`return val` 拷值没事）。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#11.7 误解指针运算|↗ 11.7 指针运算]]",
+      "color": "1"
+    },
+    {
+      "id": "25687888d94b47a6",
+      "type": "text",
+      "x": 296,
+      "y": 5263,
+      "width": 680,
+      "height": 163,
+      "text": "**free 三类错 + 调试工具**\n⑨ free 后还读写（use-after-free）；⑩ **double free**（若中间 malloc 给 y，会把同一块再插空闲链一次，两指针重叠互踩）；⑪ 内存泄漏（只 free 链表头不 free 整条链）。工具：`valgrind` 最强，glibc 可设 `MALLOC_CHECK_`。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#11.10 多次释放同一块（double free，20 讲 p40）|↗ 11.10 double free]]",
+      "color": "1"
+    },
+    {
+      "id": "6a3fe0d710224242",
       "type": "text",
       "x": 36,
-      "y": 1180,
-      "width": 944,
-      "height": 52,
-      "text": "**边界标签让相邻空闲块可以合并** · [[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|查看正文]]",
-      "color": "5"
+      "y": 5096,
+      "width": 188,
+      "height": 128,
+      "text": "### ⚠️ 11 类内存错误\n§11 · 选择高频\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#11. 常见的内存相关错误（教材 9.11，20 讲）|↗ 本节正文]]",
+      "color": "1"
+    },
+    {
+      "id": "964e61db78514014",
+      "type": "text",
+      "x": 296,
+      "y": 5478,
+      "width": 680,
+      "height": 140,
+      "text": "**立即合并 vs 延迟合并**\n立即合并：每次 free 马上合并邻居，反复 malloc/free 同大小时刚合并又分裂 → **抖动 thrashing**；延迟合并：推迟到扫描空闲链表或碎片超阈值时再合并，实际分配器更常用。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#12. 小结：分配器的关键策略（课件 p32）|↗ §12 策略小结]]",
+      "color": "2"
+    },
+    {
+      "id": "f66867c0bddc4a87",
+      "type": "text",
+      "x": 296,
+      "y": 5640,
+      "width": 680,
+      "height": 208,
+      "text": "**自测 Q&A（9.16 / 9.19）**\nQ1：伙伴系统请求 17B 分多大块、浪费多少？A：分 32B 块，内部碎片 15B。\nQ2：隐式与显式链表释放时间复杂度？A：有脚部合并都是 O(1) 合并本身；但显式链表若按地址序插入还要查找插入位置（O(n)），LIFO 插入则 O(1)。\nQ3：块指针 p 指向 0x...20，头部值 0x21，块占哪段地址？A：头部在 0x...1C，payload 从 0x20 起，总块长 0x20=32B。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7.1 基本常数与宏|↗ 7.1 地址计算]]",
+      "color": "2"
+    },
+    {
+      "id": "3147469a09a343fc",
+      "type": "text",
+      "x": 296,
+      "y": 5870,
+      "width": 680,
+      "height": 230,
+      "text": "**🎯 期末模拟卷第 5 题标准步骤（9.15/9.16 变体）**\n① 读题给对齐单位与块格式（有无脚部、是否显式链表）→ 算**最小块大小 M**；\n② 每个 malloc 先算 asize（载荷 + 头脚，向上对齐，且 ≥ M）；\n③ 按首次/最佳适配选空闲块并判断分裂（剩余 ≥ M 才切），写出每块头/脚十六进制（`size|1`）；\n④ 每次 free 检查前块（脚部或 bit 1）与后块做**四种合并**，同步移动块边界与头脚位置，注意结尾块 `0x1`。\n课本练题：**9.15、9.16、9.19**。\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7.5 最小块大小：对齐要求决定的硬下限|↗ 7.5 最小块]]",
+      "color": "2"
+    },
+    {
+      "id": "ce4632ce4ca74f83",
+      "type": "text",
+      "x": 36,
+      "y": 5725,
+      "width": 188,
+      "height": 128,
+      "text": "### 🎯 自测与第 5 题大题\n闭卷推演\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#12. 小结：分配器的关键策略（课件 p32）|↗ 本节正文]]",
+      "color": "2"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
+      "id": "19bb66034b644247",
+      "fromNode": "d068e6cbbddd4645",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
+      "toNode": "60d0bceef3d540fd",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "块内部"
+      "color": "5"
     },
     {
-      "id": "bf60c76999a02178",
-      "fromNode": "791c35e75f01d72a",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "f9ecd423a50616b3",
-      "toSide": "top",
+      "id": "0bbf60fafa014fdc",
+      "fromNode": "d068e6cbbddd4645",
+      "fromSide": "right",
+      "toNode": "2ba44d48babe47ba",
+      "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "块之间"
+      "color": "5"
+    },
+    {
+      "id": "72775dcf67f64b99",
+      "fromNode": "d068e6cbbddd4645",
+      "fromSide": "right",
+      "toNode": "1be929df8b744343",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "fd9000a925054638",
+      "fromNode": "2fde6cfb275049a9",
+      "fromSide": "right",
+      "toNode": "79b47cddfea64e50",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "4750895196b54c4d",
+      "fromNode": "2fde6cfb275049a9",
+      "fromSide": "right",
+      "toNode": "c17e0cd13c6b42b0",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "bbc5475a97024c5e",
+      "fromNode": "2fde6cfb275049a9",
+      "fromSide": "right",
+      "toNode": "e91f51ddde34421f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "27613fe26f3e487a",
+      "fromNode": "261519ed15954b49",
+      "fromSide": "right",
+      "toNode": "e80ea6d0ec4f40c6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "b0764885516b42ec",
+      "fromNode": "261519ed15954b49",
+      "fromSide": "right",
+      "toNode": "06289888e14547db",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "803fc996bedc4188",
+      "fromNode": "261519ed15954b49",
+      "fromSide": "right",
+      "toNode": "0652d4fa65e54bfe",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "d2af5c746d154647",
+      "fromNode": "261519ed15954b49",
+      "fromSide": "right",
+      "toNode": "9a680a91ddff443b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "0b92092de1c74771",
+      "fromNode": "261519ed15954b49",
+      "fromSide": "right",
+      "toNode": "7c1f48b531544cd1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "0ad90466a0814961",
+      "fromNode": "261519ed15954b49",
+      "fromSide": "right",
+      "toNode": "9e1c8155ff644338",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "1988e37f13674869",
+      "fromNode": "8243f8a9973141bf",
+      "fromSide": "right",
+      "toNode": "7cf57252184d4237",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "b899844f3af04da1",
+      "fromNode": "8243f8a9973141bf",
+      "fromSide": "right",
+      "toNode": "40e8da4cfb094a2c",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "c359f560ba044a26",
+      "fromNode": "8243f8a9973141bf",
+      "fromSide": "right",
+      "toNode": "74e3357df8a64e76",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "cc2a97c18d7040ac",
+      "fromNode": "8243f8a9973141bf",
+      "fromSide": "right",
+      "toNode": "ce0fd83177884bc1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "b371bd3c40b14a25",
+      "fromNode": "8243f8a9973141bf",
+      "fromSide": "right",
+      "toNode": "64979b4c56d04a07",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "526b810a4b624d16",
+      "fromNode": "16710a85a2e848fb",
+      "fromSide": "right",
+      "toNode": "69657eb8fe8e416d",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "ae930eda56024e72",
+      "fromNode": "16710a85a2e848fb",
+      "fromSide": "right",
+      "toNode": "650da1fa2139425c",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "472278f4c3bf4f2f",
+      "fromNode": "16710a85a2e848fb",
+      "fromSide": "right",
+      "toNode": "06e4f04f30544eb6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "5a9fd0ce14154fd6",
+      "fromNode": "16710a85a2e848fb",
+      "fromSide": "right",
+      "toNode": "325c21cc5967493f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "25aa37c6a1d4496f",
+      "fromNode": "db9c1b56b1024faa",
+      "fromSide": "right",
+      "toNode": "73468875a08c4f07",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "55ea67e86f094a03",
+      "fromNode": "db9c1b56b1024faa",
+      "fromSide": "right",
+      "toNode": "29d8825486154f9f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "0d6e57f7734642de",
+      "fromNode": "6a3fe0d710224242",
+      "fromSide": "right",
+      "toNode": "affbdcbceb3e4523",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "cb15226289a746f7",
+      "fromNode": "6a3fe0d710224242",
+      "fromSide": "right",
+      "toNode": "26d7ae7324b942c2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "53fa6b4ae1fe4a53",
+      "fromNode": "6a3fe0d710224242",
+      "fromSide": "right",
+      "toNode": "25687888d94b47a6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "5887b6818f6e4e06",
+      "fromNode": "ce4632ce4ca74f83",
+      "fromSide": "right",
+      "toNode": "964e61db78514014",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "ea342df0327d4028",
+      "fromNode": "ce4632ce4ca74f83",
+      "fromSide": "right",
+      "toNode": "f66867c0bddc4a87",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "8fd8c246c7614808",
+      "fromNode": "ce4632ce4ca74f83",
+      "fromSide": "right",
+      "toNode": "3147469a09a343fc",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
     }
   ]
 }
