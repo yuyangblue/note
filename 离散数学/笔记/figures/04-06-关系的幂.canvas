@@ -1,90 +1,262 @@
 {
   "nodes": [
     {
-      "id": "37d5b582ed65df34",
+      "id": "4adab55327ba48c1",
       "type": "text",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "text": "### 规定零次与一次\n\nR⁰=I\\_A，R¹=R。Rⁿ 表示连续走 n 步能到达的配对，步数按关系边计。\n\n[[离散数学/笔记/04-关系#6.1 定义|正文 ↗]]",
-      "color": "4"
+      "x": 0,
+      "y": 1135,
+      "width": 350,
+      "height": 261,
+      "text": "### 6. 关系的幂（Rⁿ）\n\n关系幂的自复合定义、指数运算法则、矩阵布尔幂与路径长度、传递性幂判据、有限集上的周期与收敛。\n\n[[离散数学/笔记/04-关系#6. 关系的幂|正文]] · [[离散数学/笔记/figures/04-关系-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/04-关系-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
+      "color": "2"
     },
     {
-      "id": "83d51f34a280ec92",
+      "id": "f3e1dabca1954abd",
       "type": "text",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
-      "text": "### 从幂到路径\n\n一次复合多走一步，Rᵐ 与 Rⁿ 复合等于 R^(m+n)。用矩阵时对应布尔幂。\n\n[[离散数学/笔记/04-关系#6.2 幂的运算性质|正文 ↗]]",
+      "x": 430,
+      "y": 98,
+      "width": 320,
+      "height": 129,
+      "text": "### 幂的定义与存在前提\n\n[[离散数学/笔记/04-关系#6.1 定义|本节正文 ↗]]",
       "color": "5"
     },
     {
-      "id": "c0cb4aec0cc9ac1e",
+      "id": "32e85bb1847c48f9",
       "type": "text",
-      "x": 694,
-      "y": 526,
-      "width": 572,
-      "height": 148,
-      "text": "### 用幂检验传递\n\n传递性等价于 R²⊆R。若成立，则 Rⁿ⊆R 对每个 n≥1 都成立。\n\n[[离散数学/笔记/04-关系#6.4 传递性与幂的关系（教材 9.1 定理 1）|正文 ↗]]",
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 325,
+      "text": "### 【公式】递归定义（R⁰ 是恒等关系）\n\n- R⁰ = I_A（恒等关系，复合的单位元）；R¹ = R；R^{n+1} = Rⁿ ∘ R（本课约定：先走 Rⁿ 再接着走 R，等价于长度为 n+1 的路径）。\n- R 的幂只对定义在同一个集合 A 上的关系 R⊆A×A 有定义！一般从 A 到 B 的关系（A≠B）不能自身连续复合。\n- 为什么 R⁰=I_A 而不是 ∅？因为幂必须满足复合单位律 R∘R⁰=R（空关系 R∘∅=∅ 会把非空 R 抹成空）。\n\n[[离散数学/笔记/04-关系#6.1 定义|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "7b90da1e7b8e45c5",
+      "type": "text",
+      "x": 430,
+      "y": 619,
+      "width": 320,
+      "height": 129,
+      "text": "### 指数运算律与矩阵幂\n\n[[离散数学/笔记/04-关系#6.2 幂的运算性质|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "090175c3d84b4ff3",
+      "type": "text",
+      "x": 850,
+      "y": 379,
+      "width": 610,
+      "height": 327,
+      "text": "### 【公式】三大幂运算定律\n\n- 指数加法：Rᵐ ∘ Rⁿ = R^{m+n}（先走 m 步路径再走 n 步路径）。\n- 指数乘法：(Rᵐ)ⁿ = R^{mn}（n 段长 m 的路径串接）。\n- 逆幂可换：若 R⁻¹ 为逆关系，则 (Rⁿ)⁻¹ = (R⁻¹)ⁿ（路径反向走 n 步 = 逆路径走 n 次）。\n- 矩阵表示：M_{Rⁿ} = M_R^{[n]}（M_R 的 n 次布尔矩阵幂，乘法用 ∧、加法用 ∨）。\n\n[[离散数学/笔记/04-关系#6.2 幂的运算性质|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "f49fbcbf1b914062",
+      "type": "text",
+      "x": 850,
+      "y": 728,
+      "width": 610,
+      "height": 260,
+      "text": "### 【题型】幂律的数学归纳法证明要点\n\n- 证明 Rᵐ∘Rⁿ=R^{m+n}：【固定 m，只对 n 作归纳】（因为递推定义 R^{n+1}=Rⁿ∘R 是对第二个指数 n 归纳的）。\n- 基例 n=0：Rᵐ∘R⁰=Rᵐ∘I_A=Rᵐ=R^{m+0}；归纳步：Rᵐ∘R^{k+1}=(Rᵐ∘Rᵏ)∘R=R^{m+k}∘R=R^{m+k+1}（用结合律）。\n\n[[离散数学/笔记/04-关系#6.2 幂的运算性质|正文对应小节 ↗]]",
+      "color": "4"
+    },
+    {
+      "id": "0bc5423d3d074389",
+      "type": "text",
+      "x": 430,
+      "y": 1232,
+      "width": 320,
+      "height": 129,
+      "text": "### 幂序列周期性与传递关系\n\n[[离散数学/笔记/04-关系#6.3 幂的周期性与收敛|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "4610877951214a36",
+      "type": "text",
+      "x": 850,
+      "y": 1042,
+      "width": 610,
+      "height": 226,
+      "text": "### 有限集上幂序列必循环\n\n- 若 |A|=n，则 R⊆A×A 只有 2^{n²} 种可能的不同关系——由抽屉原理，幂序列 R¹,R²,R³,… 中必有重复项 Rˢ=Rᵗ（s<t），从而进入周期循环（不一定从头开始循环，是「先出现后循环」的收敛形态）。\n\n[[离散数学/笔记/04-关系#6.3 幂的周期性与收敛|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "58c456b3a75746aa",
+      "type": "text",
+      "x": 850,
+      "y": 1290,
+      "width": 610,
+      "height": 262,
+      "text": "### 【公式】幂与传递性核心定理（教材 9.1 定理 1）\n\n- R 是传递关系 ⇔ 对一切正整数 n≥1 都有 Rⁿ ⊆ R。\n- 实用简化判定：R² ⊆ R（由 R²⊆R 可归纳推出一切 Rⁿ⊆R）。\n- 与 8.4 节传递闭包直接衔接：t(R) = R¹∪R²∪…∪Rⁿ（有限集 |A|=n 时前 n 次幂足以穷尽所有可达路径，详见关系闭包导图）。\n\n[[离散数学/笔记/04-关系#6.4 传递性与幂的关系（教材 9.1 定理 1）|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "0aba24dbb1b845de",
+      "type": "text",
+      "x": 430,
+      "y": 1722,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "40b0e4e7bc6649ee",
+      "type": "text",
+      "x": 850,
+      "y": 1606,
+      "width": 610,
+      "height": 325,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：为什么 R 从 {1,2} 到 {3,4} 不能计算 R²？计算 R² 对集合的前提是什么？\n- 问2：求 R={⟨1,2⟩,⟨2,1⟩} 在 A={1,2} 上的 R¹,R²,R³ 并找出它的幂周期。\n- 问3：证明「若 R 传递，则 ∀n≥1 Rⁿ⊆R」时对 n=1 和归纳步怎么写？\n\n[[离散数学/笔记/04-关系#6. 关系的幂|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "1bfd4049e5f44f5f",
+      "type": "text",
+      "x": 430,
+      "y": 2211,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
       "color": "6"
     },
     {
-      "id": "d4632c67d5d2f3c7",
-      "type": "text",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 114,
-      "text": "### 6. 关系的幂\n\n[[离散数学/笔记/04-关系#6. 关系的幂|正文]] · [[离散数学/笔记/figures/04-关系-总览.canvas|章节总览]]",
-      "color": "4"
-    },
-    {
-      "id": "f53a2ee8ce28cc41",
+      "id": "5075b2b1a7864e73",
       "type": "file",
-      "x": 607,
-      "y": 694,
-      "width": 747,
-      "height": 560,
+      "x": 850,
+      "y": 1985,
+      "width": 480,
+      "height": 360,
       "file": "离散数学/笔记/figures/04ppt-关系的幂.png"
     },
     {
-      "id": "b10bf1fb82445541",
+      "id": "70607cbb73c64bd9",
       "type": "text",
-      "x": 607,
-      "y": 1274,
-      "width": 747,
-      "height": 114,
-      "text": "### 关系的幂\n\n[[离散数学/笔记/04-关系#6. 关系的幂|图在正文中的位置]]",
-      "color": "4"
+      "x": 850,
+      "y": 2367,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】04ppt-关系的幂\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/04-关系|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "66fadf829c25e196",
-      "fromNode": "d4632c67d5d2f3c7",
+      "id": "fa18ba52716c48ea",
+      "fromNode": "4adab55327ba48c1",
       "fromSide": "right",
-      "toNode": "37d5b582ed65df34",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "dc6fc6e3d1776eff",
-      "fromNode": "d4632c67d5d2f3c7",
-      "fromSide": "right",
-      "toNode": "83d51f34a280ec92",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "40f7c115eec59e49",
-      "fromNode": "d4632c67d5d2f3c7",
-      "fromSide": "right",
-      "toNode": "c0cb4aec0cc9ac1e",
+      "toNode": "f3e1dabca1954abd",
       "toSide": "left",
       "toEnd": "none",
-      "label": "判定"
+      "color": "5"
+    },
+    {
+      "id": "1f689d20125e43ed",
+      "fromNode": "f3e1dabca1954abd",
+      "fromSide": "right",
+      "toNode": "32e85bb1847c48f9",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "f265fcbe98d14fce",
+      "fromNode": "4adab55327ba48c1",
+      "fromSide": "right",
+      "toNode": "7b90da1e7b8e45c5",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "aac3c04eebb04ab2",
+      "fromNode": "7b90da1e7b8e45c5",
+      "fromSide": "right",
+      "toNode": "090175c3d84b4ff3",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "93b6c82d8b0848ad",
+      "fromNode": "7b90da1e7b8e45c5",
+      "fromSide": "right",
+      "toNode": "f49fbcbf1b914062",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "15d97a31f67e435f",
+      "fromNode": "4adab55327ba48c1",
+      "fromSide": "right",
+      "toNode": "0bc5423d3d074389",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "f7abd219eeb847f7",
+      "fromNode": "0bc5423d3d074389",
+      "fromSide": "right",
+      "toNode": "4610877951214a36",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "941af4faa53c4674",
+      "fromNode": "0bc5423d3d074389",
+      "fromSide": "right",
+      "toNode": "58c456b3a75746aa",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "e4301227184443f0",
+      "fromNode": "4adab55327ba48c1",
+      "fromSide": "right",
+      "toNode": "0aba24dbb1b845de",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "f96016e4acc04e44",
+      "fromNode": "0aba24dbb1b845de",
+      "fromSide": "right",
+      "toNode": "40b0e4e7bc6649ee",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "d45333a95eff4c7d",
+      "fromNode": "4adab55327ba48c1",
+      "fromSide": "right",
+      "toNode": "1bfd4049e5f44f5f",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "96acd12e57d94e2b",
+      "fromNode": "1bfd4049e5f44f5f",
+      "fromSide": "right",
+      "toNode": "5075b2b1a7864e73",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "ebe2cfcf07d34954",
+      "fromNode": "1bfd4049e5f44f5f",
+      "fromSide": "right",
+      "toNode": "70607cbb73c64bd9",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

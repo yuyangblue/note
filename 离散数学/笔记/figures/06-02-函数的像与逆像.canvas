@@ -1,90 +1,243 @@
 {
   "nodes": [
     {
-      "id": "a1c845bfe7bdeec7",
+      "id": "5f8796bc488841c2",
       "type": "text",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "text": "### 从输入求像\n\n对 S⊆A，f(S) 收集每个 x∈S 的 f(x)。不同输入得到同一输出时，在集合里只记一次。\n\n[[离散数学/笔记/06-函数#2.1 子集的像|正文 ↗]]",
+      "x": 0,
+      "y": 1086,
+      "width": 350,
+      "height": 292,
+      "text": "### 2. 函数的像与逆像\n\n子集整体映射 f(S) 与逆映射 f⁻¹(T)（注意 f⁻¹ 在此不是逆函数！）：像对并取等号对交单向 ⊆，逆像对并交都取等号，S⊆f⁻¹(f(S))。\n\n[[离散数学/笔记/06-函数#2. 函数的像与逆像|正文]] · [[离散数学/笔记/figures/06-函数-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/06-函数-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
       "color": "4"
     },
     {
-      "id": "8ff91874a7a2053f",
+      "id": "eee0635f87024fe5",
       "type": "text",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
-      "text": "### 从输出追溯原像\n\n对 T⊆B，f⁻¹(T)={x∈A｜f(x)∈T}。例如平方函数下 {4} 的原像是 {−2,2}。\n\n[[离散数学/笔记/06-函数#2.2 逆像|正文 ↗]]",
+      "x": 430,
+      "y": 239,
+      "width": 320,
+      "height": 129,
+      "text": "### 像与逆像的定义（集合运算）\n\n[[离散数学/笔记/06-函数#2.1 子集的像|本节正文 ↗]]",
       "color": "5"
     },
     {
-      "id": "d73d838e5f02a3a8",
+      "id": "24f314906481483c",
       "type": "text",
-      "x": 694,
-      "y": 526,
-      "width": 572,
-      "height": 176,
-      "text": "### 比较集合恒等式\n\n原像保持交、并、补。像保持并，通常只保证 f(S∩T)⊆f(S)∩f(T)，因为输出可能重合。\n\n[[离散数学/笔记/06-函数#2.3 像与逆像的基本性质|正文 ↗]]",
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 325,
+      "text": "### 【公式】像与逆像符号\n\n- 子集像：f(S) = {f(x) | x∈S}（注意 S⊆A，f(S) 是陪域 B 的子集，结果是【集合】不是单个值）。\n- 逆像（原像集）：f⁻¹(T) = {a∈A | f(a)∈T}（T⊆B 中所有元素的原像合在一起构成的 A 的子集）。\n- 记号警告：此处 f⁻¹(T) 对任意函数都有意义，不要求 f 有逆函数；f⁻¹({b}) 就是 f(x)=b 的全部解集。\n\n[[离散数学/笔记/06-函数#2.2 逆像|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "1a5548fc706444a1",
+      "type": "text",
+      "x": 850,
+      "y": 347,
+      "width": 610,
+      "height": 260,
+      "text": "### 【题型】做题标准流程（防漏元素）\n\n- 求 f(S)：把 S 里每个元素代入公式算值，列成集合后【合并重复值】（如 S={b,c,d} 中 b,d 都映到 1，像集只写一次 1）。\n- 求 f⁻¹(T)：枚举 A 中元素，检查它的像是否落在 T 中（注意值域外的 y 对应的原像集为 ∅）。\n\n[[离散数学/笔记/06-函数#2.1 子集的像|正文对应小节 ↗]]",
+      "color": "4"
+    },
+    {
+      "id": "be2107984e244ee8",
+      "type": "text",
+      "x": 430,
+      "y": 1040,
+      "width": 320,
+      "height": 129,
+      "text": "### 并交分配与不等式方向\n\n[[离散数学/笔记/06-函数#2.3 像与逆像的基本性质|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "b5bb26d1dc674ecb",
+      "type": "text",
+      "x": 850,
+      "y": 661,
+      "width": 610,
+      "height": 356,
+      "text": "### 【公式】像与逆像四则运算规律\n\n- 逆像完美保持并与交（双向等号！）：f⁻¹(T₁∪T₂) = f⁻¹(T₁)∪f⁻¹(T₂)；f⁻¹(T₁∩T₂) = f⁻¹(T₁)∩f⁻¹(T₂)。\n- 像只对「并」取等号：f(S₁∪S₂) = f(S₁)∪f(S₂)；对「交」只有包含：f(S₁∩S₂) ⊆ f(S₁)∩f(S₂)。\n- 组合复原双向不等式（必背）：S ⊆ f⁻¹(f(S))（逆像会放大：把同样映到 f(S) 的 S 外元素也拉进来）；f(f⁻¹(T)) ⊆ T（像会缩小：陪域中无原像的部分拉不回来）。\n\n[[离散数学/笔记/06-函数#2.3 像与逆像的基本性质|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "6fb4560dccbe426c",
+      "type": "text",
+      "x": 850,
+      "y": 1039,
+      "width": 610,
+      "height": 260,
+      "text": "### 【易错】f(S₁∩S₂) 严格小于交的反例\n\n- 经典反例：f(x)=x² 在 X={−1,1}（R 子集）上，S₁={1}, S₂={−1}：S₁∩S₂=∅ 故 f(S₁∩S₂)=∅；但 f(S₁)={1}、f(S₂)={1}，交集为 {1}！∅⊊{1}。\n- 取等号条件：f 为单射时 f(S₁∩S₂)=f(S₁)∩f(S₂) 对任意 S₁,S₂ 成立。\n\n[[离散数学/笔记/06-函数#2.3 像与逆像的基本性质|正文对应小节 ↗]]",
+      "color": "1"
+    },
+    {
+      "id": "dc1ba09cd0264d35",
+      "type": "text",
+      "x": 850,
+      "y": 1321,
+      "width": 610,
+      "height": 228,
+      "text": "### 【公式】用像/逆像等式刻画单满射\n\n- f 是单射 ⇔ 对任意 S⊆X 有 f⁻¹(f(S)) = S（S 不被放大）。\n- f 是满射 ⇔ 对任意 T⊆Y 有 f(f⁻¹(T)) = T（T 不缩小，T=Y 时 f(X)=Y 也等价满射）。\n\n[[离散数学/笔记/06-函数#6.6 像、逆像与单射、满射的充要条件|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "df8196a835ef43c2",
+      "type": "text",
+      "x": 430,
+      "y": 1688,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "1f2ade5ab21341be",
+      "type": "text",
+      "x": 850,
+      "y": 1603,
+      "width": 610,
+      "height": 262,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：已知 f: A→B，比较 f⁻¹(f(S)) 与 S、f(f⁻¹(T)) 与 T 的包含方向并各画一张箭头示意图辅助记忆。\n- 问2：为什么逆像对交能保持等号，而像对交一般只有 ⊆？\n- 问3：f:ℤ→ℤ, f(x)=2x，求 f({1,2,3}) 与 f⁻¹({2,3,4})。\n\n[[离散数学/笔记/06-函数#2. 函数的像与逆像|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "2a6c79e399904481",
+      "type": "text",
+      "x": 430,
+      "y": 2145,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
       "color": "6"
     },
     {
-      "id": "ab1837388dd9758c",
-      "type": "text",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 114,
-      "text": "### 2. 函数的像与逆像\n\n[[离散数学/笔记/06-函数#2. 函数的像与逆像|正文]] · [[离散数学/笔记/figures/06-函数-总览.canvas|章节总览]]",
-      "color": "4"
-    },
-    {
-      "id": "ec615181f65da8df",
+      "id": "9c3d0dc318654470",
       "type": "file",
-      "x": 607,
-      "y": 722,
-      "width": 747,
-      "height": 560,
+      "x": 850,
+      "y": 1919,
+      "width": 480,
+      "height": 360,
       "file": "离散数学/笔记/figures/06ppt-像与逆像.png"
     },
     {
-      "id": "625def9fb9002178",
+      "id": "faeb03c1247c4fad",
       "type": "text",
-      "x": 607,
-      "y": 1302,
-      "width": 747,
-      "height": 114,
-      "text": "### 像与逆像\n\n[[离散数学/笔记/06-函数#2. 函数的像与逆像|图在正文中的位置]]",
-      "color": "4"
+      "x": 850,
+      "y": 2301,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】06ppt-像与逆像\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/06-函数|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "976fec1287add3b3",
-      "fromNode": "ab1837388dd9758c",
+      "id": "391c3e6551254c44",
+      "fromNode": "5f8796bc488841c2",
       "fromSide": "right",
-      "toNode": "a1c845bfe7bdeec7",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "020bf93c09985019",
-      "fromNode": "ab1837388dd9758c",
-      "fromSide": "right",
-      "toNode": "8ff91874a7a2053f",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "7d3d9a0e7f08b30b",
-      "fromNode": "ab1837388dd9758c",
-      "fromSide": "right",
-      "toNode": "d73d838e5f02a3a8",
+      "toNode": "eee0635f87024fe5",
       "toSide": "left",
       "toEnd": "none",
-      "label": "性质"
+      "color": "5"
+    },
+    {
+      "id": "f0c625be6ad24ed4",
+      "fromNode": "eee0635f87024fe5",
+      "fromSide": "right",
+      "toNode": "24f314906481483c",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "6118db80d4c84fa0",
+      "fromNode": "eee0635f87024fe5",
+      "fromSide": "right",
+      "toNode": "1a5548fc706444a1",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "4064f16518704fcf",
+      "fromNode": "5f8796bc488841c2",
+      "fromSide": "right",
+      "toNode": "be2107984e244ee8",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "d2fba27e30e941da",
+      "fromNode": "be2107984e244ee8",
+      "fromSide": "right",
+      "toNode": "b5bb26d1dc674ecb",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "5b2201cf27544709",
+      "fromNode": "be2107984e244ee8",
+      "fromSide": "right",
+      "toNode": "6fb4560dccbe426c",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "f06631ec7896477b",
+      "fromNode": "be2107984e244ee8",
+      "fromSide": "right",
+      "toNode": "dc1ba09cd0264d35",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "7667039958434c76",
+      "fromNode": "5f8796bc488841c2",
+      "fromSide": "right",
+      "toNode": "df8196a835ef43c2",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "d5dabdc40ed4445c",
+      "fromNode": "df8196a835ef43c2",
+      "fromSide": "right",
+      "toNode": "1f2ade5ab21341be",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "b3ef45209006453a",
+      "fromNode": "5f8796bc488841c2",
+      "fromSide": "right",
+      "toNode": "2a6c79e399904481",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "5cb35fbc2b404e9b",
+      "fromNode": "2a6c79e399904481",
+      "fromSide": "right",
+      "toNode": "9c3d0dc318654470",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "498eb85d50f847eb",
+      "fromNode": "2a6c79e399904481",
+      "fromSide": "right",
+      "toNode": "faeb03c1247c4fad",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

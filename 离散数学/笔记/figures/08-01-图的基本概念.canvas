@@ -1,90 +1,243 @@
 {
   "nodes": [
     {
-      "id": "ed030a86acdb16b4",
+      "id": "574cc973832d45a8",
       "type": "text",
-      "text": "### 顶点与边\n\nG=(V,E) 记录顶点和边。无向边的两个端点不分先后，有向边区分起点和终点。\n\n[[离散数学/笔记/08-图论#1.2 图的定义|正文 ↗]]",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "color": "4"
+      "x": 0,
+      "y": 968,
+      "width": 350,
+      "height": 292,
+      "text": "### 1. 图的基本概念\n\n图论语言的起点：三元组 G=⟨V,E,ψ⟩、简单图/多重图/伪图的严格区分、有向图与混合图、相邻与关联、自环与对称边。\n\n[[离散数学/笔记/08-图论#1. 图的基本概念|正文]] · [[离散数学/笔记/figures/08-图论-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/08-图论-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
+      "color": "3"
     },
     {
-      "id": "13cd9d75758a8f93",
+      "id": "070ff9effbbf45b6",
       "type": "text",
-      "text": "### 重边与自环\n\n简单无向图不含重边与自环。图模型允许哪类边，要从题意和该节的图类型判定。\n\n[[离散数学/笔记/08-图论#1.5 自回路、对称边与重边|正文 ↗]]",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
+      "x": 430,
+      "y": 82,
+      "width": 320,
+      "height": 129,
+      "text": "### 图的定义与关联函数\n\n[[离散数学/笔记/08-图论#1.2 图的定义|本节正文 ↗]]",
       "color": "5"
     },
     {
-      "id": "175e3cec1c680389",
+      "id": "e73db95706774bae",
       "type": "text",
-      "text": "### 用例建图\n\n用顶点表示对象，用边表示关联。例如航线可用端点表示城市，用有向边和权重记录单程航班与费用。\n\n[[离散数学/笔记/08-图论#1.7 图模型|正文 ↗]]",
-      "x": 694,
-      "y": 526,
-      "width": 572,
-      "height": 176,
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 293,
+      "text": "### 三元组 G = ⟨V, E, ψ⟩\n\n- V：非空顶点集（|V|=n 称为图的【阶】，阶为 1 叫平凡图）；E：边集（|E|=m 为边数）；ψ：关联函数，指明每条边连接哪些顶点。\n- 无向图中 ψ: E→{{u,v} | u,v∈V}（边对应无序对）；有向图中 ψ: E→V²，ψ(e)=⟨u,v⟩，u 为始点（弧尾），v 为终点（弧头）。\n- 有限图 vs 无限图：本课程默认研究有限图。\n\n[[离散数学/笔记/08-图论#1.2 图的定义|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "247f260d46e34cb4",
+      "type": "text",
+      "x": 430,
+      "y": 617,
+      "width": 320,
+      "height": 129,
+      "text": "### 简单图、多重图、伪图（重点辨析）\n\n[[离散数学/笔记/08-图论#1.3 无向图的三种类型|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "9edadd722e5642ac",
+      "type": "text",
+      "x": 850,
+      "y": 347,
+      "width": 610,
+      "height": 356,
+      "text": "### 【公式】三种无向图类型（按边限制递增）\n\n- 简单图（simple graph）：【无自环、无重边】——每条边连两个不同顶点，任意两点间至多一条边（最常用，图算法默认模型！）。\n- 多重图（multigraph）：【允许重边（平行边）、不允许自环】——重边的条数叫多重度。\n- 伪图（pseudograph）：【既允许自环又允许重边】——最一般的无向图（有的英文教材 loop/multigraph 对应中文叫法不同，按本课三个标准中文定义背）。\n\n[[离散数学/笔记/08-图论#1.3 无向图的三种类型|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "589f95321eb541b2",
+      "type": "text",
+      "x": 850,
+      "y": 725,
+      "width": 610,
+      "height": 291,
+      "text": "### 有向图、混合图与对称边\n\n- 有向图（directed graph）：边有方向；同一对有向边 ⟨u,v⟩ 与 ⟨v,u⟩ 方向相反，称为【对称边】（不算重边！重边要求同方向多条）；自回路 ⟨v,v⟩ 是从点出发又回到自身的有向边。\n- 混合图（mixed graph）：同时含有无向边和有向边（如城市道路网含双向道与单行道）。\n\n[[离散数学/笔记/08-图论#1.4 有向图与混合图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "e1055245e44547c3",
+      "type": "text",
+      "x": 430,
+      "y": 1168,
+      "width": 320,
+      "height": 129,
+      "text": "### 相邻、关联与图模型\n\n[[离散数学/笔记/08-图论#1.6 相邻、关联与其他基本术语|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "dc7ecd67e6414798",
+      "type": "text",
+      "x": 850,
+      "y": 1070,
+      "width": 610,
+      "height": 325,
+      "text": "### 相邻与关联的区别\n\n- 顶点相邻（adjacent）：两顶点间至少有一条边相连（有向图注意方向 u→v 则 u 邻接到 v，u 是 v 的前驱/邻入，v 是 u 的后继/邻出）。\n- 边关联（incident）：顶点 u 是边 e 的端点；平行边（重边）指端点完全相同的边。\n- 【概念混点】两顶点「相邻」必须有边直接连，不能因属于同一路径间接相连就算相邻；孤立顶点是不与任何边关联的顶点（度为 0）。\n\n[[离散数学/笔记/08-图论#1.6 相邻、关联与其他基本术语|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "7095d7d173c34a76",
+      "type": "text",
+      "x": 430,
+      "y": 1549,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "faf34066e6584482",
+      "type": "text",
+      "x": 850,
+      "y": 1449,
+      "width": 610,
+      "height": 293,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：允许自环但不允许多重边的图按本课定义属于哪一类？（注意定义名称边界：多重图禁自环、简单图两者皆禁）\n- 问2：有向图中 u→v 和 v→u 算重边吗？它们叫什么？\n- 问3：若 G 是 n 阶平凡图，m 可能是多少（在允许/不允许自环两种设定下）？\n\n[[离散数学/笔记/08-图论#1. 图的基本概念|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "57e9df51767f4e00",
+      "type": "text",
+      "x": 430,
+      "y": 1966,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
       "color": "6"
     },
     {
-      "id": "a90c7d95be064c31",
-      "type": "text",
-      "text": "### 1. 图的基本概念\n\n[[离散数学/笔记/08-图论#1. 图的基本概念|正文]] · [[离散数学/笔记/figures/08-图论-总览.canvas|章节总览]]",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 114,
-      "color": "4"
-    },
-    {
-      "id": "f6f5d7ed85da4ebb",
+      "id": "ab568caab1d14431",
       "type": "file",
-      "file": "离散数学/笔记/figures/08-图的基本元素.png",
-      "x": 605,
-      "y": 722,
-      "width": 749,
-      "height": 345
+      "x": 850,
+      "y": 1796,
+      "width": 540,
+      "height": 248,
+      "file": "离散数学/笔记/figures/08-图的基本元素.png"
     },
     {
-      "id": "13e3938bc89b9744",
+      "id": "491ed3aff26f44b1",
       "type": "text",
-      "text": "### 图的基本元素\n\n[[离散数学/笔记/08-图论#1. 图的基本概念|图在正文中的位置]]",
-      "x": 605,
-      "y": 1087,
-      "width": 750,
-      "height": 114,
-      "color": "4"
+      "x": 850,
+      "y": 2066,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】08-图的基本元素\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/08-图论|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "5b6c525223a0af11",
-      "fromNode": "a90c7d95be064c31",
+      "id": "b6b18a69e0554068",
+      "fromNode": "574cc973832d45a8",
       "fromSide": "right",
-      "toNode": "ed030a86acdb16b4",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "19ad5faa5779da7e",
-      "fromNode": "a90c7d95be064c31",
-      "fromSide": "right",
-      "toNode": "13cd9d75758a8f93",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "b28ee0ad368c0bb8",
-      "fromNode": "a90c7d95be064c31",
-      "fromSide": "right",
-      "toNode": "175e3cec1c680389",
+      "toNode": "070ff9effbbf45b6",
       "toSide": "left",
       "toEnd": "none",
-      "label": "举例"
+      "color": "5"
+    },
+    {
+      "id": "b40c8b7b2a664997",
+      "fromNode": "070ff9effbbf45b6",
+      "fromSide": "right",
+      "toNode": "e73db95706774bae",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "971a1fc9025d4520",
+      "fromNode": "574cc973832d45a8",
+      "fromSide": "right",
+      "toNode": "247f260d46e34cb4",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "b287e80ddf72463b",
+      "fromNode": "247f260d46e34cb4",
+      "fromSide": "right",
+      "toNode": "9edadd722e5642ac",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "4de0b71d6b51462e",
+      "fromNode": "247f260d46e34cb4",
+      "fromSide": "right",
+      "toNode": "589f95321eb541b2",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "d244482d9a05492c",
+      "fromNode": "574cc973832d45a8",
+      "fromSide": "right",
+      "toNode": "e1055245e44547c3",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "637abb958be94500",
+      "fromNode": "e1055245e44547c3",
+      "fromSide": "right",
+      "toNode": "dc7ecd67e6414798",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "20cc0d9230d647fa",
+      "fromNode": "574cc973832d45a8",
+      "fromSide": "right",
+      "toNode": "7095d7d173c34a76",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "0ecac2f1c8ed458a",
+      "fromNode": "7095d7d173c34a76",
+      "fromSide": "right",
+      "toNode": "faf34066e6584482",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "74009224e2f14682",
+      "fromNode": "574cc973832d45a8",
+      "fromSide": "right",
+      "toNode": "57e9df51767f4e00",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "3b22939a81694a3e",
+      "fromNode": "57e9df51767f4e00",
+      "fromSide": "right",
+      "toNode": "ab568caab1d14431",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "f09cbcb7b4974ad7",
+      "fromNode": "57e9df51767f4e00",
+      "fromSide": "right",
+      "toNode": "491ed3aff26f44b1",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

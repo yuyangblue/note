@@ -1,89 +1,224 @@
 {
   "nodes": [
     {
-      "id": "142490d9fa12578f",
+      "id": "0468ccc5381d47ea",
       "type": "text",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "text": "### 完全图与圈图\n\nKₙ 连接任意两个不同顶点。Cₙ 的每个点只和圈上的两个邻居相连，边数为 n。\n\n[[离散数学/笔记/10-特殊图#1.1 完全图|正文 ↗]]",
-      "color": "4"
-    },
-    {
-      "id": "3f8dc04b72955542",
-      "type": "text",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
-      "text": "### 轮图增加中心\n\n从圈出发添一个中心，并让中心连所有圈顶点。外圈和中心的度数不同，用此可核对边数。\n\n[[离散数学/笔记/10-特殊图#1.3 轮图|正文 ↗]]",
-      "color": "5"
-    },
-    {
-      "id": "b332b504d8b34c65",
-      "type": "text",
-      "x": 694,
-      "y": 526,
-      "width": 572,
-      "height": 148,
-      "text": "### 超立方体按位建图\n\nQₙ 的点对应 n 位二进制串。翻转一位恰好给一条边，每点度为 n。\n\n[[离散数学/笔记/10-特殊图#1.4 n立方体图|正文 ↗]]",
+      "x": 0,
+      "y": 760,
+      "width": 350,
+      "height": 292,
+      "text": "### 1. 特殊简单图（Kₙ / Cₙ / Wₙ / Qₙ）\n\n轮图 Wₙ 顶点是 n+1（超高频坑！）、各特殊简单图的顶点/边/正则性/色数参数总表，为后面欧拉、哈密顿、平面图、着色做弹药库。\n\n[[离散数学/笔记/10-特殊图#1. 特殊简单图|正文]] · [[离散数学/笔记/figures/10-特殊图-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/10-特殊图-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
       "color": "6"
     },
     {
-      "id": "39617682cb048355",
+      "id": "0c62a3ecbf9c4107",
       "type": "text",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 114,
-      "text": "### 1. 特殊简单图\n\n[[离散数学/笔记/10-特殊图#1. 特殊简单图|正文]] · [[离散数学/笔记/figures/10-特殊图-总览.canvas|章节总览]]",
-      "color": "4"
+      "x": 430,
+      "y": 82,
+      "width": 320,
+      "height": 129,
+      "text": "### 完全图 Kₙ 与圈图 Cₙ\n\n[[离散数学/笔记/10-特殊图#1.1 完全图|本节正文 ↗]]",
+      "color": "5"
     },
     {
-      "id": "daf1afef6b7c2fda",
+      "id": "d6cbdaf9677648dc",
+      "type": "text",
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 293,
+      "text": "### 【公式】Kₙ 与 Cₙ 结构参数\n\n- 完全图 Kₙ：每对不同顶点一条边；顶点 n、边数 n(n−1)/2、正则度 (n−1)；色数 χ(Kₙ)=n（每点都相邻全须异色）。\n- 圈图 Cₙ：n 个顶点围成一个圈（要求 n≥3），边集 {v₁,v₂},{v₂,v₃},…,{v_{n−1},vₙ},{vₙ,v₁}；边数 m=n、2 正则图；是连通简单图。\n- 色数提醒：Cₙ 偶圈 χ=2、奇圈 χ=3（二分图与奇圈的直接结论）。\n\n[[离散数学/笔记/10-特殊图#1.1 完全图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "3fc7facc9a6c459b",
+      "type": "text",
+      "x": 430,
+      "y": 493,
+      "width": 320,
+      "height": 129,
+      "text": "### 轮图 Wₙ（顶点数陷阱）\n\n[[离散数学/笔记/10-特殊图#1.3 轮图|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "e746540f507744bb",
+      "type": "text",
+      "x": 850,
+      "y": 347,
+      "width": 610,
+      "height": 421,
+      "text": "### 【公式】轮图 Wₙ = Cₙ + 一个中心轮毂\n\n- 构造：在圈图 Cₙ 的基础上【再增加 1 个中心顶点】，并连接中心与圈上全部 n 个顶点形成 n 条辐条（spokes）。\n- 【必考易错】轮图 Wₙ 有 n+1 个顶点、2n 条边（n 条圈边 + n 条辐条）！不是 n 个顶点！\n- 度数：中心顶点度数为 n；外圈每个顶点度数为 3（左圈边+右圈边+1 条辐条）。\n- 色数公式（与 Cₙ 奇偶相反）：χ(Wₙ) = 3（当底圈 n 为偶数时：底圈 2 色 + 中心第 3 色）；χ(Wₙ) = 4（当 n 为奇数时：奇圈底圈要 3 色 + 中心与所有圈点相邻须另用第 4 色）。\n\n[[离散数学/笔记/10-特殊图#1.3 轮图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "e9fe453d19124067",
+      "type": "text",
+      "x": 430,
+      "y": 919,
+      "width": 320,
+      "height": 129,
+      "text": "### n 立方体图 Qₙ\n\n[[离散数学/笔记/10-特殊图#1.4 n立方体图|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "2dae2b3461f54fc8",
+      "type": "text",
+      "x": 850,
+      "y": 822,
+      "width": 610,
+      "height": 323,
+      "text": "### 【公式】超立方体 Qₙ 参数速记\n\n- 顶点：2ⁿ 个长度为 n 的比特串；连边：两串汉明距离恰为 1（仅一位不同）；边数 |E(Qₙ)| = n·2ⁿ / 2 = n·2^{n−1}。\n- 性质：n 正则图；是【二分图】（按比特串中 1 的个数的奇偶分两组，翻转 1 位必改奇偶）→ 无奇圈 → 色数 χ(Qₙ)=2；Qₙ 是平面图吗？Q₃ 是（画成正方体 3 维投影），Q₄ 及 n≥4 时 Qₙ 非平面（含 K_{3,3} 细分结构，了解）。\n\n[[离散数学/笔记/10-特殊图#1.4 n立方体图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "fd6bec3a63fd4e6d",
+      "type": "text",
+      "x": 430,
+      "y": 1267,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "c7a666b27aa64940",
+      "type": "text",
+      "x": 850,
+      "y": 1199,
+      "width": 610,
+      "height": 228,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：分别写出 W₅ 和 W₆ 的顶点数、边数、色数；说明为什么 W₅ 不能用 3 色着色。\n- 问2：计算 Q₄ 的顶点数、边数、每个顶点度数和色数。\n\n[[离散数学/笔记/10-特殊图#1. 特殊简单图|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "fefb81b38fc34570",
+      "type": "text",
+      "x": 430,
+      "y": 1600,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
+      "color": "6"
+    },
+    {
+      "id": "593fd5e8073b4cbb",
       "type": "file",
-      "x": 605,
-      "y": 694,
-      "width": 750,
-      "height": 203,
+      "x": 850,
+      "y": 1481,
+      "width": 540,
+      "height": 146,
       "file": "离散数学/笔记/figures/10-完全图Kn.png"
     },
     {
-      "id": "7b0e88bb2821afa3",
+      "id": "ff564ca4a3cd48a6",
       "type": "text",
-      "x": 605,
-      "y": 917,
-      "width": 750,
-      "height": 114,
-      "text": "### 完全图K1到K6\n\n[[离散数学/笔记/10-特殊图#1. 特殊简单图|图在正文中的位置]]",
-      "color": "4"
+      "x": 850,
+      "y": 1649,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】10-完全图Kn\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/10-特殊图|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "6f2fffef3d68a3a4",
-      "fromNode": "39617682cb048355",
+      "id": "1ce187bf5f9d411c",
+      "fromNode": "0468ccc5381d47ea",
       "fromSide": "right",
-      "toNode": "142490d9fa12578f",
+      "toNode": "0c62a3ecbf9c4107",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
     },
     {
-      "id": "91d73d7435b31ce4",
-      "fromNode": "39617682cb048355",
+      "id": "4a62e5a56c6a4491",
+      "fromNode": "0c62a3ecbf9c4107",
       "fromSide": "right",
-      "toNode": "3f8dc04b72955542",
+      "toNode": "d6cbdaf9677648dc",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
     },
     {
-      "id": "765f26babd32ac34",
-      "fromNode": "39617682cb048355",
+      "id": "1333799ba4084f05",
+      "fromNode": "0468ccc5381d47ea",
       "fromSide": "right",
-      "toNode": "b332b504d8b34c65",
+      "toNode": "3fc7facc9a6c459b",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "ccea9f0a536448eb",
+      "fromNode": "3fc7facc9a6c459b",
+      "fromSide": "right",
+      "toNode": "e746540f507744bb",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "fe3a5c76998d4bab",
+      "fromNode": "0468ccc5381d47ea",
+      "fromSide": "right",
+      "toNode": "e9fe453d19124067",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "7d33d076e07b4811",
+      "fromNode": "e9fe453d19124067",
+      "fromSide": "right",
+      "toNode": "2dae2b3461f54fc8",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "8dbcac7689034de1",
+      "fromNode": "0468ccc5381d47ea",
+      "fromSide": "right",
+      "toNode": "fd6bec3a63fd4e6d",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "8b4b84016f9346d8",
+      "fromNode": "fd6bec3a63fd4e6d",
+      "fromSide": "right",
+      "toNode": "c7a666b27aa64940",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "c9f7f728b1234654",
+      "fromNode": "0468ccc5381d47ea",
+      "fromSide": "right",
+      "toNode": "fefb81b38fc34570",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "20e668ab164d4421",
+      "fromNode": "fefb81b38fc34570",
+      "fromSide": "right",
+      "toNode": "593fd5e8073b4cbb",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "9b51bebe811142cb",
+      "fromNode": "fefb81b38fc34570",
+      "fromSide": "right",
+      "toNode": "ff564ca4a3cd48a6",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

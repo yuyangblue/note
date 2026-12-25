@@ -1,89 +1,243 @@
 {
   "nodes": [
     {
-      "id": "40222908652d1024",
+      "id": "0f9d6afdb4c34583",
       "type": "text",
-      "text": "### 保留哪些点与边\n\n子图的顶点与边来自原图。生成子图保留原图所有顶点。顶点导出子图则保留所选顶点之间的全部原有边。\n\n[[离散数学/笔记/08-图论#4.1 子图|正文 ↗]]",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "color": "4"
+      "x": 0,
+      "y": 1039,
+      "width": 350,
+      "height": 292,
+      "text": "### 4. 子图、补图与图的运算\n\n子图三概念（子图/生成子图/导出子图）精确条件、补图与自补图边数条件、图的并交差与经典 Ramsey 结论 R(3,3)=6。\n\n[[离散数学/笔记/08-图论#4. 子图与图的运算|正文]] · [[离散数学/笔记/figures/08-图论-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/08-图论-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
+      "color": "3"
     },
     {
-      "id": "a6ff5265fecf8b85",
+      "id": "d7ed33d54a8d4362",
       "type": "text",
-      "text": "### 在边集上运算\n\n可用并、交、差组合图。写清顶点集如何选择，并确认留下的边都有合法端点。\n\n[[离散数学/笔记/08-图论#4.4 图的并、交与差|正文 ↗]]",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
+      "x": 430,
+      "y": 113,
+      "width": 320,
+      "height": 129,
+      "text": "### 子图三种形态\n\n[[离散数学/笔记/08-图论#4.1 子图|本节正文 ↗]]",
       "color": "5"
     },
     {
-      "id": "5e81c8df4d6eb075",
+      "id": "044fa57efd584db5",
       "type": "text",
-      "text": "### 对简单图取补\n\n每个不同点对在原图和补图中恰出现一次。若顶点能一一对应且连接关系完全一致，称自补图。\n\n[[离散数学/笔记/08-图论#4.5 补图与自补图|正文 ↗]]",
-      "x": 694,
-      "y": 392,
-      "width": 572,
-      "height": 176,
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 356,
+      "text": "### 【公式】子图、生成子图、导出子图对比\n\n- 子图 H⊆G：要求 V(H)⊆V(G)，E(H)⊆E(G)，且 H 中每条边的两端点都在 V(H) 内（边与其端点必须成套保留，不能「丢端点保边」）。\n- 生成子图（支撑子图 spanning subgraph）：保留【全部顶点】V′=V，只选部分边（如最小生成树就是原图的生成子图且为树！）。\n- 导出子图（诱导子图 induced subgraph）：由【顶点集 V′ 诱导】——只要顶点在 V′ 中，G 里两端都在 V′ 的边【全部强制保留】（记 G[V′]）；要指定顶点集导出子图时必须补齐所有内部边。\n\n[[离散数学/笔记/08-图论#4.3 导出子图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "fc4167aa411842bb",
+      "type": "text",
+      "x": 430,
+      "y": 664,
+      "width": 320,
+      "height": 129,
+      "text": "### 图集合运算与补图自补图\n\n[[离散数学/笔记/08-图论#4.4 图的并、交与差|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "bbfc4ff6db1c4f2e",
+      "type": "text",
+      "x": 850,
+      "y": 410,
+      "width": 610,
+      "height": 260,
+      "text": "### 【公式】并、交、差运算\n\n- G₁∪G₂ = ⟨V₁∪V₂, E₁∪E₂⟩；G₁∩G₂ = ⟨V₁∩V₂, E₁∩E₂⟩；G₁−G₂ = ⟨V₁, E₁−E₂⟩（差运算顶点集一般保留 V₁，只删边）。\n- 注意：G₁∩G₂ 与补图都是在【同一顶点集/同一父图】下讨论，跨不同顶点集的交可能边集为空但顶点非空。\n\n[[离散数学/笔记/08-图论#4.4 图的并、交与差|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "e477c45fddd34514",
+      "type": "text",
+      "x": 850,
+      "y": 692,
+      "width": 610,
+      "height": 356,
+      "text": "### 【公式】补图 Ḡ 与自补图\n\n- 补图 Ḡ（相对完全图 Kₙ）：顶点集 V 不变，两顶点在 Ḡ 中相邻 ⇔ 它们在 G 中【不相邻】（把 Kₙ 的边减掉 G 的边）。\n- 恒等式：G ∩ Ḡ = ⟨V, ∅⟩（交集无边），G ∪ Ḡ = Kₙ；Ḡ 的补图还原 G。\n- 自补图（self-complementary）：G ≅ Ḡ（G 与自身补图同构）→ 边数必满足 m = n(n−1)/4（所以自补图的 n 必须 ≡0 或 1 (mod 4)，如 n=4,5,9,13 才可能存在自补图，n=6 不可能！）。\n\n[[离散数学/笔记/08-图论#4.5 补图与自补图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "265b6b753f72419b",
+      "type": "text",
+      "x": 430,
+      "y": 1247,
+      "width": 320,
+      "height": 129,
+      "text": "### 经典结论：K₆ 同色三角形\n\n[[离散数学/笔记/08-图论#4.6 两个经典结论|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "674597f78e9d4170",
+      "type": "text",
+      "x": 850,
+      "y": 1102,
+      "width": 610,
+      "height": 419,
+      "text": "### 【公式】Ramsey 数 R(3,3) = 6 证明套路\n\n- 命题：对完全图 K₆ 的每条边任意涂红/蓝两色，【必存在同色三角形】；而 K₅ 存在避免单色三角形的涂法（外圈五边形涂红、五角星五条对角线涂蓝）。\n- 标准证明三步：① 任取顶点 v，它连出 5 条边由抽屉原理【至少 3 条同色】（设蓝边 va, vb, vc）；② 看 a,b,c 之间的边 ab：若为蓝则 △vab 全蓝成三角形；③ 若 ab,bc,ca 三条边【没有一条蓝】（全红），则 △abc 三边全红照样成同色三角形！\n- 证明思想浓缩：「一点五条边出三色二」+「两边异色逼红三角形」，反证四六色逻辑严密即可。\n\n[[离散数学/笔记/08-图论#4.6 两个经典结论|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "f6a34e58ba3e4116",
+      "type": "text",
+      "x": 430,
+      "y": 1675,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "6442ac3c85cf4ee3",
+      "type": "text",
+      "x": 850,
+      "y": 1575,
+      "width": 610,
+      "height": 293,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：为什么 n=7 的简单图不可能是自补图？写出充要数值条件。\n- 问2：生成子图与导出子图的根本区别在哪（顶点和边的删减自由度）？\n- 问3：把 K₆ 的证明中「任取 v 五条边至少三条蓝」换成「三条红」能得到同样结论吗？\n\n[[离散数学/笔记/08-图论#4. 子图与图的运算|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "4cbf6b3359a54a96",
+      "type": "text",
+      "x": 430,
+      "y": 2100,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
       "color": "6"
     },
     {
-      "id": "356208e5f82450c9",
-      "type": "text",
-      "text": "### 4. 子图与图的运算\n\n[[离散数学/笔记/08-图论#4. 子图与图的运算|正文]] · [[离散数学/笔记/figures/08-图论-总览.canvas|章节总览]]",
-      "x": 0,
-      "y": 196,
-      "width": 388,
-      "height": 114,
-      "color": "4"
-    },
-    {
-      "id": "f0d2678922da962e",
+      "id": "a37fa851a6c64260",
       "type": "file",
-      "file": "离散数学/笔记/figures/08-子图类型.png",
-      "x": 605,
-      "y": 588,
-      "width": 749,
-      "height": 366
+      "x": 850,
+      "y": 1922,
+      "width": 540,
+      "height": 263,
+      "file": "离散数学/笔记/figures/08-子图类型.png"
     },
     {
-      "id": "ab865362f90b04be",
+      "id": "4713a76263f04828",
       "type": "text",
-      "text": "### 子图类型\n\n[[离散数学/笔记/08-图论#4. 子图与图的运算|图在正文中的位置]]",
-      "x": 605,
-      "y": 974,
-      "width": 750,
-      "height": 114,
-      "color": "4"
+      "x": 850,
+      "y": 2207,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】08-子图类型\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/08-图论|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "a8ac618a4ad5da1e",
-      "fromNode": "356208e5f82450c9",
+      "id": "f787b71fdce64401",
+      "fromNode": "0f9d6afdb4c34583",
       "fromSide": "right",
-      "toNode": "40222908652d1024",
+      "toNode": "d7ed33d54a8d4362",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
     },
     {
-      "id": "19496a049decfaf9",
-      "fromNode": "356208e5f82450c9",
+      "id": "0d7a7b5503ab4306",
+      "fromNode": "d7ed33d54a8d4362",
       "fromSide": "right",
-      "toNode": "a6ff5265fecf8b85",
+      "toNode": "044fa57efd584db5",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
     },
     {
-      "id": "c06ebc42412c99f9",
-      "fromNode": "356208e5f82450c9",
+      "id": "51ea463c72694825",
+      "fromNode": "0f9d6afdb4c34583",
       "fromSide": "right",
-      "toNode": "5e81c8df4d6eb075",
+      "toNode": "fc4167aa411842bb",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "3e6f6d692c9c40cf",
+      "fromNode": "fc4167aa411842bb",
+      "fromSide": "right",
+      "toNode": "bbfc4ff6db1c4f2e",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "d6efd06c71844224",
+      "fromNode": "fc4167aa411842bb",
+      "fromSide": "right",
+      "toNode": "e477c45fddd34514",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "c5745b0fd0cd4d1a",
+      "fromNode": "0f9d6afdb4c34583",
+      "fromSide": "right",
+      "toNode": "265b6b753f72419b",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "6b4b14993d04463b",
+      "fromNode": "265b6b753f72419b",
+      "fromSide": "right",
+      "toNode": "674597f78e9d4170",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "a1c871aef7fe4c93",
+      "fromNode": "0f9d6afdb4c34583",
+      "fromSide": "right",
+      "toNode": "f6a34e58ba3e4116",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "fce6e60f5d2249ec",
+      "fromNode": "f6a34e58ba3e4116",
+      "fromSide": "right",
+      "toNode": "6442ac3c85cf4ee3",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "52310d79bafb4212",
+      "fromNode": "0f9d6afdb4c34583",
+      "fromSide": "right",
+      "toNode": "4cbf6b3359a54a96",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "692d05e5fba24359",
+      "fromNode": "4cbf6b3359a54a96",
+      "fromSide": "right",
+      "toNode": "a37fa851a6c64260",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "77f5b5c43eb84e93",
+      "fromNode": "4cbf6b3359a54a96",
+      "fromSide": "right",
+      "toNode": "4713a76263f04828",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

@@ -1,89 +1,357 @@
 {
   "nodes": [
     {
-      "id": "29ff3c15f0821e5e",
+      "id": "f9a0e81d43c04382",
       "type": "text",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "text": "### 单射看是否撞车\n\n用 f(x₁)=f(x₂) 推出 x₁=x₂。严格单调是实数区间上单射的一个充分条件。\n\n[[离散数学/笔记/06-函数#5.1 单射|正文 ↗]]",
+      "x": 0,
+      "y": 1592,
+      "width": 350,
+      "height": 292,
+      "text": "### 5. 单射、满射、双射与置换\n\n函数性质判断与证明的核心章：单/满/双射定义与证明反例法、单调性、基数必要条件（非充分！）、有限集自映三性等价、n! 置换与三类计数公式。\n\n[[离散数学/笔记/06-函数#5. 单射、满射和双射|正文]] · [[离散数学/笔记/figures/06-函数-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/06-函数-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
       "color": "4"
     },
     {
-      "id": "d44b94d8b5f8e98c",
+      "id": "069370d073c64ccf",
       "type": "text",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
-      "text": "### 满射看是否覆盖\n\n对每个 y∈B，找 x∈A 使 f(x)=y。把陪域变成 f(A) 可以将该映射视为满射。\n\n[[离散数学/笔记/06-函数#5.3 满射|正文 ↗]]",
+      "x": 430,
+      "y": 270,
+      "width": 320,
+      "height": 129,
+      "text": "### 单射与单调性\n\n[[离散数学/笔记/06-函数#5.1 单射|本节正文 ↗]]",
       "color": "5"
     },
     {
-      "id": "6c8a63106111ccd4",
+      "id": "776678da3b864c52",
       "type": "text",
-      "x": 694,
-      "y": 526,
-      "width": 572,
-      "height": 176,
-      "text": "### 双射合并两项\n\n双射让每个陪域元素恰有一个原像。有限等基数集合间，单射或满射任意一项均可推出双射。\n\n[[离散数学/笔记/06-函数#5.4 双射|正文 ↗]]",
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 356,
+      "text": "### 【公式】单射（one-to-one / injective）判据\n\n- 定义：∀x₁,x₂∈X, f(x₁)=f(x₂) ⇒ x₁=x₂（等价逆否：x₁≠x₂ ⇒ f(x₁)≠f(x₂)）。\n- 证明模板：设 f(x₁)=f(x₂)，代入解析式化简推出 x₁=x₂（或反证假设 x₁≠x₂ 推矛盾）。\n- 否定单射只需【一对反例】：找出 x₁≠x₂ 但 f(x₁)=f(x₂)（如 f(x)=x² 在 ℝ 或 ℤ 上取 1 和 −1；但在 ℤ⁺ 上却是单射！定义域一变性质全变）。\n\n[[离散数学/笔记/06-函数#5.1 单射|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "ba399a7d7b3a4247",
+      "type": "text",
+      "x": 850,
+      "y": 378,
+      "width": 610,
+      "height": 291,
+      "text": "### 【公式】单调性 ⇒ 单射（单向充分条件）\n\n- 严格递增（x₁<x₂ ⇒ f(x₁)<f(x₂)）或严格递减 ⇒ 必为单射。\n- 注意逆命题不成立：单射不一定在整个定义域上单调（如分段函数 f(x)=1/x 在 ℝ−{0} 上不是单调递增但每支单调，甚至自定义 x∈{−1,1} 亦可；经典例：分段 f(x)=x (x≥0), f(x)=x−1 (x<0) 也非全局单调但单射——考试记「严格单调 ⇒ 单射，反之不然」即可）。\n\n[[离散数学/笔记/06-函数#5.2 单调性与单射|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "3d3ab899d86b4f2d",
+      "type": "text",
+      "x": 430,
+      "y": 821,
+      "width": 320,
+      "height": 129,
+      "text": "### 满射与双射\n\n[[离散数学/笔记/06-函数#5.3 满射|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "305f9ae38c2f4b84",
+      "type": "text",
+      "x": 850,
+      "y": 723,
+      "width": 610,
+      "height": 325,
+      "text": "### 【公式】满射（onto / surjective）与双射\n\n- 满射：∀y∈Y, ∃x∈X 使 f(x)=y（值域 ran(f)=f(X) = 陪域 Y）。\n- 证明满射：任给 y∈Y，显式构造/反解出 x（并验证 x∈X！）使得 f(x)=y（如 f(x)=x+1:ℤ→ℤ 取 x=y−1）；否定满射只需找一个 y∈Y 证明方程 f(x)=y 在 X 中无解（如 x²:y=−1 无整数解）。\n- 双射（一一对应）：既是单射又是满射（一一对应 ⇒ 可建立基数等势与逆函数）。\n\n[[离散数学/笔记/06-函数#5.4 双射|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "95be975148574be6",
+      "type": "text",
+      "x": 430,
+      "y": 1324,
+      "width": 320,
+      "height": 129,
+      "text": "### 基数必要条件与有限自映射\n\n[[离散数学/笔记/06-函数#5.5 基数关系|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "b26d72c32501485c",
+      "type": "text",
+      "x": 850,
+      "y": 1102,
+      "width": 610,
+      "height": 291,
+      "text": "### 【公式】基数必要条件（只有必要！）\n\n- |X|≤|Y| 是 f 为单射的必要条件；|Y|≤|X| 是满射必要条件；|X|=|Y| 是双射必要条件。\n- 【高频陷阱】满足基数关系不代表就是双射！例如 f:ℤ→ℤ, f(x)=2x 定义域陪域基数都是 ℵ₀，但它是单射却【不是满射】（奇数无原像）；有限集 f:{1,2,3}→{1,2,3} 也不自动是双射。\n\n[[离散数学/笔记/06-函数#5.5 基数关系|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "f20feceabb474153",
+      "type": "text",
+      "x": 850,
+      "y": 1415,
+      "width": 610,
+      "height": 260,
+      "text": "### 【公式】有限集到自身的特例\n\n- 若 A 是【有限集】且 f:A→A 是 A 到自身的函数，则：单射 ⇔ 满射 ⇔ 双射（三者等价，鸽巢原理保证）。\n- 【无限集上不成立】f:ℕ→ℕ, f(n)=n+1 单射非满射；f(n)=⌊n/2⌋ 满射非单射。\n\n[[离散数学/笔记/06-函数#5.5 基数关系|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "03789ca358de49a5",
+      "type": "text",
+      "x": 430,
+      "y": 1936,
+      "width": 320,
+      "height": 129,
+      "text": "### 置换与三类计数公式\n\n[[离散数学/笔记/06-函数#5.7 单射、满射、双射的计数|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "73e5030adceb40df",
+      "type": "text",
+      "x": 850,
+      "y": 1729,
+      "width": 610,
+      "height": 195,
+      "text": "### 置换（Permutation）\n\n- 有限集合 X 到自身的双射称为置换；n 元集合上所有置换的个数为 |P_n| = n!（后续 07B 的 n 次对称群 S_n 即全体置换）。\n\n[[离散数学/笔记/06-函数#5.7 单射、满射、双射的计数|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "7abbb67f63714b8e",
+      "type": "text",
+      "x": 850,
+      "y": 1946,
+      "width": 610,
+      "height": 327,
+      "text": "### 【公式】单射/满射/双射计数三公式\n\n- 设 |X|=m, |Y|=n：函数总数 = n^m。\n- 单射个数：当 m≤n 时为 n(n−1)…(n−m+1) = C(n,m)·m! = n!/(n−m)!；当 m>n 时为 0。\n- 满射个数：当 m≥n 时为容斥公式 Σ_{k=0}^n (−1)^k C(n,k)(n−k)^m（等价「m 个不同球放 n 个不同盒无空盒」）；m<n 时为 0。\n- 双射个数：仅当 m=n 时非零，等于 n!。\n\n[[离散数学/笔记/06-函数#5.7 单射、满射、双射的计数|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "6e8d558a294c480e",
+      "type": "text",
+      "x": 430,
+      "y": 2425,
+      "width": 320,
+      "height": 129,
+      "text": "### 典型性质速查与自然映射\n\n[[离散数学/笔记/06-函数#5.8 常见函数的性质判断|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "bd5b8dfc4dff42f2",
+      "type": "text",
+      "x": 850,
+      "y": 2327,
+      "width": 610,
+      "height": 325,
+      "text": "### 常见函数四例速查\n\n- x² 在 ℝ→ℝ：非单（±1 同像）非满（值域 [0,∞)）；限制为 ℝ⁺→ℝ⁺ 则为双射。\n- eˣ 在 ℝ→ℝ：单射但非满射（值域 (0,+∞) 不含负数与 0）；改为 ℝ→(0,+∞) 则双射。\n- 自然映射（典型映射）：商映射 ν: A→A/R, ν(a)=[a]_R 是【满射】（每个等价类都有代表元作原像），一般非单射。\n\n[[离散数学/笔记/06-函数#5.9 自然映射|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "c081a7d393c8496c",
+      "type": "text",
+      "x": 430,
+      "y": 2822,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "69da7ac2846545b7",
+      "type": "text",
+      "x": 850,
+      "y": 2706,
+      "width": 610,
+      "height": 325,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：举一个在 A→A 上单射但不满射的函数（A 必须是无限集，并说明为什么有限集做不到）。\n- 问2：写出从 3 元集 X 到 4 元集 Y 的单射个数、满射个数；以及从 4 元集 X 到 3 元集 Y 的满射个数（代入容斥算数值）。\n- 问3：f: A→B 满射能否直接推出 A、B 的基数关系？如果 A,B 是有限集，结论对换位置成立吗？\n\n[[离散数学/笔记/06-函数#5. 单射、满射和双射|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "fcebf1b184074427",
+      "type": "text",
+      "x": 430,
+      "y": 3235,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
       "color": "6"
     },
     {
-      "id": "8d9cbc2107c27f75",
-      "type": "text",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 114,
-      "text": "### 5. 单射、满射和双射\n\n[[离散数学/笔记/06-函数#5. 单射、满射和双射|正文]] · [[离散数学/笔记/figures/06-函数-总览.canvas|章节总览]]",
-      "color": "4"
-    },
-    {
-      "id": "430555f3a47bb3ea",
+      "id": "a6f297e7e6ee415a",
       "type": "file",
-      "x": 605,
-      "y": 722,
-      "width": 750,
-      "height": 288,
+      "x": 850,
+      "y": 3085,
+      "width": 540,
+      "height": 207,
       "file": "离散数学/笔记/figures/06-函数类型.png"
     },
     {
-      "id": "946b48e686e7f463",
+      "id": "893c621fa0d64e8c",
       "type": "text",
-      "x": 605,
-      "y": 1030,
-      "width": 750,
-      "height": 114,
-      "text": "### 函数类型\n\n[[离散数学/笔记/06-函数#5. 单射、满射和双射|图在正文中的位置]]",
-      "color": "4"
+      "x": 850,
+      "y": 3314,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】06-函数类型\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/06-函数|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "9ec143c25fba7950",
-      "fromNode": "8d9cbc2107c27f75",
+      "id": "60157e57674b4dfe",
+      "fromNode": "f9a0e81d43c04382",
       "fromSide": "right",
-      "toNode": "29ff3c15f0821e5e",
+      "toNode": "069370d073c64ccf",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
     },
     {
-      "id": "04ef888271b1c044",
-      "fromNode": "8d9cbc2107c27f75",
+      "id": "25e26d4681e04b07",
+      "fromNode": "069370d073c64ccf",
       "fromSide": "right",
-      "toNode": "d44b94d8b5f8e98c",
+      "toNode": "776678da3b864c52",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
     },
     {
-      "id": "2a6ab8ca173ad25e",
-      "fromNode": "8d9cbc2107c27f75",
+      "id": "7bbfddd245a44671",
+      "fromNode": "069370d073c64ccf",
       "fromSide": "right",
-      "toNode": "6c8a63106111ccd4",
+      "toNode": "ba399a7d7b3a4247",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "8462aabe8b98453c",
+      "fromNode": "f9a0e81d43c04382",
+      "fromSide": "right",
+      "toNode": "3d3ab899d86b4f2d",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "8eee60b36e734f21",
+      "fromNode": "3d3ab899d86b4f2d",
+      "fromSide": "right",
+      "toNode": "305f9ae38c2f4b84",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "ac571da713894c84",
+      "fromNode": "f9a0e81d43c04382",
+      "fromSide": "right",
+      "toNode": "95be975148574be6",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "93d5b794b264491c",
+      "fromNode": "95be975148574be6",
+      "fromSide": "right",
+      "toNode": "b26d72c32501485c",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "bb6bb9437eb24d9a",
+      "fromNode": "95be975148574be6",
+      "fromSide": "right",
+      "toNode": "f20feceabb474153",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "789619e73ca047d8",
+      "fromNode": "f9a0e81d43c04382",
+      "fromSide": "right",
+      "toNode": "03789ca358de49a5",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "1ee9cbf0f1a045bd",
+      "fromNode": "03789ca358de49a5",
+      "fromSide": "right",
+      "toNode": "73e5030adceb40df",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "710e4dc1abe44eb4",
+      "fromNode": "03789ca358de49a5",
+      "fromSide": "right",
+      "toNode": "7abbb67f63714b8e",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "bf1db584b0c246eb",
+      "fromNode": "f9a0e81d43c04382",
+      "fromSide": "right",
+      "toNode": "6e8d558a294c480e",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "97d510663ccd4e80",
+      "fromNode": "6e8d558a294c480e",
+      "fromSide": "right",
+      "toNode": "bd5b8dfc4dff42f2",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "b9a4f6c3581b46dc",
+      "fromNode": "f9a0e81d43c04382",
+      "fromSide": "right",
+      "toNode": "c081a7d393c8496c",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "d133444db85340c6",
+      "fromNode": "c081a7d393c8496c",
+      "fromSide": "right",
+      "toNode": "69da7ac2846545b7",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "01a1ffb598664e9f",
+      "fromNode": "f9a0e81d43c04382",
+      "fromSide": "right",
+      "toNode": "fcebf1b184074427",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "10a861f0eb214695",
+      "fromNode": "fcebf1b184074427",
+      "fromSide": "right",
+      "toNode": "a6f297e7e6ee415a",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "f83d6b4238d54588",
+      "fromNode": "fcebf1b184074427",
+      "fromSide": "right",
+      "toNode": "893c621fa0d64e8c",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

@@ -1,89 +1,281 @@
 {
   "nodes": [
     {
-      "id": "49a3f296ac4ee9d8",
+      "id": "caa89556f55049d2",
       "type": "text",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "text": "### 优化的是整棵树\n\n最小生成树要使所选 n−1 条边的总权重最小。它与从某个固定源点出发的最短路径目标不同。\n\n[[离散数学/笔记/09-树#5.1 最小生成树的定义|正文 ↗]]",
+      "x": 0,
+      "y": 1194,
+      "width": 350,
+      "height": 324,
+      "text": "### 5. 最小生成树（Prim / Kruskal / 破圈法）\n\n加权连通图必考计算：Prim 点集扩张（跨树边最小）与 Kruskal 边集合并（全局最小避圈）对比、破圈法、MST 唯一性与权值计算。\n\n[[离散数学/笔记/09-树#5. 最小生成树|正文]] · [[离散数学/笔记/figures/09-树-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/09-树-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
       "color": "4"
     },
     {
-      "id": "534c3e3ff55edf33",
+      "id": "36fb9e1fcc9c4da1",
       "type": "text",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
-      "text": "### Prim 扩展一棵树\n\n每次从已加入的点与其余点之间挑最轻边，把新点接入。使用割性质说明选择安全。\n\n[[离散数学/笔记/09-树#5.2 Prim 算法|正文 ↗]]",
+      "x": 430,
+      "y": 98,
+      "width": 320,
+      "height": 129,
+      "text": "### 最小生成树定义与性质\n\n[[离散数学/笔记/09-树#5.1 最小生成树的定义|本节正文 ↗]]",
       "color": "5"
     },
     {
-      "id": "450ca3ef85fc2208",
+      "id": "f93ba699ed9b4c5f",
       "type": "text",
-      "x": 694,
-      "y": 526,
-      "width": 572,
-      "height": 176,
-      "text": "### Kruskal 合并分支\n\n把边按权重升序扫描。若一条边跨越当前两个不同分支，就加入它，直到接成一棵树。\n\n[[离散数学/笔记/09-树#5.3 Kruskal 算法|正文 ↗]]",
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 325,
+      "text": "### 【公式】MST 定义与基本结论\n\n- 最小生成树（MST）：在简单【连通加权图】G=⟨V,E,w⟩（w(e)≥0）的所有生成树中，边权总和 Σ_{e∈T} w(e) 最小的那棵。\n- 边数固定：无论哪棵生成树都恰好含 n−1 条边；MST 的目标只是让选出的 n−1 条边总权最小。\n- 唯一性：若图中所有边权【互不相同】，则最小生成树【唯一】；若有相同权边，MST 的最小总权值仍唯一，但树的形状【可能不唯一】。\n\n[[离散数学/笔记/09-树#5.1 最小生成树的定义|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "803b1b1914f3437c",
+      "type": "text",
+      "x": 430,
+      "y": 476,
+      "width": 320,
+      "height": 129,
+      "text": "### Prim 算法（加点法）\n\n[[离散数学/笔记/09-树#5.2 Prim 算法|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "67cc1952ed524323",
+      "type": "text",
+      "x": 850,
+      "y": 379,
+      "width": 610,
+      "height": 323,
+      "text": "### 【题型】Prim 算法步骤（始终连通生长）\n\n- ① 任选起始顶点 s 放入树点集 S；② 每轮在所有【一端在 S 内、另一端在 S 外】的边（跨切边）中，选【权值最小】的一条及其外部端点加入生成树（把新点并入 S）；③ 重复 n−1 次直到所有点进 S。\n- 操作类比：和 Dijkstra 很像但 Prim 每轮挑的是【连接集合内外的最小权边】，而不是「最小累计距离 L(u)」——用表格写已选点集 S 与候选最小跨边最清楚。\n\n[[离散数学/笔记/09-树#5.2 Prim 算法|正文对应小节 ↗]]",
+      "color": "4"
+    },
+    {
+      "id": "f62b94053f794761",
+      "type": "text",
+      "x": 430,
+      "y": 1041,
+      "width": 320,
+      "height": 129,
+      "text": "### Kruskal 算法与破圈法\n\n[[离散数学/笔记/09-树#5.3 Kruskal 算法|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "0c010d89ce004f81",
+      "type": "text",
+      "x": 850,
+      "y": 756,
+      "width": 610,
+      "height": 354,
+      "text": "### 【题型】Kruskal 算法步骤（避圈并森林）\n\n- ① 把所有边按权值【从小到大】排序；② 按排序依次考察每条边：若它的两个端点【当前还不属于同一个连通块】（加入后不会形成回路），就选中它；若两端点已连通（加它会成圈），直接跳过；③ 直到选满 n−1 条边。\n- 核心区别（必背）：Kruskal 考察的是【全局剩下的最小权边】，不要求它与当前已经长出的某一棵树相连（它可以暂时在别的地方自成小连通块，最后再合并成大树）！\n\n[[离散数学/笔记/09-树#5.3 Kruskal 算法|正文对应小节 ↗]]",
+      "color": "4"
+    },
+    {
+      "id": "883abfa1a06846de",
+      "type": "text",
+      "x": 850,
+      "y": 1132,
+      "width": 610,
+      "height": 323,
+      "text": "### 【题型】破圈法（删圈最大边）与避圈对照\n\n- 破圈法：从【原图本身】出发（先全保留，不连通怎么办？破圈法针对连通图保持连通删边），每轮找出任意一个圈并删去该圈中【权值最大】的一条边，重复直到图不含圈且连通（得生成树）。\n- 注意破圈法比较的是【当前图中】圈上的边权（讲义例：CD 原本在圈上、轮到时已成为桥，要看当前剩余图，原圈边未必永远该删）；等权时两种方法总权相同但选边可能不同。\n\n[[离散数学/笔记/09-树#破圈法与避圈法|正文对应小节 ↗]]",
+      "color": "4"
+    },
+    {
+      "id": "c11bd1f538824b14",
+      "type": "text",
+      "x": 430,
+      "y": 1606,
+      "width": 320,
+      "height": 129,
+      "text": "### 正确性原理与选择对比\n\n[[离散数学/笔记/09-树#5.4 算法的正确性|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "aba4a17c1e3c4be9",
+      "type": "text",
+      "x": 850,
+      "y": 1509,
+      "width": 610,
+      "height": 323,
+      "text": "### 切分性质（Cut Property）——三算法共同根基\n\n- 切分性质：把顶点集分成不交两部分 (S, V−S)，横跨两侧的所有边中【权值最小】的那条边（轻边）必定属于某棵最小生成树（若无重权冲突则必属于所有 MST）。\n- Prim 正是切分性质的直接反复应用；Kruskal 每次选的全局最小不成圈边也满足某个切分的轻边条件，故二者都算出的 MST 总权相同且都最优。\n\n[[离散数学/笔记/09-树#5.4 算法的正确性|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "c5743f02e0c6405d",
+      "type": "text",
+      "x": 430,
+      "y": 2002,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "cd24d8c14eeb4293",
+      "type": "text",
+      "x": 850,
+      "y": 1886,
+      "width": 610,
+      "height": 325,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：给一张 6 顶点 9 边含两条等权边的加权图，分别手算 Prim（写出每轮 S 集和选边）与 Kruskal（写考察顺序及跳过哪条边），验证总权相等。\n- 问2：说明 Kruskal 某轮跳过的边一定在当前已选边集合构成的连通块内部吗？为什么跳过它而不是删别的边？\n- 问3：边权全不相等时为什么 MST 唯一（用切分性质口述理由）？\n\n[[离散数学/笔记/09-树#5. 最小生成树|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "1563e9dfba4c4180",
+      "type": "text",
+      "x": 430,
+      "y": 2443,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
       "color": "6"
     },
     {
-      "id": "9f6e4f2ded6164d4",
-      "type": "text",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 114,
-      "text": "### 5. 最小生成树\n\n[[离散数学/笔记/09-树#5. 最小生成树|正文]] · [[离散数学/笔记/figures/09-树-总览.canvas|章节总览]]",
-      "color": "4"
-    },
-    {
-      "id": "b39ce1937b19544c",
+      "id": "5ce7b238a3704f37",
       "type": "file",
-      "x": 605,
-      "y": 722,
-      "width": 750,
-      "height": 366,
+      "x": 850,
+      "y": 2265,
+      "width": 540,
+      "height": 263,
       "file": "离散数学/笔记/figures/09-MST割边引理.png"
     },
     {
-      "id": "2d3d1d3669964d54",
+      "id": "d70cf787afcb4989",
       "type": "text",
-      "x": 605,
-      "y": 1108,
-      "width": 750,
-      "height": 114,
-      "text": "### 最小生成树割边引理的反证示意\n\n[[离散数学/笔记/09-树#5. 最小生成树|图在正文中的位置]]",
-      "color": "4"
+      "x": 850,
+      "y": 2550,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】09-MST割边引理\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/09-树|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "b18bf29cd29d83dc",
-      "fromNode": "9f6e4f2ded6164d4",
+      "id": "5b85934b23f54fc5",
+      "fromNode": "caa89556f55049d2",
       "fromSide": "right",
-      "toNode": "49a3f296ac4ee9d8",
+      "toNode": "36fb9e1fcc9c4da1",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
     },
     {
-      "id": "19ffb93532437468",
-      "fromNode": "9f6e4f2ded6164d4",
+      "id": "e446d674a9594e91",
+      "fromNode": "36fb9e1fcc9c4da1",
       "fromSide": "right",
-      "toNode": "534c3e3ff55edf33",
+      "toNode": "f93ba699ed9b4c5f",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
     },
     {
-      "id": "214b645c517e9804",
-      "fromNode": "9f6e4f2ded6164d4",
+      "id": "89e2768b06724551",
+      "fromNode": "caa89556f55049d2",
       "fromSide": "right",
-      "toNode": "450ca3ef85fc2208",
+      "toNode": "803b1b1914f3437c",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "1fac360bdfb74aa4",
+      "fromNode": "803b1b1914f3437c",
+      "fromSide": "right",
+      "toNode": "67cc1952ed524323",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "8898da4fa5ba4744",
+      "fromNode": "caa89556f55049d2",
+      "fromSide": "right",
+      "toNode": "f62b94053f794761",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "831ca76e5321424f",
+      "fromNode": "f62b94053f794761",
+      "fromSide": "right",
+      "toNode": "0c010d89ce004f81",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "f59e0c7491f74816",
+      "fromNode": "f62b94053f794761",
+      "fromSide": "right",
+      "toNode": "883abfa1a06846de",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "10ffc896659440bc",
+      "fromNode": "caa89556f55049d2",
+      "fromSide": "right",
+      "toNode": "c11bd1f538824b14",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "9e959be8fa37494a",
+      "fromNode": "c11bd1f538824b14",
+      "fromSide": "right",
+      "toNode": "aba4a17c1e3c4be9",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "8c76f63305e04344",
+      "fromNode": "caa89556f55049d2",
+      "fromSide": "right",
+      "toNode": "c5743f02e0c6405d",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "1c1421c1a8694a06",
+      "fromNode": "c5743f02e0c6405d",
+      "fromSide": "right",
+      "toNode": "cd24d8c14eeb4293",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "8992c23b207142c6",
+      "fromNode": "caa89556f55049d2",
+      "fromSide": "right",
+      "toNode": "1563e9dfba4c4180",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "23009ac99ac745c7",
+      "fromNode": "1563e9dfba4c4180",
+      "fromSide": "right",
+      "toNode": "5ce7b238a3704f37",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "fd912a932b364e56",
+      "fromNode": "1563e9dfba4c4180",
+      "fromSide": "right",
+      "toNode": "d70cf787afcb4989",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

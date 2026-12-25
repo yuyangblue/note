@@ -1,129 +1,319 @@
 {
   "nodes": [
     {
-      "id": "1a4b90057f393532",
+      "id": "c219a200f8ed46ee",
       "type": "text",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "text": "### 无向树连通且无环\n\n有限树任意两点之间恰有一条简单路径。n 个顶点的树恰有 n−1 条边。\n\n[[离散数学/笔记/09-树#1.3 树的等价刻画|正文 ↗]]",
+      "x": 0,
+      "y": 1050,
+      "width": 350,
+      "height": 324,
+      "text": "### 第 9 章 树 · 全章思维导图\n\n主线：树的定义与六种等价判法 → 满 m 叉树计数 → 有根树术语 → 五大应用（BST/决策/哈夫曼/博弈）→ 三种遍历与波兰式 → DFS/BFS 生成树 → Prim/Kruskal 最小生成树。\n\n[[离散数学/笔记/09-树|整篇笔记]] · [[离散数学/笔记/figures/09-树-总览.canvas|章节总览]] · [[离散数学/00-索引|课程索引]] · [[离散数学/常见错误汇总|常见错误汇总]]",
       "color": "4"
     },
     {
-      "id": "c4b22160d0e9451d",
+      "id": "0be878ca851048db",
       "type": "text",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
-      "text": "### 指定根后获得层级\n\n根没有父节点，其他节点各有一个父节点。节点到根的路径确定其深度。\n\n[[离散数学/笔记/09-树#1.4 有根树|正文 ↗]]",
+      "x": 430,
+      "y": 207,
+      "width": 320,
+      "height": 129,
+      "text": "### 1. 树的基本概念\n\n[[离散数学/笔记/09-树#1. 树的基本概念|正文 ↗]] · [[离散数学/笔记/figures/09-01-树的基本概念.canvas|打开导图]]",
+      "color": "4"
+    },
+    {
+      "id": "38a89fd3fffb4a0e",
+      "type": "text",
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 231,
+      "text": "### 【公式】核心考点速记\n\n- 树=连通无圈简单图；六种等价判法（m=n−1 须配连通或无圈）\n- 满 m 叉树 n=mi+1、l=((m−1)n+1)/m\n- m 叉树高 h 至多有 m^h 叶 ⇒ h≥⌈log_m l⌉；二叉树独生也分左右\n\n[[离散数学/笔记/09-树#1. 树的基本概念|正文对应小节 ↗]]",
       "color": "5"
     },
     {
-      "id": "55e3388e4b94f9dc",
+      "id": "d8ff3bad640a4e36",
       "type": "text",
-      "x": 694,
-      "y": 392,
-      "width": 572,
-      "height": 148,
-      "text": "### 遍历由访问根的时机区分\n\n二叉树前序先根，中序在两棵子树之间访问根，后序最后访问根。\n\n[[离散数学/笔记/09-树#3.2 前序、中序与后序遍历|正文 ↗]]",
-      "color": "6"
+      "x": 850,
+      "y": 253,
+      "width": 610,
+      "height": 291,
+      "text": "### 【易错】二叉树特有细节（易错！）\n\n- 二叉树是【有序根树】：一个内点【只有一个孩子时也必须区分左孩子还是右孩子】！只有一个左孩子的二叉树和只有一个右孩子的二叉树【是两棵不同的树】（左子树与右子树位置不同），而普通 m 叉树可只要求从左到右排顺序。\n- 二叉树的子树从左到右有序；有序根树孩子从左到右排列有先后。\n\n[[离散数学/笔记/09-树#1. 树的基本概念|正文对应小节 ↗]]",
+      "color": "1"
     },
     {
-      "id": "2d72201e9ed1a2e6",
+      "id": "1e647f24361b4fa6",
       "type": "text",
-      "x": 694,
-      "y": 560,
-      "width": 572,
-      "height": 176,
-      "text": "### 生成树保留原图所有顶点\n\n连通无向图可以用 DFS 或 BFS 记录首次发现每个顶点的边，从而得到一棵生成树。\n\n[[离散数学/笔记/09-树#4.1 生成树的定义|正文 ↗]]",
+      "x": 430,
+      "y": 666,
+      "width": 320,
+      "height": 160,
+      "text": "### 2. 树的应用（BST/决策树/前缀码/哈夫曼/博弈）\n\n[[离散数学/笔记/09-树#2. 树的应用|正文 ↗]] · [[离散数学/笔记/figures/09-02-树的应用.canvas|打开导图]]",
+      "color": "4"
+    },
+    {
+      "id": "0870f002d0874328",
+      "type": "text",
+      "x": 850,
+      "y": 598,
+      "width": 610,
+      "height": 296,
+      "text": "### 【公式】核心考点速记\n\n- BST：左<根<右，插入点=查找失败位置（顺序影响树形）\n- 决策树下界 h≥⌈log_t l⌉：8 币 3 叉高 2；排序 ⌈log₂(n!)⌉=Θ(nlogn)\n- 前缀码 ⇔ 字符全在叶上；哈夫曼合并最小两权求平均码长 Σpᵢlᵢ\n- minimax：MAX 取大、MIN 取小，自叶向根递推\n\n[[离散数学/笔记/09-树#2. 树的应用|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "ade8155317684246",
+      "type": "text",
+      "x": 430,
+      "y": 999,
+      "width": 320,
+      "height": 129,
+      "text": "### 3. 树的遍历与三种表达式记法\n\n[[离散数学/笔记/09-树#3. 树的遍历|正文 ↗]] · [[离散数学/笔记/figures/09-03-树的遍历.canvas|打开导图]]",
+      "color": "4"
+    },
+    {
+      "id": "29e91fff38f44236",
+      "type": "text",
+      "x": 850,
+      "y": 948,
+      "width": 610,
+      "height": 231,
+      "text": "### 【公式】核心考点速记\n\n- 前=根左右、中=左根右、后=左右根；BST 中序递增\n- 地址字典序 = 前序；前+中 或 后+中 唯一确定二叉树（前+后不行）\n- 中缀要括号，前缀(波兰)右向左算，后缀(逆波兰)左向右算\n\n[[离散数学/笔记/09-树#3. 树的遍历|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "26877522cf9c4be2",
+      "type": "text",
+      "x": 430,
+      "y": 1268,
+      "width": 320,
+      "height": 160,
+      "text": "### 4. 生成树与搜索算法（DFS / BFS）\n\n[[离散数学/笔记/09-树#4. 生成树|正文 ↗]] · [[离散数学/笔记/figures/09-04-生成树.canvas|打开导图]]",
+      "color": "4"
+    },
+    {
+      "id": "59ad3beec4fa4968",
+      "type": "text",
+      "x": 850,
+      "y": 1233,
+      "width": 610,
+      "height": 231,
+      "text": "### 【公式】核心考点速记\n\n- 生成树=含全部顶点的树子图；连通图生成树 n−1 边（森林 n−c）\n- DFS=回溯深入走到底再退；无向 DFS 非树边仅回边（指向祖先）\n- BFS=队列按层扩展；根到点树路径长=原图最短边数距离\n\n[[离散数学/笔记/09-树#4. 生成树|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "79b71547bf474860",
+      "type": "text",
+      "x": 430,
+      "y": 1553,
+      "width": 320,
+      "height": 160,
+      "text": "### 5. 最小生成树（Prim / Kruskal / 破圈法）\n\n[[离散数学/笔记/09-树#5. 最小生成树|正文 ↗]] · [[离散数学/笔记/figures/09-05-最小生成树.canvas|打开导图]]",
+      "color": "4"
+    },
+    {
+      "id": "f47e393c309d4338",
+      "type": "text",
+      "x": 850,
+      "y": 1518,
+      "width": 610,
+      "height": 231,
+      "text": "### 【公式】核心考点速记\n\n- MST 含 n−1 边求最小总权；边权全异则 MST 唯一\n- Prim 选「一端树内一端树外」最小边（始终连通）\n- Kruskal 选全局最小不成圈边（可分散合并）；破圈删圈中最大边\n\n[[离散数学/笔记/09-树#5. 最小生成树|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "6df39635082f441d",
+      "type": "text",
+      "x": 430,
+      "y": 1854,
+      "width": 320,
+      "height": 129,
+      "text": "### 第 9 章树 · 期末冲刺查缺补漏\n\n[[离散数学/笔记/09-树#6. 本章小结|正文 ↗]] · [[离散数学/笔记/figures/09-06-本章小结.canvas|打开导图]]",
       "color": "3"
     },
     {
-      "id": "8d1830453315939a",
+      "id": "088470d7dc4f4989",
       "type": "text",
-      "x": 694,
-      "y": 756,
-      "width": 572,
-      "height": 176,
-      "text": "### 最小生成树优化总边权\n\n在连通赋权无向图中，用 Prim 或 Kruskal 找到边权之和最小的生成树。\n\n[[离散数学/笔记/09-树#5.1 最小生成树的定义|正文 ↗]]",
-      "color": "2"
+      "x": 850,
+      "y": 1803,
+      "width": 610,
+      "height": 231,
+      "text": "### 【易错】本章重点与易错速查\n\n- 树六判法；n=mi+1 与 l 公式；h≥⌈log_m l⌉\n- 前+中/后+中唯一建树；前缀右算后缀左算\n- 哈夫曼合并最小权；Prim 跨树边 vs Kruskal 全局避圈\n\n[[离散数学/笔记/09-树#6. 本章小结|正文对应小节 ↗]]",
+      "color": "1"
     },
     {
-      "id": "225d42d6af5129c7",
+      "id": "b177d80642e54a43",
       "type": "text",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 148,
-      "text": "### 树\n\n从无环连通结构到最小生成树\n\n[[离散数学/笔记/09-树|正文]] · [[离散数学/笔记/figures/09-树-总览.canvas|章节总览]]",
-      "color": "4"
+      "x": 430,
+      "y": 2210,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
+      "color": "6"
     },
     {
-      "id": "425f402d27cc7455",
+      "id": "b2d305ec58f648b0",
       "type": "file",
-      "x": 605,
-      "y": 952,
-      "width": 750,
-      "height": 212,
+      "x": 850,
+      "y": 2088,
+      "width": 540,
+      "height": 152,
       "file": "离散数学/笔记/figures/09-生成树例.png"
     },
     {
-      "id": "e41c9a3c15e60c29",
+      "id": "576b0725012e4854",
       "type": "text",
-      "x": 605,
-      "y": 1184,
-      "width": 750,
-      "height": 114,
-      "text": "### 生成树举例\n\n[[离散数学/笔记/09-树#4. 生成树|图在正文中的位置]]",
-      "color": "4"
+      "x": 850,
+      "y": 2262,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】09-生成树例\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/09-树|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "4ebdfdf8820197a0",
-      "fromNode": "225d42d6af5129c7",
+      "id": "da32647630fe462a",
+      "fromNode": "c219a200f8ed46ee",
       "fromSide": "right",
-      "toNode": "1a4b90057f393532",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "ccb84c913bfc8228",
-      "fromNode": "225d42d6af5129c7",
-      "fromSide": "right",
-      "toNode": "c4b22160d0e9451d",
+      "toNode": "0be878ca851048db",
       "toSide": "left",
       "toEnd": "none",
-      "label": "指定根"
+      "color": "4"
     },
     {
-      "id": "d930b96e30f9f743",
-      "fromNode": "225d42d6af5129c7",
+      "id": "6e4c7a7a823f4df3",
+      "fromNode": "0be878ca851048db",
       "fromSide": "right",
-      "toNode": "55e3388e4b94f9dc",
+      "toNode": "38a89fd3fffb4a0e",
       "toSide": "left",
       "toEnd": "none",
-      "label": "访问节点"
+      "color": "4"
     },
     {
-      "id": "e6fcf22652177bea",
-      "fromNode": "225d42d6af5129c7",
+      "id": "ec88104587644d6a",
+      "fromNode": "0be878ca851048db",
       "fromSide": "right",
-      "toNode": "2d72201e9ed1a2e6",
+      "toNode": "d8ff3bad640a4e36",
       "toSide": "left",
       "toEnd": "none",
-      "label": "从一般图选边"
+      "color": "4"
     },
     {
-      "id": "35d2639acd94bc49",
-      "fromNode": "225d42d6af5129c7",
+      "id": "91a5f4b481c54b35",
+      "fromNode": "c219a200f8ed46ee",
       "fromSide": "right",
-      "toNode": "8d1830453315939a",
+      "toNode": "1e647f24361b4fa6",
       "toSide": "left",
       "toEnd": "none",
-      "label": "加入权重"
+      "color": "4"
+    },
+    {
+      "id": "54f7e82404974086",
+      "fromNode": "1e647f24361b4fa6",
+      "fromSide": "right",
+      "toNode": "0870f002d0874328",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "4"
+    },
+    {
+      "id": "450453ddd90d4c57",
+      "fromNode": "c219a200f8ed46ee",
+      "fromSide": "right",
+      "toNode": "ade8155317684246",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "4"
+    },
+    {
+      "id": "d8b86db0239942c3",
+      "fromNode": "ade8155317684246",
+      "fromSide": "right",
+      "toNode": "29e91fff38f44236",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "4"
+    },
+    {
+      "id": "3a3fb8c82df044fd",
+      "fromNode": "c219a200f8ed46ee",
+      "fromSide": "right",
+      "toNode": "26877522cf9c4be2",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "4"
+    },
+    {
+      "id": "1c17408f8a3b4378",
+      "fromNode": "26877522cf9c4be2",
+      "fromSide": "right",
+      "toNode": "59ad3beec4fa4968",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "4"
+    },
+    {
+      "id": "83b17b8f5d8b4db6",
+      "fromNode": "c219a200f8ed46ee",
+      "fromSide": "right",
+      "toNode": "79b71547bf474860",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "4"
+    },
+    {
+      "id": "509928148bef4a0b",
+      "fromNode": "79b71547bf474860",
+      "fromSide": "right",
+      "toNode": "f47e393c309d4338",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "4"
+    },
+    {
+      "id": "1b4407e88f8a4d69",
+      "fromNode": "c219a200f8ed46ee",
+      "fromSide": "right",
+      "toNode": "6df39635082f441d",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "f6ff163de40448b0",
+      "fromNode": "6df39635082f441d",
+      "fromSide": "right",
+      "toNode": "088470d7dc4f4989",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "bbd0afcddb594f83",
+      "fromNode": "c219a200f8ed46ee",
+      "fromSide": "right",
+      "toNode": "b177d80642e54a43",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "6d4eb8111a734166",
+      "fromNode": "b177d80642e54a43",
+      "fromSide": "right",
+      "toNode": "b2d305ec58f648b0",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "5730f52b1f774493",
+      "fromNode": "b177d80642e54a43",
+      "fromSide": "right",
+      "toNode": "576b0725012e4854",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

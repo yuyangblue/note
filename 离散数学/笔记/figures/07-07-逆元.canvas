@@ -1,90 +1,262 @@
 {
   "nodes": [
     {
-      "id": "358e2990e3f17c83",
+      "id": "8f13cb9f7ae846ee",
       "type": "text",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "text": "### 相对幺元求逆\n\n左逆 l 满足 l\\*a=e，右逆 r 满足 a\\*r=e。能双侧和 a 得到幺元的元素叫双侧逆。\n\n[[离散数学/笔记/07-代数系统#7.1 逆元的定义|正文 ↗]]",
-      "color": "4"
-    },
-    {
-      "id": "dc9f51afb6339faf",
-      "type": "text",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
-      "text": "### 结合律保证唯一性\n\n当左、右逆同时存在时，l=l\\*(a\\*r)=(l\\*a)\\*r=r。非结合的结构可能给出不唯一的逆。\n\n[[离散数学/笔记/07-代数系统#7.4 逆元的唯一性|正文 ↗]]",
+      "x": 0,
+      "y": 1167,
+      "width": 350,
+      "height": 292,
+      "text": "### 7. 逆元（左右逆元、唯一性与穿脱原则）\n\n代数系统核心：左逆 l*x=1、右逆 x*r=1；可结合是「左右逆相等且唯一」的关键前提！穿脱原则 (a*b)⁻¹=b⁻¹*a⁻¹。\n\n[[离散数学/笔记/07-代数系统#7. 逆元|正文]] · [[离散数学/笔记/figures/07-代数系统-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/07-代数系统-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
       "color": "5"
     },
     {
-      "id": "46b060b5a8f2b2cd",
+      "id": "9fd0c935dffa4e95",
       "type": "text",
-      "x": 694,
-      "y": 526,
-      "width": 572,
-      "height": 148,
-      "text": "### 用反序来抵消\n\n在有结合律和幺元的结构中，可逆元乘积的逆满足 (ab)⁻¹=b⁻¹a⁻¹。\n\n[[离散数学/笔记/07-代数系统#7.5 运算下求逆：穿脱原则|正文 ↗]]",
+      "x": 430,
+      "y": 255,
+      "width": 320,
+      "height": 129,
+      "text": "### 逆元定义与常见系统求逆\n\n[[离散数学/笔记/07-代数系统#7.1 逆元的定义|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "989148e41d1c4b0d",
+      "type": "text",
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 293,
+      "text": "### 【公式】逆元定义（依赖幺元！）\n\n- 讨论逆元【必须先存在幺元 1】（在无幺元系统里谈逆元没有意义）。\n- 左逆元：l*x = 1；右逆元：x*r = 1。同时满足 l=r=x⁻¹ 时称为 x 的逆元，记 x⁻¹（加法群/加法系统中记作 −x）。\n- 自逆特例：幺元 1 的逆元是它自己（1*1=1）；但一般情况下 x⁻¹ 不等于 x，只有满足 x²=1 的元素才自逆。\n\n[[离散数学/笔记/07-代数系统#7.1 逆元的定义|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "d5c923d7c6ac4664",
+      "type": "text",
+      "x": 850,
+      "y": 315,
+      "width": 610,
+      "height": 325,
+      "text": "### 常见系统哪些元素有逆\n\n- ⟨ℝ,×⟩（幺元 1）：除 0 外所有非零实数有逆 1/x；0 是零元，永远不可逆。\n- ⟨P(A),∩⟩（幺元 A）：只有 A 本身有逆（A∩A=A），其余子集都无逆；⟨P(A),∪⟩ 同理只有 ∅ 有逆。\n- 矩阵乘法：可逆方阵（det≠0）才有逆矩阵；函数复合：只有双射才有逆函数。\n\n[[离散数学/笔记/07-代数系统#7.2 常见系统中的逆|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "7b818f8c26f44bab",
+      "type": "text",
+      "x": 430,
+      "y": 933,
+      "width": 320,
+      "height": 129,
+      "text": "### 左右逆不等与逆元唯一性定理\n\n[[离散数学/笔记/07-代数系统#7.3 逆元不唯一的例子|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "6b5d0ba3ff574ff2",
+      "type": "text",
+      "x": 850,
+      "y": 694,
+      "width": 610,
+      "height": 260,
+      "text": "### 【易错】没有结合律/只有单侧逆时，逆元可以多个\n\n- 讲义图 3 运算表中（不结合！）：a 是幺元，b 有两个左逆元 b 和 c（因为 b*b=a 且 c*b=a），但右逆元只有 b 一个！\n- 证明它【不可结合】的反例：c*(b*b) = c*a = c，而 (c*b)*b = a*b = b，两者不等（c≠b）——恰好说明逆元唯一性必须依赖结合律！\n\n[[离散数学/笔记/07-代数系统#7.3 逆元不唯一的例子|正文对应小节 ↗]]",
+      "color": "1"
+    },
+    {
+      "id": "d778d88f6aae40ac",
+      "type": "text",
+      "x": 850,
+      "y": 976,
+      "width": 610,
+      "height": 325,
+      "text": "### 【公式】逆元唯一性定理与证明（必考）\n\n- 定理：在【可结合】代数系统 ⟨A,*,1⟩ 中，若元素 x 同时有左逆元 l 和右逆元 r，则 l=r 且唯一，记为 x⁻¹。\n- 标准证明链（背下来！）：l = l*1 = l*(x*r) = (l*x)*r = 1*r = r（每步依次用：幺元性质、右逆定义、结合律、左逆定义、幺元性质）。\n- 推论：若 x 有逆 x⁻¹，则 (x⁻¹)⁻¹ = x（因为 x⁻¹*x = x*x⁻¹ = 1，x 本身就是 x⁻¹ 的逆）；且 (a⁻¹)⁻¹ 中的括号不能少。\n\n[[离散数学/笔记/07-代数系统#7.4 逆元的唯一性|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "7cd40f983fe846f6",
+      "type": "text",
+      "x": 430,
+      "y": 1453,
+      "width": 320,
+      "height": 129,
+      "text": "### 穿脱原则\n\n[[离散数学/笔记/07-代数系统#7.5 运算下求逆：穿脱原则|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "c7f29c150d454b7e",
+      "type": "text",
+      "x": 850,
+      "y": 1355,
+      "width": 610,
+      "height": 325,
+      "text": "### 【公式】穿脱原则（鞋子袜子法则）\n\n- 若 a、b 都有逆元且运算可结合，则 a*b 也可逆，且 (a*b)⁻¹ = b⁻¹ * a⁻¹（顺序颠倒！不是 a⁻¹*b⁻¹）。\n- 验证：(b⁻¹a⁻¹)*(ab) = b⁻¹(a⁻¹a)b = b⁻¹·1·b = 1（右边同理），用逆元唯一性得证。\n- 推广：(a₁a₂…aₙ)⁻¹ = aₙ⁻¹…a₂⁻¹a₁⁻¹；结合律下若 a 可逆则消去律成立（见 7-08）。\n\n[[离散数学/笔记/07-代数系统#7.5 运算下求逆：穿脱原则|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "035fd9e8db674af7",
+      "type": "text",
+      "x": 430,
+      "y": 1834,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "9db02d7f046742a8",
+      "type": "text",
+      "x": 850,
+      "y": 1734,
+      "width": 610,
+      "height": 293,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：写出证明「可结合系统中左逆 l 与右逆 r 相等」的 5 步等式链，指出哪一步用到结合律（没有它为什么会多左逆？）。\n- 问2：在非结合系统中，为什么「b 有两个左逆元」并不与逆元唯一性定理矛盾？\n- 问3：利用穿脱原则写出 ((a*b)*c)⁻¹（设均结合且可逆）。\n\n[[离散数学/笔记/07-代数系统#7. 逆元|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "1975ecc1e0a84e3f",
+      "type": "text",
+      "x": 430,
+      "y": 2307,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
       "color": "6"
     },
     {
-      "id": "736c38bfc297498b",
-      "type": "text",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 114,
-      "text": "### 7. 逆元\n\n[[离散数学/笔记/07-代数系统#7. 逆元|正文]] · [[离散数学/笔记/figures/07-代数系统-总览.canvas|章节总览]]",
-      "color": "4"
-    },
-    {
-      "id": "00a2e5342a1c61fe",
+      "id": "1fd422c5d90e4495",
       "type": "file",
-      "x": 607,
-      "y": 694,
-      "width": 746,
-      "height": 560,
+      "x": 850,
+      "y": 2081,
+      "width": 479,
+      "height": 360,
       "file": "离散数学/笔记/figures/07ppt-逆元运算表.png"
     },
     {
-      "id": "8a53abc419ca8b3c",
+      "id": "6754da9efe83486a",
       "type": "text",
-      "x": 607,
-      "y": 1274,
-      "width": 746,
-      "height": 114,
-      "text": "### 逆元运算表\n\n[[离散数学/笔记/07-代数系统#7. 逆元|图在正文中的位置]]",
-      "color": "4"
+      "x": 850,
+      "y": 2463,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】07ppt-逆元运算表\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/07-代数系统|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "79bdc055a40ffe00",
-      "fromNode": "736c38bfc297498b",
+      "id": "a0dfb8e74778488b",
+      "fromNode": "8f13cb9f7ae846ee",
       "fromSide": "right",
-      "toNode": "358e2990e3f17c83",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "65615a949be65fd4",
-      "fromNode": "736c38bfc297498b",
-      "fromSide": "right",
-      "toNode": "dc9f51afb6339faf",
+      "toNode": "9fd0c935dffa4e95",
       "toSide": "left",
       "toEnd": "none",
-      "label": "条件"
+      "color": "5"
     },
     {
-      "id": "29e92bedc20c165a",
-      "fromNode": "736c38bfc297498b",
+      "id": "fcacb682b5b747a9",
+      "fromNode": "9fd0c935dffa4e95",
       "fromSide": "right",
-      "toNode": "46b060b5a8f2b2cd",
+      "toNode": "989148e41d1c4b0d",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "b5ba95d5e9fe4767",
+      "fromNode": "9fd0c935dffa4e95",
+      "fromSide": "right",
+      "toNode": "d5c923d7c6ac4664",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "6c6929b5db1b4d19",
+      "fromNode": "8f13cb9f7ae846ee",
+      "fromSide": "right",
+      "toNode": "7b818f8c26f44bab",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "84789c295d7542d2",
+      "fromNode": "7b818f8c26f44bab",
+      "fromSide": "right",
+      "toNode": "6b5d0ba3ff574ff2",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "bf242f33165d43fc",
+      "fromNode": "7b818f8c26f44bab",
+      "fromSide": "right",
+      "toNode": "d778d88f6aae40ac",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "157ada9cfcd443f9",
+      "fromNode": "8f13cb9f7ae846ee",
+      "fromSide": "right",
+      "toNode": "7cd40f983fe846f6",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "d9d3f9cc9bed4760",
+      "fromNode": "7cd40f983fe846f6",
+      "fromSide": "right",
+      "toNode": "c7f29c150d454b7e",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "2b69cdffd58046e6",
+      "fromNode": "8f13cb9f7ae846ee",
+      "fromSide": "right",
+      "toNode": "035fd9e8db674af7",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "e284f7c6d4ff4f13",
+      "fromNode": "035fd9e8db674af7",
+      "fromSide": "right",
+      "toNode": "9db02d7f046742a8",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "22cd00ad555740e6",
+      "fromNode": "8f13cb9f7ae846ee",
+      "fromSide": "right",
+      "toNode": "1975ecc1e0a84e3f",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "232b475bae3645a4",
+      "fromNode": "1975ecc1e0a84e3f",
+      "fromSide": "right",
+      "toNode": "1fd422c5d90e4495",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "d7f7b3f95d7946f0",
+      "fromNode": "1975ecc1e0a84e3f",
+      "fromSide": "right",
+      "toNode": "6754da9efe83486a",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

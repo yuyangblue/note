@@ -1,90 +1,300 @@
 {
   "nodes": [
     {
-      "id": "6bdf220f7456eb63",
+      "id": "72a1da068ce94b7b",
       "type": "text",
-      "text": "### 单源最短路\n\nDijkstra 从源点出发，用最小暂定距离选下一个顶点。边权非负时，选中顶点的距离可确定。\n\n[[离散数学/笔记/08-图论#8.3 Dijkstra 算法|正文 ↗]]",
-      "x": 694,
-      "y": 0,
-      "width": 572,
-      "height": 176,
-      "color": "4"
+      "x": 0,
+      "y": 1384,
+      "width": 350,
+      "height": 324,
+      "text": "### 8. 最短通路问题（Dijkstra / Floyd / TSP）\n\n算法大题必考：Dijkstra 单源最短路的标记表手算与负权限制、Floyd 全源递推矩阵更新、旅行商问题回路数与贪心失效反例。\n\n[[离散数学/笔记/08-图论#8. 最短通路问题|正文]] · [[离散数学/笔记/figures/08-图论-笔记导图.canvas|全章导图]] · [[离散数学/笔记/figures/08-图论-总览.canvas|章节总览]] · [[离散数学/常见错误汇总|常见错误汇总]]",
+      "color": "3"
     },
     {
-      "id": "99f9960b2973bb99",
+      "id": "82aa5ed3f3544bc3",
       "type": "text",
-      "text": "### 松弛与路径恢复\n\n尝试用已知路径加一条边改小邻居距离。改小时记录前驱，最后从目标回溯路径。\n\n[[离散数学/笔记/08-图论#8.3 Dijkstra 算法|正文 ↗]]",
-      "x": 694,
-      "y": 196,
-      "width": 572,
-      "height": 176,
+      "x": 430,
+      "y": 81,
+      "width": 320,
+      "height": 129,
+      "text": "### 加权图与最短通路定义\n\n[[离散数学/笔记/08-图论#8.1 加权图|本节正文 ↗]]",
       "color": "5"
     },
     {
-      "id": "ca6be16e8bf7ecff",
+      "id": "ed83a24765864614",
       "type": "text",
-      "text": "### 全源最短路\n\nFloyd 按次序允许顶点 k 作中转，比较直达记录与经 k 的两段距离之和。存在负环时需另外判定最短距离是否有定义。\n\n[[离散数学/笔记/08-图论#8.6 Floyd 算法|正文 ↗]]",
-      "x": 694,
-      "y": 526,
-      "width": 572,
-      "height": 176,
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 291,
+      "text": "### 加权图与最短通路\n\n- 加权图（赋权图）：每条边 e 附有实数权 w(e)（代表距离、费用、时间）；通路的长度定义为该通路所有边权【之和】（不是边数！除非无权图所有权为 1）。\n- 最短通路：在 u 到 v 的所有通路中总权最小者（在无负权回路下必存在最短基本路径；若有负权回路绕圈可无限变小则无最短值）。\n\n[[离散数学/笔记/08-图论#8.1 加权图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "0e8bec2747344fc0",
+      "type": "text",
+      "x": 430,
+      "y": 755,
+      "width": 320,
+      "height": 129,
+      "text": "### Dijkstra 算法手算与正确性\n\n[[离散数学/笔记/08-图论#8.2 最短通路问题|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "582dca7a82814c09",
+      "type": "text",
+      "x": 850,
+      "y": 345,
+      "width": 610,
+      "height": 356,
+      "text": "### 【题型】Dijkstra 算法逐步执行规范（手算满分流程）\n\n- 维护【已确定最短距离的顶点集 S】（初始 S=∅）；源点标记 L(源)=0，其余标记 L(v)=∞。\n- 每轮循环两步：① 从【不在 S 中】的顶点里选标记值 L(u) 【最小】的那个 u 加入 S（标记永久定型不再修改！）；② 对 u 的所有不在 S 中的邻居 v 做松弛更新：L(v) ← min{L(v), L(u) + w(u,v)}（并在旁记录前驱便于回溯路径）。\n- 重复直到所有顶点进 S 或目标点进 S。\n\n[[离散数学/笔记/08-图论#8.3 Dijkstra 算法|正文对应小节 ↗]]",
+      "color": "4"
+    },
+    {
+      "id": "c43c320a05644be0",
+      "type": "text",
+      "x": 850,
+      "y": 723,
+      "width": 610,
+      "height": 354,
+      "text": "### 【易错】Dijkstra 两大易错点\n\n- 【只适用非负权边】！权值必须 w≥0（正确性证明依赖「选最小标记进 S 后绕路不会更短」的贪心切割性质；若边权可为负，后发现的负边可能让已定型节点距离更小，Dijkstra 失效！）。\n- 已进 S 的点【不要】再拿去做松弛改标签（它已定型）；每轮选最小标记是「从未确定的点里选」，不是「当前已知点连出的所有边权最小值」（跨边最小与顶点标记最小不同——那叫 Prim 求最小生成树！千万别把 Dijkstra 做成 Prim！）。\n\n[[离散数学/笔记/08-图论#8.4 正确性证明|正文对应小节 ↗]]",
+      "color": "1"
+    },
+    {
+      "id": "606d68d37eb94155",
+      "type": "text",
+      "x": 850,
+      "y": 1099,
+      "width": 610,
+      "height": 195,
+      "text": "### 【公式】复杂度\n\n- 朴素邻接矩阵实现每轮扫描全体未选点找最小，时间复杂度 O(n²)（与边数无关）；用优先队列（二叉堆）优化可降至 O((n+m) log n)。\n\n[[离散数学/笔记/08-图论#8.5 复杂度|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "4e35cb87d8d74a95",
+      "type": "text",
+      "x": 430,
+      "y": 1446,
+      "width": 320,
+      "height": 129,
+      "text": "### Floyd 全源算法与 TSP\n\n[[离散数学/笔记/08-图论#8.6 Floyd 算法|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "b8d7a228830f4753",
+      "type": "text",
+      "x": 850,
+      "y": 1348,
+      "width": 610,
+      "height": 325,
+      "text": "### 【公式】Floyd（弗洛伊德）算法\n\n- 解决【全源对全顶点】最短路径（任意两点间最短路）：初始化距离矩阵 D⁽⁰⁾ 为直接边权（无直连边置 ∞，主对角线置 0）。\n- 递推公式（对中间允许顶点集逐步扩充 k=1..n）：dᵢⱼ^{(k)} = min{ dᵢⱼ^{(k−1)}, dᵢₖ^{(k−1)} + dₖⱼ^{(k−1)} }。\n- 复杂度 O(n³)（三重循环）；允许负权边（只要没有负权回路），若对角线出现负值说明存在负回路。\n\n[[离散数学/笔记/08-图论#8.6 Floyd 算法|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "41b3f24ee3fc4239",
+      "type": "text",
+      "x": 430,
+      "y": 1856,
+      "width": 320,
+      "height": 129,
+      "text": "### 旅行商问题 TSP\n\n[[离散数学/笔记/08-图论#8.7 旅行商问题|本节正文 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "906db65cc55d459a",
+      "type": "text",
+      "x": 850,
+      "y": 1727,
+      "width": 610,
+      "height": 387,
+      "text": "### 【公式】旅行商问题（TSP）与回路计数\n\n- 问题：给定 n 个城市及两两距离（边权），求【访问每个城市恰好一次并回到起点】的总费用最小回路 = 在完全图 Kn 中找【权最小的哈密顿回路】（NP 难问题！）。\n- 不同哈密顿回路数（固定城市集合、不区分起点）：(n−1)! 条有向环形排列；无向图顺逆时针算同一条再除以 2 → 【(n−1)! / 2】条！\n- 贪心最近邻失效警示：每一步去「最近的未访问城市」不保证全局最优——讲义四城反例 A→B→C→D→A 费用 11，而改走另一条回路费用更低（最近邻会步步入坑）。\n\n[[离散数学/笔记/08-图论#8.7 旅行商问题|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "e70897309da44223",
+      "type": "text",
+      "x": 430,
+      "y": 2284,
+      "width": 320,
+      "height": 92,
+      "text": "### 期末自测 · 主动回忆",
+      "color": "3"
+    },
+    {
+      "id": "766681ff0ff24de8",
+      "type": "text",
+      "x": 850,
+      "y": 2168,
+      "width": 610,
+      "height": 325,
+      "text": "### 【自测】期末自测 · 主动回忆（1）\n\n- 问1：给定讲义同款加权图，手算 Dijkstra 每一轮选中的点、更新后的标记表（写清楚谁松弛了谁），并指出为什么 Dijkstra 不能处理负权边。\n- 问2：完全图 K₆ 中有多少条不同的无向哈密顿回路？若固定起点 A 出发并考虑方向呢？\n- 问3：用一句话区分 Dijkstra 与 Prim 在每轮挑选边/点时的目标差异。\n\n[[离散数学/笔记/08-图论#8. 最短通路问题|正文核对答案 ↗]]",
+      "color": "3"
+    },
+    {
+      "id": "cea4d27bf5e44c1a",
+      "type": "text",
+      "x": 430,
+      "y": 2773,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
       "color": "6"
     },
     {
-      "id": "a6d0caabd0dedfea",
-      "type": "text",
-      "text": "### 8. 最短通路问题\n\n[[离散数学/笔记/08-图论#8. 最短通路问题|正文]] · [[离散数学/笔记/figures/08-图论-总览.canvas|章节总览]]",
-      "x": 0,
-      "y": 392,
-      "width": 388,
-      "height": 114,
-      "color": "4"
-    },
-    {
-      "id": "80e2546427ca48bb",
+      "id": "80c171edc7874b17",
       "type": "file",
-      "file": "离散数学/笔记/figures/08-Dijkstra完整例.png",
-      "x": 605,
-      "y": 722,
-      "width": 749,
-      "height": 519
+      "x": 850,
+      "y": 2547,
+      "width": 519,
+      "height": 360,
+      "file": "离散数学/笔记/figures/08-Dijkstra完整例.png"
     },
     {
-      "id": "fdfdf1ce59995b4b",
+      "id": "3a67880c12c243fa",
       "type": "text",
-      "text": "### Dijkstra完整例\n\n[[离散数学/笔记/08-图论#8. 最短通路问题|图在正文中的位置]]",
-      "x": 605,
-      "y": 1261,
-      "width": 750,
-      "height": 114,
-      "color": "4"
+      "x": 850,
+      "y": 2929,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】08-Dijkstra完整例\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/08-图论|回到正文 ↗]]",
+      "color": "6"
     }
   ],
   "edges": [
     {
-      "id": "6ad3db232205d2fd",
-      "fromNode": "a6d0caabd0dedfea",
+      "id": "6a4e66b3bd424a9e",
+      "fromNode": "72a1da068ce94b7b",
       "fromSide": "right",
-      "toNode": "6bdf220f7456eb63",
-      "toSide": "left",
-      "toEnd": "none"
-    },
-    {
-      "id": "6f3af19e6115d0c2",
-      "fromNode": "a6d0caabd0dedfea",
-      "fromSide": "right",
-      "toNode": "99f9960b2973bb99",
+      "toNode": "82aa5ed3f3544bc3",
       "toSide": "left",
       "toEnd": "none",
-      "label": "计算"
+      "color": "5"
     },
     {
-      "id": "f6448267463aeb3b",
-      "fromNode": "a6d0caabd0dedfea",
+      "id": "de185f76cae84930",
+      "fromNode": "82aa5ed3f3544bc3",
       "fromSide": "right",
-      "toNode": "ca6be16e8bf7ecff",
+      "toNode": "ed83a24765864614",
       "toSide": "left",
-      "toEnd": "none"
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "56452a50dc2b4577",
+      "fromNode": "72a1da068ce94b7b",
+      "fromSide": "right",
+      "toNode": "0e8bec2747344fc0",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "245cc9745eb740cb",
+      "fromNode": "0e8bec2747344fc0",
+      "fromSide": "right",
+      "toNode": "582dca7a82814c09",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "0eba257da2dc4b9a",
+      "fromNode": "0e8bec2747344fc0",
+      "fromSide": "right",
+      "toNode": "c43c320a05644be0",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "f54a25ab5dca4997",
+      "fromNode": "0e8bec2747344fc0",
+      "fromSide": "right",
+      "toNode": "606d68d37eb94155",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "4a5d22192fc649bf",
+      "fromNode": "72a1da068ce94b7b",
+      "fromSide": "right",
+      "toNode": "4e35cb87d8d74a95",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "b6f30eaa37844255",
+      "fromNode": "4e35cb87d8d74a95",
+      "fromSide": "right",
+      "toNode": "b8d7a228830f4753",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "c4b1b03297bb464c",
+      "fromNode": "72a1da068ce94b7b",
+      "fromSide": "right",
+      "toNode": "41b3f24ee3fc4239",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "7191dec707224cf6",
+      "fromNode": "41b3f24ee3fc4239",
+      "fromSide": "right",
+      "toNode": "906db65cc55d459a",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "5"
+    },
+    {
+      "id": "b7c4a69b10024ec3",
+      "fromNode": "72a1da068ce94b7b",
+      "fromSide": "right",
+      "toNode": "e70897309da44223",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "0172af656bdb48d9",
+      "fromNode": "e70897309da44223",
+      "fromSide": "right",
+      "toNode": "766681ff0ff24de8",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "4bcb707b94da40c4",
+      "fromNode": "72a1da068ce94b7b",
+      "fromSide": "right",
+      "toNode": "cea4d27bf5e44c1a",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "c3d87a6304e647a9",
+      "fromNode": "cea4d27bf5e44c1a",
+      "fromSide": "right",
+      "toNode": "80c171edc7874b17",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "eaafc5d38c7441bc",
+      "fromNode": "cea4d27bf5e44c1a",
+      "fromSide": "right",
+      "toNode": "3a67880c12c243fa",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
     }
   ]
 }

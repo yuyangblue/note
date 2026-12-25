@@ -1,19 +1,452 @@
 {
-	"nodes":[
-		{"id":"d6af356f65beaed4","type":"text","text":"### 二分图等价于无奇圈\n\n用 BFS 按层染两色。只要存在同色相邻点，就无法得到二分划分。\n\n[[离散数学/笔记/10-特殊图#2.2 二分图的判定|正文 ↗]]","x":694,"y":0,"width":572,"height":148,"color":"4"},
-		{"id":"1a6844288833fcd8","type":"text","text":"### 霍尔条件判左部能否饱和\n\n二分图左部 X 中每个 S⊆X 都要满足 |N(S)|≥|S|。满足时存在使 X 饱和的匹配。\n\n[[离散数学/笔记/10-特殊图#3.4 霍尔婚姻定理|正文 ↗]]","x":694,"y":168,"width":572,"height":176,"color":"5"},
-		{"id":"03b5c25dd5a6e877","type":"text","text":"### 欧拉回路看度数\n\n非孤立顶点连通且各点的度都为偶数时，存在每条边恰走一次的闭通路。\n\n[[离散数学/笔记/10-特殊图#4.3 无向图的判定定理|正文 ↗]]","x":694,"y":364,"width":572,"height":176,"color":"6"},
-		{"id":"b55ec91e8ae4e1ad","type":"text","text":"### 哈密顿回路访问所有顶点\n\n每个顶点恰访问一次后返回起点。可先用删点后的连通分支数量检查必要条件。\n\n[[离散数学/笔记/10-特殊图#5.2 哈密顿通路与回路的定义|正文 ↗]]","x":694,"y":560,"width":572,"height":176,"color":"3"},
-		{"id":"629f3d2337f15b83","type":"text","text":"### 欧拉公式计面数\n\n连通平面图满足 v−e+f=2，f 包含外部面。公式用于已经存在的平面嵌入。\n\n[[离散数学/笔记/10-特殊图#6.2 面与欧拉公式|正文 ↗]]","x":694,"y":756,"width":572,"height":176,"color":"2"},
-		{"id":"5a9a1fd15e1623e4","type":"text","text":"### 特殊图\n\n按题目目标选择结构判据\n\n[[离散数学/笔记/10-特殊图|正文]] · [[离散数学/笔记/figures/10-特殊图-总览.canvas|章节总览]]","x":0,"y":364,"width":388,"height":148,"color":"4"},
-		{"id":"11737743811132e1","type":"file","file":"离散数学/笔记/figures/10-欧拉哈密顿对比.png","x":605,"y":952,"width":750,"height":341},
-		{"id":"333271e27678fd99","type":"text","text":"### 欧拉图与哈密顿图\n\n[[离散数学/笔记/10-特殊图#4. 欧拉通路与回路|图在正文中的位置]]","x":605,"y":1313,"width":750,"height":114,"color":"4"}
-	],
-	"edges":[
-		{"id":"6a1f0013a61d60bd","fromNode":"5a9a1fd15e1623e4","fromSide":"right","toNode":"d6af356f65beaed4","toSide":"left","toEnd":"none"},
-		{"id":"2e519011f3619e2b","fromNode":"5a9a1fd15e1623e4","fromSide":"right","toNode":"1a6844288833fcd8","toSide":"left","toEnd":"none","label":"分部结构"},
-		{"id":"0bb9570b7ecb423f","fromNode":"5a9a1fd15e1623e4","fromSide":"right","toNode":"03b5c25dd5a6e877","toSide":"left","toEnd":"none","label":"边覆盖目标"},
-		{"id":"e9c79c256247dcbd","fromNode":"5a9a1fd15e1623e4","fromSide":"right","toNode":"b55ec91e8ae4e1ad","toSide":"left","toEnd":"none","label":"顶点覆盖目标"},
-		{"id":"127d29e1c31cdae1","fromNode":"5a9a1fd15e1623e4","fromSide":"right","toNode":"629f3d2337f15b83","toSide":"left","toEnd":"none","label":"绘制与着色"}
-	]
+  "nodes": [
+    {
+      "id": "65b1876b9d4a4683",
+      "type": "text",
+      "x": 0,
+      "y": 2106,
+      "width": 350,
+      "height": 324,
+      "text": "### 第 10 章 特殊图 · 全章思维导图\n\n主线：特殊简单图参数 → 二分图判定（无奇圈）→ 匹配（Hall/增广路）→ 欧拉（边）与哈密顿（点）→ 平面图（欧拉公式/库拉图斯基）→ 图着色（色数表）。\n\n[[离散数学/笔记/10-特殊图|整篇笔记]] · [[离散数学/笔记/figures/10-特殊图-总览.canvas|章节总览]] · [[离散数学/00-索引|课程索引]] · [[离散数学/常见错误汇总|常见错误汇总]]",
+      "color": "6"
+    },
+    {
+      "id": "859b32c68556434b",
+      "type": "text",
+      "x": 430,
+      "y": 51,
+      "width": 320,
+      "height": 129,
+      "text": "### 1. 特殊简单图（Kₙ / Cₙ / Wₙ / Qₙ）\n\n[[离散数学/笔记/10-特殊图#1. 特殊简单图|正文 ↗]] · [[离散数学/笔记/figures/10-01-特殊简单图.canvas|打开导图]]",
+      "color": "6"
+    },
+    {
+      "id": "3a2d8cd879f64a46",
+      "type": "text",
+      "x": 850,
+      "y": 0,
+      "width": 610,
+      "height": 231,
+      "text": "### 【公式】核心考点速记\n\n- Kₙ 边 n(n−1)/2；Cₙ 边 n 且 2 正则\n- Wₙ 有 n+1 顶点、2n 边、2n 总度对应色数 n 偶 3 奇 4\n- Qₙ：2ⁿ 点、n·2^{n−1} 边、n 正则、二分图（χ=2）\n\n[[离散数学/笔记/10-特殊图#1. 特殊简单图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "1cb21e62d1814898",
+      "type": "text",
+      "x": 430,
+      "y": 336,
+      "width": 320,
+      "height": 129,
+      "text": "### 2. 二分图（二部图）判定\n\n[[离散数学/笔记/10-特殊图#2. 二分图|正文 ↗]] · [[离散数学/笔记/figures/10-02-二分图.canvas|打开导图]]",
+      "color": "6"
+    },
+    {
+      "id": "d7f84c5b8edf4e6a",
+      "type": "text",
+      "x": 850,
+      "y": 285,
+      "width": 610,
+      "height": 231,
+      "text": "### 【公式】核心考点速记\n\n- 二分图：V₁,V₂ 内部无边，边全跨组；完全二部边数 mn\n- 等价判定：二色可正常染 ⇔ 无奇圈（充要！）\n- 有奇圈必非二分图；只含偶圈不等于就是二分图\n\n[[离散数学/笔记/10-特殊图#2. 二分图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "c95e35358bf24e02",
+      "type": "text",
+      "x": 430,
+      "y": 827,
+      "width": 320,
+      "height": 160,
+      "text": "### 3. 匹配（极大/最大/增广路/霍尔定理）\n\n[[离散数学/笔记/10-特殊图#3. 匹配|正文 ↗]] · [[离散数学/笔记/figures/10-03-匹配.canvas|打开导图]]",
+      "color": "6"
+    },
+    {
+      "id": "e197d138d2d04c46",
+      "type": "text",
+      "x": 850,
+      "y": 570,
+      "width": 610,
+      "height": 361,
+      "text": "### 【公式】核心考点速记\n\n- 匹配边互不相邻；完全匹配饱和 V₁、完美匹配饱和全体（|M|=|V|/2）\n- 极大≠最大（P₄ 中{bc}极大但最大为 2）；Berge：最大匹配 ⇔ 无增广路\n- 增广路两端非饱和、首尾边非匹配，翻转净增 1 对\n- Hall：|N(S)|≥|S|（∀S⊆V₁）完全匹配充要；k 正则二分图必有完美匹配\n- König：二分图最大匹配数=最小点覆盖数\n\n[[离散数学/笔记/10-特殊图#3. 匹配|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "e15dd67078334b16",
+      "type": "text",
+      "x": 850,
+      "y": 953,
+      "width": 610,
+      "height": 291,
+      "text": "### 【易错】极大匹配 vs 最大匹配（年年考！）\n\n- 极大匹配（maximal）：边集已【极大】——往 M 里【再加任何一条原图的边】都会破坏匹配性（每条未选边至少有一个端点已被 M 饱和，即 M 饱和了所有边）。\n- 最大匹配（maximum）：匹配边数【最多】（大小为最大匹配数 ν(G)，满足 |M| ≤ ⌊n/2⌋）。\n\n[[离散数学/笔记/10-特殊图#3. 匹配|正文对应小节 ↗]]",
+      "color": "1"
+    },
+    {
+      "id": "e4afe0aa58644969",
+      "type": "text",
+      "x": 430,
+      "y": 1365,
+      "width": 320,
+      "height": 129,
+      "text": "### 4. 欧拉通路与回路（一笔画）\n\n[[离散数学/笔记/10-特殊图#4. 欧拉通路与回路|正文 ↗]] · [[离散数学/笔记/figures/10-04-欧拉通路与回路.canvas|打开导图]]",
+      "color": "6"
+    },
+    {
+      "id": "4b4c7ea461034ab5",
+      "type": "text",
+      "x": 850,
+      "y": 1298,
+      "width": 610,
+      "height": 264,
+      "text": "### 【公式】核心考点速记\n\n- 欧拉遍历【边】不重复，顶点可重复；回路起终重合\n- 无向：全偶度连通⇒回路；恰 2 奇点连通⇒通路（起点奇点终奇点）\n- 有向：入度=出度⇒回路；恰一+1起点、一−1终点且余平衡\n- Fleury 非桥优先（别无选择才过桥）\n\n[[离散数学/笔记/10-特殊图#4. 欧拉通路与回路|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "8efe373ca47e4874",
+      "type": "text",
+      "x": 430,
+      "y": 1856,
+      "width": 320,
+      "height": 129,
+      "text": "### 5. 哈密顿通路与回路\n\n[[离散数学/笔记/10-特殊图#5. 哈密顿通路与回路|正文 ↗]] · [[离散数学/笔记/figures/10-05-哈密顿通路与回路.canvas|打开导图]]",
+      "color": "6"
+    },
+    {
+      "id": "c1d51438fa594ec0",
+      "type": "text",
+      "x": 850,
+      "y": 1616,
+      "width": 610,
+      "height": 296,
+      "text": "### 【公式】核心考点速记\n\n- 哈密顿遍历【顶点】各一次（除首尾），边可不走遍\n- 充分条件（n≥3 简单）：Dirac deg≥n/2；Ore 不相邻点度数和≥n（非必要，C₅ 反例）\n- 必要条件 ω(G−S)≤|S|（非充分：彼得森图无回路有通路）\n- 格雷码=Qₙ 哈密顿回路；TSP=最小权哈密顿回路\n\n[[离散数学/笔记/10-特殊图#5. 哈密顿通路与回路|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "63b5b0690ee849a4",
+      "type": "text",
+      "x": 850,
+      "y": 1934,
+      "width": 610,
+      "height": 291,
+      "text": "### 【易错】复杂度地位：无充要条件\n\n- 判断一般图是否存在哈密顿回路是经典的【NP 完全问题】（NPC）——至今没有实用的简单充要条件，只有充分条件、必要条件和特殊图判定经验。\n- 【重要误区】有哈密顿回路一定连通（且每个顶点度 ≥2，n≥3 时）；但连通、偶度、边多都不保证有哈密顿回路。\n\n[[离散数学/笔记/10-特殊图#5. 哈密顿通路与回路|正文对应小节 ↗]]",
+      "color": "1"
+    },
+    {
+      "id": "4a1af605a3fb48e9",
+      "type": "text",
+      "x": 430,
+      "y": 2549,
+      "width": 320,
+      "height": 160,
+      "text": "### 6. 平面图（欧拉公式/边数上界/库拉图斯基）\n\n[[离散数学/笔记/10-特殊图#6. 平面图|正文 ↗]] · [[离散数学/笔记/figures/10-06-平面图.canvas|打开导图]]",
+      "color": "6"
+    },
+    {
+      "id": "475014d6d1b34d02",
+      "type": "text",
+      "x": 850,
+      "y": 2279,
+      "width": 610,
+      "height": 327,
+      "text": "### 【公式】核心考点速记\n\n- 平面图=可画成边除端点外不相交；K₅、K_{3,3} 非平面\n- 面度含外部面；桥算两面各一次或一面两次，Σdeg(R)=2e\n- 连通欧拉公式 v−e+r=2；边界上界 e≤3v−6、无三角 e≤2v−4（必要非充分！）\n- 初等细分插度 2 点 → 同胚；库拉图斯基：平面 ⇔ 不含 K₅/K_{3,3} 同胚子图\n\n[[离散数学/笔记/10-特殊图#6. 平面图|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "c13608e8a8cd4f97",
+      "type": "text",
+      "x": 850,
+      "y": 2628,
+      "width": 610,
+      "height": 352,
+      "text": "### 【易错】公式适用条件检查清单\n\n- ① 必须先保证图【连通】（不连通图不能直接套 v−e+r=2 或 e≤3v−6？注意 e≤3v−6 对不连通简单图 v≥3 通常也成立或更松，但欧拉公式 2 只对连通成立！）；② e≤3v−6 要求【简单图（无自环重边）且面度≥3（或 v≥3 连通简单）】，若有平行重边两点间双圈面度为 2 时不满足面度 3 前提！；③ e≤2v−4 要求无三角形（面度 ≥4），不能对含三角形的图乱用（K₄ 有 v=4,e=6 但 2v−4=4，6>4 是因为 K₄ 有三角面！）。\n\n[[离散数学/笔记/10-特殊图#6. 平面图|正文对应小节 ↗]]",
+      "color": "1"
+    },
+    {
+      "id": "829e5bf5ca2344b4",
+      "type": "text",
+      "x": 430,
+      "y": 3305,
+      "width": 320,
+      "height": 129,
+      "text": "### 7. 图着色与色数 χ(G)\n\n[[离散数学/笔记/10-特殊图#7. 图着色|正文 ↗]] · [[离散数学/笔记/figures/10-07-图着色.canvas|打开导图]]",
+      "color": "6"
+    },
+    {
+      "id": "22b443a1cc894a5d",
+      "type": "text",
+      "x": 850,
+      "y": 3034,
+      "width": 610,
+      "height": 296,
+      "text": "### 【公式】核心考点速记\n\n- 正常着色相邻异色；色数 χ(G) 最少色数；证明 =k 需上界构造+下界反证\n- 四色定理：仅平面图 χ≤4；五色定理 Kempe 换色链思想\n- 色数表：Kₙ=n、K_{m,n}=2、Cₙ 偶2奇3、Wₙ 偶3奇4、Qₙ=2\n- 应用：考试时段、频道、寄存器（冲突图顶点着色）\n\n[[离散数学/笔记/10-特殊图#7. 图着色|正文对应小节 ↗]]",
+      "color": "5"
+    },
+    {
+      "id": "f8b9138340bd40cf",
+      "type": "text",
+      "x": 850,
+      "y": 3352,
+      "width": 610,
+      "height": 354,
+      "text": "### 【易错】证明「χ(G)=k」的两步法规范\n\n- 大题要求证某图色数等于 k（例如 χ(G)=4）时，只给一种 k 色涂色方案【只能证明 χ(G) ≤ k】（不够！）！\n- 满分格式必须两部分：① 构造出一种 k 色正常着色方案（标出每点颜色或分组）⇒ χ(G)≤k；② 证明 k−1 种颜色【绝对不够】（例如图中含一个 k 阶完全子图 Kₖ 则 χ≥k 最省事；若不含 K₄ 则要反证假设 3 色可染，推导出某两个不相邻点被迫同色又与第三色邻居矛盾）⇒ χ(G)≥k；合并得 χ(G)=k。\n\n[[离散数学/笔记/10-特殊图#7. 图着色|正文对应小节 ↗]]",
+      "color": "1"
+    },
+    {
+      "id": "756c8fdb684f4050",
+      "type": "text",
+      "x": 430,
+      "y": 3842,
+      "width": 320,
+      "height": 129,
+      "text": "### 第 10 章特殊图 · 期末冲刺查缺补漏\n\n[[离散数学/笔记/10-特殊图#8. 本章小结|正文 ↗]] · [[离散数学/笔记/figures/10-08-本章小结.canvas|打开导图]]",
+      "color": "3"
+    },
+    {
+      "id": "c804f66a8cde411f",
+      "type": "text",
+      "x": 850,
+      "y": 3760,
+      "width": 610,
+      "height": 293,
+      "text": "### 【易错】本章重点与易错速查\n\n- 欧拉边、哈密顿点；Dirac/Ore 充分非必要（C₅），ω(G−S) 必要非充分（彼得森）\n- 欧拉 v−e+r=2、e≤3v−6（非充分）/e≤2v−4；K₅/K_{3,3} 与库拉图斯基\n- 色数表 Wₙ(n 偶3奇4)；四色定理仅平面图\n\n[[离散数学/笔记/10-特殊图#8. 本章小结|正文对应小节 ↗]]",
+      "color": "1"
+    },
+    {
+      "id": "5025843d50e84fd0",
+      "type": "text",
+      "x": 430,
+      "y": 4276,
+      "width": 320,
+      "height": 92,
+      "text": "### 核心图示速查",
+      "color": "6"
+    },
+    {
+      "id": "a07c913207e74957",
+      "type": "file",
+      "x": 850,
+      "y": 4107,
+      "width": 540,
+      "height": 245,
+      "file": "离散数学/笔记/figures/10-欧拉哈密顿对比.png"
+    },
+    {
+      "id": "cd8a6bac10674eac",
+      "type": "text",
+      "x": 850,
+      "y": 4374,
+      "width": 610,
+      "height": 163,
+      "text": "### 【图示】10-欧拉哈密顿对比\n\n- 复习建议：先看图复述对应定义、定理或构造步骤，再回正文核对细节\n\n[[离散数学/笔记/10-特殊图|回到正文 ↗]]",
+      "color": "6"
+    }
+  ],
+  "edges": [
+    {
+      "id": "7e2ef5b78b30484f",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "859b32c68556434b",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "f236ea31e93c4c89",
+      "fromNode": "859b32c68556434b",
+      "fromSide": "right",
+      "toNode": "3a2d8cd879f64a46",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "fa31d498d11b4907",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "1cb21e62d1814898",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "d7c97bc39411420f",
+      "fromNode": "1cb21e62d1814898",
+      "fromSide": "right",
+      "toNode": "d7f84c5b8edf4e6a",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "c6c41ff839ba4c1f",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "c95e35358bf24e02",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "5b8052a335f6437f",
+      "fromNode": "c95e35358bf24e02",
+      "fromSide": "right",
+      "toNode": "e197d138d2d04c46",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "16e85070f1a44bb2",
+      "fromNode": "c95e35358bf24e02",
+      "fromSide": "right",
+      "toNode": "e15dd67078334b16",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "acd75883cedc4b73",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "e4afe0aa58644969",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "95fa8f5dbd1b4561",
+      "fromNode": "e4afe0aa58644969",
+      "fromSide": "right",
+      "toNode": "4b4c7ea461034ab5",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "c6d3e72f40304e6c",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "8efe373ca47e4874",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "cb53a99c9335430c",
+      "fromNode": "8efe373ca47e4874",
+      "fromSide": "right",
+      "toNode": "c1d51438fa594ec0",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "ca9c47ff72bb482e",
+      "fromNode": "8efe373ca47e4874",
+      "fromSide": "right",
+      "toNode": "63b5b0690ee849a4",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "220c4f1c0b814f51",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "4a1af605a3fb48e9",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "483265e02d02462b",
+      "fromNode": "4a1af605a3fb48e9",
+      "fromSide": "right",
+      "toNode": "475014d6d1b34d02",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "7ebc4fedc15f4ae1",
+      "fromNode": "4a1af605a3fb48e9",
+      "fromSide": "right",
+      "toNode": "c13608e8a8cd4f97",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "79c54227b2fa48e2",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "829e5bf5ca2344b4",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "3d3984feba1d4ba8",
+      "fromNode": "829e5bf5ca2344b4",
+      "fromSide": "right",
+      "toNode": "22b443a1cc894a5d",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "60cfb48300454250",
+      "fromNode": "829e5bf5ca2344b4",
+      "fromSide": "right",
+      "toNode": "f8b9138340bd40cf",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "3fb4f450f97749aa",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "756c8fdb684f4050",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "7e09981ff4514875",
+      "fromNode": "756c8fdb684f4050",
+      "fromSide": "right",
+      "toNode": "c804f66a8cde411f",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "3"
+    },
+    {
+      "id": "87e581c17c2e4795",
+      "fromNode": "65b1876b9d4a4683",
+      "fromSide": "right",
+      "toNode": "5025843d50e84fd0",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "b5ad1a250020489c",
+      "fromNode": "5025843d50e84fd0",
+      "fromSide": "right",
+      "toNode": "a07c913207e74957",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    },
+    {
+      "id": "8dbfe54808314155",
+      "fromNode": "5025843d50e84fd0",
+      "fromSide": "right",
+      "toNode": "cd8a6bac10674eac",
+      "toSide": "left",
+      "toEnd": "none",
+      "color": "6"
+    }
+  ]
 }
