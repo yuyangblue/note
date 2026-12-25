@@ -42,7 +42,7 @@ Python 是一门已在世界上广泛使用的解释型语言．它提供了高�
 ### 一些平台提供的 Python 版本
 
 | 系统名/版本           | python 版本               |
-| ---------------- | ----------------------- |
+| --- | --- |
 | Noi Linux 2.0    | 3.8.0, Include requests |
 | Luogu 评测机        | 3.11.5, NumPy 1.25.2    |
 | 基于 Hydro 的 OJ    | 3.8.0+ Include NumPy    |
@@ -765,7 +765,7 @@ def fib(n):
 在这里介绍一些写算法可能用得到的内置库，具体用法可以自行搜索或者阅读 [官方文档](https://docs.python.org/3/library/index.html)．
 
 | 库名                                                                  | 用途             |
-| ------------------------------------------------------------------- | -------------- |
+| --- | --- |
 | [`array`](https://docs.python.org/3/library/array.html)             | 定长数组           |
 | [`argparse`](https://docs.python.org/3/library/argparse.html)       | 命令行参数处理        |
 | [`bisect`](https://docs.python.org/3/library/bisect.html)           | 二分查找           |

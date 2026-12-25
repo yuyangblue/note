@@ -326,7 +326,7 @@ $$\frac{\widehat{T} - \tau}{\widehat{\text{se}}(\widehat{T})} \rightsquigarrow N
 参数模型下，标准误与置信区间也可以用 Bootstrap 估计——唯一的改动是**抽样来源**：
 
 | 方法 | 从哪里抽 |
-|---|---|
+| --- | --- |
 | 非参数 Bootstrap（第 8 章，笔记未写） | 经验分布 $\widehat{F}_n$ |
 | **参数 Bootstrap** | 模型密度 $f(x;\widehat{\theta}_n)$（$\widehat{\theta}_n$ 可取 MLE 或矩估计） |
 

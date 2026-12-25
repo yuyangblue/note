@@ -49,7 +49,7 @@ Kate 可以自动识别当前文件使用的是什么编码，如果识别错误
 Kate 自 19.12 起支持 LSP Client，最初仅支持 C/C++、D、Fortran、Go、Latex/BibTeX、OCaml、Python、Rust，现如今支持如下表中的语言：
 
 |     语言     |                                       LSP Server                                      |
-| :--------: | :-----------------------------------------------------------------------------------: |
+| :---: | :---: |
 |    Bash    |        [bash-language-server](https://github.com/bash-lsp/bash-language-server)       |
 |    LaTeX   |                         [texlab](https://texlab.netlify.com/)                         |
 |   BibTeX   |                         [texlab](https://texlab.netlify.com/)                         |

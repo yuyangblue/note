@@ -110,7 +110,7 @@ $$P(a<X\le b)=F_X(b)-F_X(a).$$
 ### 2.1 三种核心连续分布
 
 | 分布 | 参数 | PDF | 均值 | 方差 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 连续均匀 | $a<b$ | $\frac{1}{b-a}$（$a\le x\le b$） | $\frac{a+b}{2}$ | $\frac{(b-a)^2}{12}$ |
 | 指数 | $\lambda>0$ | $\lambda e^{-\lambda x}$（$x\ge0$） | $\frac{1}{\lambda}$ | $\frac{1}{\lambda^2}$ |
 | 正态 | $\mu,\sigma^2$ | $\frac{1}{\sqrt{2\pi}\sigma}e^{-\frac{(x-\mu)^2}{2\sigma^2}}$ | $\mu$ | $\sigma^2$ |

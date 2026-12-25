@@ -133,7 +133,7 @@
 **其他自然的估计器**
 
 | 理论量 | 样本估计量 |
-|---|---|
+| --- | --- |
 | $\theta_X = E[X]$ | $\hat{\Theta}_X = \dfrac{1}{n}\sum_{i=1}^{n}X_i$ |
 | $\theta = E[g(X)]$ | $\hat{\Theta} = \dfrac{1}{n}\sum_{i=1}^{n}g(X_i)$ |
 | $v_X = \text{var}(X) = E[(X - \theta_X)^2]$ | $\hat{v}_X = \dfrac{1}{n}\sum_{i=1}^{n}(X_i - \hat{\Theta}_X)^2$ |

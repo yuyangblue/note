@@ -165,7 +165,7 @@
 - $n = \tau/\delta$ ｜ $p = \lambda\delta$ ｜ $np = \lambda\tau$
 
 |  | POISSON（泊松） | BERNOULLI（伯努利） |
-|---|---|---|
+| --- | --- | --- |
 | 到达时间 | 连续 | 离散 |
 | 到达率 | $\lambda$/单位时间 | $p$/每次试验 |
 | 到达次数的 PMF | 泊松 | 二项 |

@@ -39,7 +39,7 @@ author: zarttic, xk2013
 -   快捷键
 
     |                       命令                      |    操作   |
-    | :-------------------------------------------: | :-----: |
+| :---: | :---: |
     | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> |   编译．   |
     | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> |  编译并运行． |
     |          <kbd>Ctrl</kbd>+<kbd>R</kbd>         |   运行．   |

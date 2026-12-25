@@ -252,7 +252,7 @@ int main() {
 以下列出部分文件后缀以及其用途，具体的插件开发教程详见 [社区文档](https://docs.sublimetext.io/guide/extensibility/plugins/) 和 [官方文档](https://www.sublimetext.com/docs/3/)：
 
 | 后缀名                  | 用途                             |
-| -------------------- | ------------------------------ |
+| --- | --- |
 | .sublime-build       | 编译系统文件                         |
 | .sublime-completions | 文件名补全列表（一般为头文件）                |
 | .sublime-syntax      | 语法高亮文件                         |
@@ -280,7 +280,7 @@ ST 有复合快捷键，如<kbd>Ctrl</kbd>+<kbd>K</kbd>&<kbd>Ctrl</kbd>+<kbd>Bac
 部分快捷键：
 
 | 按键                                                                         | 命令                                                            |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| --- | --- |
 | <kbd>Ctrl</kbd>+<kbd>X</kbd>                                               | 剪切当前行                                                         |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>K</kbd>                              | 删除行                                                           |
 | <kbd>Ctrl</kbd>+<kbd>Enter</kbd>                                           | 在下方插入行                                                        |
