@@ -1,6 +1,4 @@
-- **一、学习目标**
-
----
+## 一、学习目标
 
 1. **理解 KMP 算法的核心思想**：掌握利用已匹配部分的信息避免回溯的原理
     
@@ -18,9 +16,7 @@
     
 8. **理解 KMP 与朴素匹配的性能差异**：KMP O(n+m) vs 朴素 O(n×m)
 
-- **二、实验介绍**
-
----
+## 二、实验介绍
 
 在文本编辑器和信息检索系统中，关键词高亮是基础功能。例如，在代码编辑器中搜索某个函数名、在网页中查找某个关键词，匹配到的结果会被高亮标注。朴素字符串匹配算法在匹配失败时需要回溯，效率较低。
 
@@ -41,13 +37,11 @@
 |朴素匹配|O(n×m)|O(1)|匹配失败时 i 回溯，j 重置|
 |KMP|O(n+m)|O(m)|匹配失败时 i 不回溯，j 通过 next 跳转|
 
-next[i] 表示模式串中前 i 个字符组成的子串的最长相等前后缀长度减 1（或 -1 表示无相等前后缀）。当匹配失败时，j = next[j] 直接跳转到下一个可能匹配的位置。
+设模式串长度为 $m$（下标 $0$ 到 $m-1$），`next` 数组分配 $m+1$ 个位置，下标 `j` 表示已匹配的字符个数（$0 \le j \le m$）。`next[j]`（$j \ge 1$）表示前缀 `P[0..j-1]` 的最长相等真前后缀长度，并约定哨兵 `next[0] = -1`。匹配时模式串下标 `j` 恰好等于已匹配字符数：当 `txt[i]` 与 `P[j]` 失配时执行 `j = next[j]` 直接退回可复用的前缀长度；若退到 `j = -1`（说明连模式串首字符都不相等），下一轮循环的 `j == -1` 分支让主串下标 `i` 前进一步并把 `j` 重置为 `0`。匹配成功长度为 `m` 时，用 `j = next[m]` 退回最长相等前后缀长度，即可继续查找有重叠的匹配。
 
 `\033[1;3Xm` 格式：`\033` 为 ESC 字符，`1` 为加粗，`3X` 中 X 取值 1-7 表示红绿黄蓝紫青白等颜色。`\033[0m` 重置颜色。
 
-- **三、程序整体设计**
-
----
+## 三、程序整体设计
 
 ![](http://115.156.107.145/cguserImages?_img=9aac6ccdc83246940f96a58e747ad29b.png)
 
@@ -70,9 +64,7 @@ next[i] 表示模式串中前 i 个字符组成的子串的最长相等前后缀
 |`main.c`|主控程序，菜单循环与用户交互|
 |`kmp.c`|KMP 算法核心实现（next 构建、匹配、高亮、HTML 导出）|
 |`kmp.h`|头文件，函数声明|
-- **四、数据结构定义**
-
----
+## 四、数据结构定义
 
 ```c
 static char text[100000];    // 存储文本内容
@@ -90,29 +82,74 @@ static int matched = 0;      // 是否已执行匹配的标志
 |`counts`|`int[100]`|每个关键词的匹配次数|
 |`matched`|`int`|标记是否已执行匹配，用于控制流程|
 
+由于不同关键词长度不一，`next` 数组在每次匹配时按 `strlen(pattern) + 1` 动态 `malloc` 分配、用完 `free`，不使用固定大小的 `next[256]`（关键词超过 255 个字符时后者会写越界）。数组含义与上面的约定完全一致：`next[0] = -1`，`next[1] = 0`，`next[j]`（$j \ge 2$）为前缀 `P[0..j-1]` 的最长相等真前后缀长度。
+
 ```c
-int next[256];  // 模式串的 next 数组
+#include <string.h>
+
+// buildNext：生成 next[0..m]；next[0] = -1，next[j]（j >= 1）为前缀 P[0..j-1] 的最长相等真前后缀长度
+static void buildNext(const char *p, int *next)
+{
+    int m = (int)strlen(p);
+    if (m == 0) return;
+    next[0] = -1;
+    next[1] = 0;
+    int len = 0;                         // 当前已匹配的最长前后缀长度
+    for (int i = 2; i <= m; i++) {       // 求前缀 P[0..i-1]（共 i 个字符）的 next 值
+        while (len > 0 && p[i - 1] != p[len])
+            len = next[len];             // next[len]（len >= 1）即长度 len 前缀的最长相等真前后缀长度
+        if (p[i - 1] == p[len]) len++;
+        next[i] = len;
+    }
+}
 ```
 
-next[i] 的含义：当模式串第 i 个字符匹配失败时，j 应该跳转到的位置。
-
-- **六、多关键词匹配模块**
-
----
+## 五、多关键词匹配模块
 
 ```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_PATTERNS 100
+#define MAX_POS      10000   // 每个关键词最多记录的起始位置数 + 1 个哨兵位
+
+// kmpMatch：统计 pattern 在 txt 中的匹配总次数（允许重叠匹配），起始位置写入 pos（以 -1 结尾）
+// pos 数组容量为 maxPos：最多记录 maxPos - 1 个位置，最后一个位置写 -1 哨兵；返回总匹配次数（可能大于记录的位置数）。
+static int kmpMatch(const char *txt, const char *pattern, int pos[], int maxPos)
+{
+    int m = (int)strlen(pattern);
+    if (m == 0 || maxPos < 1) return 0;   // 空关键词不匹配，防止死循环
+    int *next = (int *)malloc((m + 1) * sizeof(int));
+    if (!next) return 0;
+    buildNext(pattern, next);
+
+    int n = (int)strlen(txt);
+    int i = 0, j = 0, total = 0, stored = 0;
+    while (i < n) {
+        if (j == -1 || txt[i] == pattern[j]) { i++; j++; }
+        else j = next[j];                 // next[0] = -1 兜底，j > 0 时退回对应前缀长度
+        if (j == m) {                     // 在 txt[i - m] 处完成一次完整匹配
+            if (stored < maxPos - 1) pos[stored++] = i - m;
+            total++;
+            j = next[m];                  // 退回前缀的最长相等真前后缀长度，保留重叠匹配能力
+        }
+    }
+    pos[stored] = -1;                     // 结束标记（-1 表示结束）
+    free(next);
+    return total;
+}
+
+// multiKMP：对每个关键词独立执行 KMP，记录起始位置并返回所有关键词的匹配总次数
 int multiKMP(const char *txt, const char *patterns[], int pn,
-              int matches[][100], int *counts) {
+             int matches[][MAX_POS], int *counts)
+{
     int total = 0;
+    if (pn > MAX_PATTERNS) pn = MAX_PATTERNS;
     for (int k = 0; k < pn; k++) {
-        int *next = (int *)malloc(sizeof(int) * (strlen(patterns[k]) + 1));
-        int cnt = kmpMatch(txt, patterns[k], next);
-        counts[k] = cnt;
+        int cnt = kmpMatch(txt, patterns[k], matches[k], MAX_POS);
+        counts[k] = cnt;                  // 记录第 k 个关键词的出现总次数
         total += cnt;
-        // 记录每个匹配的起始位置
-        // ...
-        matches[k][pos] = -1;  // -1 表示结束
-        free(next);
     }
     return total;
 }
@@ -128,9 +165,7 @@ int multiKMP(const char *txt, const char *patterns[], int pn,
     
 5. 不同关键词使用不同颜色（模 7 循环），便于区分
 
-- **七、测试用例**
-
----
+## 六、测试用例
 
 |用例|操作|预期|
 |:--|:--|:--|
@@ -160,9 +195,7 @@ int multiKMP(const char *txt, const char *patterns[], int pn,
 |TC-21|输入空文本（直接 .）|文本长度为 0|
 |TC-22|无效菜单选项|提示"无效选项"|
 
-- **九、扩展任务**
-
----
+## 七、扩展任务
 
 **任务**：增加关键词替换功能，将文本中的关键词替换为指定字符串。
 
@@ -176,26 +209,47 @@ int multiKMP(const char *txt, const char *patterns[], int pn,
     
 
 ```c
-void replaceKeyword(char *txt, const char *pattern, const char *replacement) {
-    int next[256];
+#include <stdlib.h>
+#include <string.h>
+
+// replaceKeyword：从左到右进行非重叠替换（已替换输出部分不再参与匹配）
+// cap 为 txt 缓冲区的总字节容量；成功返回 1，pattern 为空或结果超出 cap 时返回 0 且不改动 txt
+int replaceKeyword(char *txt, size_t cap, const char *pattern, const char *replacement)
+{
+    int m = (int)strlen(pattern);
+    if (m == 0 || cap == 0) return 0;
+    int *next = (int *)malloc((m + 1) * sizeof(int));
+    char *tmp = (char *)malloc(cap);
+    if (!next || !tmp) { free(next); free(tmp); return 0; }
     buildNext(pattern, next);
-    char result[100000] = {0};
-    int i = 0, j = 0, k = 0;
-    int m = strlen(pattern), rlen = strlen(replacement);
-    while (txt[i]) {
+
+    size_t rlen = strlen(replacement);
+    size_t n = strlen(txt), k = 0, last = 0;   // last 指向尚未写入 tmp 的第一段原文起点
+    int i = 0, j = 0;
+    while ((size_t)i < n) {
         if (j == -1 || txt[i] == pattern[j]) { i++; j++; }
         else j = next[j];
-        if (j == m) {
-            strcat(result, replacement);
+        if (j == m) {                          // 命中区间为 txt[i - m .. i - 1]
+            size_t start = (size_t)i - (size_t)m;
+            size_t plain = start - last;       // 上次替换结束点到本次命中起点之间的未替换原文
+            if (k + plain + rlen + 1 > cap) { free(next); free(tmp); return 0; }
+            memcpy(tmp + k, txt + last, plain);
+            k += plain;
+            memcpy(tmp + k, replacement, rlen);
             k += rlen;
-            j = next[j - 1];
-            // i 已经过了匹配位置
-        } else {
-            result[k++] = txt[i - (j >= 0 ? 1 : 0)];
+            last = start + (size_t)m;          // 非重叠语义：跳过本次匹配的 m 个原字符
+            j = 0;                             // i 已停在匹配区间末尾之后，从模式串首字符重新比较
         }
     }
-    result[k] = '\0';
-    strcpy(txt, result);
+    size_t rest = n - last;                    // 文本末尾剩余的未替换原文
+    if (k + rest + 1 > cap) { free(next); free(tmp); return 0; }
+    memcpy(tmp + k, txt + last, rest);
+    k += rest;
+    tmp[k] = '\0';
+    memcpy(txt, tmp, k + 1);
+    free(next);
+    free(tmp);
+    return 1;
 }
 ```
 
@@ -203,9 +257,9 @@ void replaceKeyword(char *txt, const char *pattern, const char *replacement) {
 
 **要求**：
 
-1. 增加 "8-从文件读取" 选项
+1. 增加 "9-从文件读取" 选项
     
-2. 增加 "9-保存到文件" 选项
+2. 增加 "10-保存到文件" 选项
     
 3. 支持读取大文件并进行匹配
     
