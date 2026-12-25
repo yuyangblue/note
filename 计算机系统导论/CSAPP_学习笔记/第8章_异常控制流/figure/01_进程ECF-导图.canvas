@@ -1,191 +1,599 @@
 {
   "nodes": [
     {
-      "id": "1e0584a25d9f43bf",
+      "id": "578db4ed5b684b1a",
       "type": "text",
       "x": 36,
       "y": 36,
-      "width": 944,
-      "height": 86,
-      "text": "# 异常、进程与进程控制\n\n第 8 章 · 异常控制流",
+      "width": 940,
+      "height": 140,
+      "text": "# 第 8 章（上）· 异常、进程与进程控制查缺补漏导图\n**知识主线**：ECF 四层 → 四类异常与系统调用（用户/内核模式切换）→ 进程两抽象与上下文切换 → fork 进程图 → waitpid 回收与状态宏 → execve 变身与 shell 循环\n**期末考法**：模拟卷**第 2 题**（fork 进程树与输出分析），课本 **8.9–8.16、8.18、8.19**；考前只看清单收口小节与 §6",
       "color": "4"
     },
     {
-      "id": "d7a6e61de27d8600",
+      "id": "35f6598da6e045cb",
       "type": "text",
-      "x": 36,
-      "y": 150,
-      "width": 944,
-      "height": 44,
-      "text": "**异常按来源和恢复位置分类**",
-      "color": "4"
-    },
-    {
-      "id": "791c35e75f01d72a",
-      "type": "text",
-      "x": 36,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**异常机制**\n\n处理器遇到事件时交给内核处理程序，返回位置取决于异常类型。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1.1 异常的处理机制|正文]]",
-      "color": "4"
-    },
-    {
-      "id": "96d6fbb4850a04d6",
-      "type": "text",
-      "x": 556,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**中断**\n\n由外设或时钟等引起，处理结束通常继续下一条指令。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1.2 异常的类别|正文]]",
-      "color": "4"
-    },
-    {
-      "id": "f9ecd423a50616b3",
-      "type": "text",
-      "x": 36,
-      "y": 380,
-      "width": 944,
-      "height": 150,
-      "text": "**陷阱、故障、终止**\n\n系统调用是有意陷阱，可恢复故障能重试当前指令，终止类异常无法恢复。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1.2 异常的类别|正文]]",
-      "color": "4"
-    },
-    {
-      "id": "81839730a21b9846",
-      "type": "text",
-      "x": 36,
-      "y": 550,
-      "width": 944,
-      "height": 44,
-      "text": "**进程抽象及实现**",
+      "x": 296,
+      "y": 228,
+      "width": 680,
+      "height": 253,
+      "text": "**控制流与 ECF 四层（层次题必考）**\n正常控制流 = 跳转、调用、返回（响应程序自身变量变化）；**ECF 异常控制流**响应**系统状态变化**（定时器、磁盘完成、子进程退出、除零/缺页）。\n自底向上四层及实现者：\n① **硬件层·异常**（中断/陷阱/故障/终止）— 硬件+OS；\n② **OS 层·进程上下文切换** — 内核；\n③ **应用层接口·信号 signal** — OS 软件；\n④ **最高层·非本地跳转 setjmp/longjmp** — C 运行库（C++/Java 软件异常底层）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#0. 什么是异常控制流（ECF）？|↗ §0 ECF 概念]]",
       "color": "5"
     },
     {
-      "id": "cf93b66c662cbfca",
+      "id": "d1c71834077545c0",
       "type": "text",
-      "x": 36,
-      "y": 610,
-      "width": 424,
-      "height": 150,
-      "text": "**进程的两种抽象**\n\n逻辑控制流使进程看似独占 CPU，私有地址空间给出独立的内存视图。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2.1 进程的两个关键抽象|正文]]",
+      "x": 296,
+      "y": 503,
+      "width": 680,
+      "height": 230,
+      "text": "**异常机制：异常表与处理器动作**\n异常 = 控制流中的突变（同步：除零/缺页/系统调用，与当前指令有关；异步：I/O 完成/定时器，与当前指令无关）。\n每类异常有唯一非负整数**异常号 k**（x86-64 共 256 种：**0–31** Intel 固定、**32–255** OS 定义的中断和陷阱）；异常表基址存在**异常表基址寄存器**，表项 k 存处理程序地址。\n处理完三种归宿：返回 **I_curr**（当前指令重执行）、返回 **I_next**（下一条指令）、**终止程序不返回**。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1. 异常（8.1）|↗ §1 异常表]]",
       "color": "5"
     },
     {
-      "id": "6f3bb138f41e6773",
+      "id": "19639a61f5bf4ac8",
       "type": "text",
-      "x": 556,
-      "y": 610,
-      "width": 424,
-      "height": 150,
-      "text": "**上下文切换**\n\n内核保存旧进程上下文，再恢复下一进程的上下文。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2.6 上下文切换|正文]]",
+      "x": 296,
+      "y": 755,
+      "width": 680,
+      "height": 230,
+      "text": "**异常调用 vs 普通过程调用（4 区别简答）**\n• 返回地址：过程调用恒为下一条指令；异常可为 I_curr 或 I_next；\n• 压栈内容：异常除返回地址外还压额外处理器状态（如 EFLAGS）；\n• 压哪个栈：从用户程序陷入内核时，压到该进程的**内核栈**（防用户篡改、防用户栈溢出二次故障），RSP 切到内核栈；\n• 运行模式：异常处理程序在**内核模式**运行（有特权指令与全内存访问权），处理完用 `iret` 恢复并切回用户模式。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1. 异常（8.1）|↗ 1.1 异常处理机制]]",
       "color": "5"
     },
     {
-      "id": "8cad821fe5c0e4eb",
+      "id": "1c32e42e307b42e3",
       "type": "text",
       "x": 36,
-      "y": 780,
-      "width": 944,
-      "height": 44,
-      "text": "**Shell 创建并管理子进程**",
-      "color": "3"
-    },
-    {
-      "id": "19bfa964a28fe028",
-      "type": "text",
-      "x": 36,
-      "y": 840,
-      "width": 424,
-      "height": 150,
-      "text": "**fork**\n\n成功时在父进程返回子 PID，在子进程返回 0。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4.2 创建和终止进程|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "8ed49cf5f3d0c9ee",
-      "type": "text",
-      "x": 556,
-      "y": 840,
-      "width": 424,
-      "height": 150,
-      "text": "**execve**\n\n替换调用进程的程序映像，保留 PID，成功后不返回旧程序。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4.5 加载并运行程序：execve|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "f66ada18240b4bd3",
-      "type": "text",
-      "x": 36,
-      "y": 1010,
-      "width": 944,
-      "height": 150,
-      "text": "**waitpid**\n\n父进程等待或探测子进程状态，可回收已经终止的子进程。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4.3 回收子进程|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "176ca52906b001da",
-      "type": "text",
-      "x": 36,
-      "y": 1180,
-      "width": 944,
-      "height": 52,
-      "text": "**异常发生后的控制转移** · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1.1 异常的处理机制|查看正文]]",
+      "y": 542,
+      "width": 188,
+      "height": 128,
+      "text": "### ECF 总览与四层体系\n§0–§1.1\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#0. 什么是异常控制流（ECF）？|↗ 本节正文]]",
       "color": "5"
+    },
+    {
+      "id": "da3649580ec34477",
+      "type": "text",
+      "x": 296,
+      "y": 1037,
+      "width": 680,
+      "height": 253,
+      "text": "**四类异常对照表（一字不差背）**\n• **中断 interrupt**：来自 I/O 设备信号 | **异步** | **总是返回 I_next**（当前指令执行完后响应中断引脚）；\n• **陷阱 trap**：有意的异常（**系统调用**）| **同步** | **总是返回 I_next**；\n• **故障 fault**：潜在可恢复错误（**缺页**）| **同步** | **可能返回 I_curr 重新执行**（不可修则 abort）；\n• **终止 abort**：不可恢复硬件致命错（如奇偶校验错、机器检查 18 号）| **同步** | **从不返回**（转 abort 终止程序）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1. 异常（8.1）|↗ 1.2 四类异常]]",
+      "color": "3"
+    },
+    {
+      "id": "deb739e3450b4740",
+      "type": "text",
+      "x": 296,
+      "y": 1312,
+      "width": 680,
+      "height": 253,
+      "text": "**典型异常号与 Linux 表现**\n异常号 **0** = 除法错误（故障，Linux 不恢复，shell 报「浮点异常 Floating exception」并终止）；\n**13** = 一般保护故障（故障，写只读代码段/越界引用，Linux 不恢复，报「段错误 Segmentation fault」并终止）；\n**14** = 缺页（故障，处理程序调页进内存后**重执行该故障指令**）；**18** = 机器检查（终止）。\n注意区分：C 字符串越界若触发 SIGSEGV 常源于保护故障；同步/异步只看是否由当前执行指令直接引起。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1. 异常（8.1）|↗ 1.4 Linux 异常]]",
+      "color": "3"
+    },
+    {
+      "id": "bc10a694219941fe",
+      "type": "text",
+      "x": 296,
+      "y": 1587,
+      "width": 680,
+      "height": 208,
+      "text": "**陷阱与系统调用（寄存器传参）**\n系统调用是用户程序主动执行 `syscall` 指令触发的**陷阱**（用户态 ↔ 内核态的通道）。\nx86-64 Linux 约定：系统调用号放 **`%rax`**，最多 6 个参数依次放 **`%rdi, %rsi, %rdx, %r10, %r8, %r9`**（**不走栈**，注意第 4 个是 r10 而非 rcx！）；返回值放 `%rax`。\n常见调用号：read=0、write=1、open=2、close=3、fork=57、execve=59、_exit=60、wait4=61、kill=62。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1. 异常（8.1）|↗ 系统调用细节]]",
+      "color": "3"
+    },
+    {
+      "id": "da520966b6264afe",
+      "type": "text",
+      "x": 36,
+      "y": 1352,
+      "width": 188,
+      "height": 128,
+      "text": "### 四类异常与系统调用\n§1.2–§1.4\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1. 异常（8.1）|↗ 本节正文]]",
+      "color": "3"
+    },
+    {
+      "id": "7908c72446724c3a",
+      "type": "text",
+      "x": 296,
+      "y": 1847,
+      "width": 680,
+      "height": 208,
+      "text": "**程序 vs 进程 + 两大抽象**\n程序是磁盘上静态的代码与数据文件；进程是**执行中程序的实例**（动态，同一程序可多开多个进程）。\n进程给程序提供两个假象级抽象：\n① **独立的逻辑控制流**：让程序觉得独占 CPU（实际靠多任务时间分片，时间片 time slice）；\n② **私有的地址空间**：让程序觉得独占内存（代码段 `0x400000` 起、数据段、堆、共享库区、栈，顶部为内核虚拟内存；用户代码不能直接访问内核区）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|↗ §2 进程抽象]]",
+      "color": "4"
+    },
+    {
+      "id": "1e84be87238c4d4d",
+      "type": "text",
+      "x": 296,
+      "y": 2077,
+      "width": 680,
+      "height": 208,
+      "text": "**并发 vs 并行（画时间轴判定）**\n两流并发 ⟺ 一个流在另一个流**开始之后、结束之前**开始（执行时间段有重叠）。\n练习题 8.1：A[0,2]、B[1,4]、C[3,5] → **AB 并发（是）、AC 不并发（否，2<3）、BC 并发（是）**。\n**并行流是并发流的真子集**：必须同时在不同处理器核/机器上跑才叫并行；单核上只能多任务并发不能并行。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|↗ 2.3 并发流]]",
+      "color": "4"
+    },
+    {
+      "id": "2a2c95a4404b4e77",
+      "type": "text",
+      "x": 296,
+      "y": 2307,
+      "width": 680,
+      "height": 208,
+      "text": "**用户模式 vs 内核模式与切换**\n由控制寄存器中的**模式位（mode bit）**区分：置 1 = 内核模式（可执行任何指令、访问全部内存）；清 0 = 用户模式（禁特权指令如改模式位/直接 I/O、禁直接访问内核区）。\n**用户态 → 内核态的唯一途径是异常**（中断、故障、或陷入系统调用的陷阱）；返回时内核把模式位清回用户态。\n**/proc 文件系统**允许用户态读内核数据结构文本（如 `/proc/cpuinfo`、`/proc/<pid>/maps`）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|↗ 2.5 用户/内核模式]]",
+      "color": "4"
+    },
+    {
+      "id": "252c652b01404315",
+      "type": "text",
+      "x": 296,
+      "y": 2537,
+      "width": 680,
+      "height": 230,
+      "text": "**上下文切换（Context Switch）**\n上下文 = 内核重启被抢占进程所需的全部状态（通用/浮点寄存器、PC、用户栈、状态寄存器、内核栈、页表/进程表/文件表等内核数据结构）。\n三步：**保存当前进程上下文 → 恢复被抢占进程上下文 → 将控制传给新进程**。\n触发时机：**系统调用阻塞时**（如 read 磁盘、`sleep`）或**定时器中断**（内核抢占 CPU）。\n关键：**内核不是独立进程**（无 PID、不被当进程调度），而是**代表当前进程在内核栈上执行的特权代码**。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|↗ 2.6 上下文切换]]",
+      "color": "4"
+    },
+    {
+      "id": "caff0df7c2eb4a97",
+      "type": "text",
+      "x": 296,
+      "y": 2789,
+      "width": 680,
+      "height": 230,
+      "text": "**errno 与错误处理包装函数**\n系统级函数出错返回 `-1` 并设全局 `errno`（记录最后一次错误码，`strerror(errno)` 转可读消息；`errno` 会被下一次失败覆盖，须立即检查）。\n包装函数（首字母大写 `Fork`、`Open`）：内部调用小写系统函数，若 `<0` 调 `unix_error` 打印并退出，让业务代码干净简洁。\n`_exit`（带下划线）是系统调用（立即终止、**不刷新 stdio 缓冲**）；`exit` 是库函数（执行退出处理、**刷新缓冲区**，对应 main `return` 效果）。退出状态约定 0=成功、非 0=失败。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#3. 系统调用错误处理（8.3）|↗ §3 errno]]",
+      "color": "4"
+    },
+    {
+      "id": "dfe8254c1f524cc1",
+      "type": "text",
+      "x": 36,
+      "y": 2356,
+      "width": 188,
+      "height": 153,
+      "text": "### 进程两抽象、并发与内核态\n§2\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|↗ 本节正文]]",
+      "color": "4"
+    },
+    {
+      "id": "8e914b54baba4512",
+      "type": "text",
+      "x": 296,
+      "y": 3071,
+      "width": 680,
+      "height": 185,
+      "text": "**进程三态**\n• **运行 running**：正在 CPU 执行，或等待被调度（可运行态）；\n• **停止 stopped**：收到 `SIGSTOP`/`SIGTSTP`/`SIGTTIN`/`SIGTTOU` 挂起，**不被调度不占时间片**，收到 `SIGCONT` 才恢复；\n• **终止 terminated**：收到终止信号、`exit`、main 返回后永久结束。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 进程三态]]",
+      "color": "2"
+    },
+    {
+      "id": "c41c3421258144fa",
+      "type": "text",
+      "x": 296,
+      "y": 3278,
+      "width": 680,
+      "height": 275,
+      "text": "**fork 四大核心性质（必背）**\n`pid_t fork(void)` 在父进程返回**子进程 PID（>0）**，在子进程返回 **0**，出错返回 -1：\n① **调用一次，返回两次**（父一次、子一次）；\n② **父子并发执行**：谁先执行不确定（看调度器），都从 fork 后下一条继续；\n③ **地址空间相同但独立**：变量各有一份拷贝，改自己 x 不影响对方（底层用 **COW 写时复制**：先共享只读物理页，写时才复制该页，故 fork 很快）；\n④ **共享打开的文件**：子进程继承父的文件描述符（指向同一打开文件表项，stdout 共享同一文件偏移量）。\n为什么子返回 0 父返回子 PID？一个父可有多个子必须知道是哪个子；子查父用 `getppid()` 即可。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 4.2 fork 性质]]",
+      "color": "2"
+    },
+    {
+      "id": "2200768b248a47a8",
+      "type": "text",
+      "x": 296,
+      "y": 3575,
+      "width": 680,
+      "height": 208,
+      "text": "**进程图（DAG）画合法输出方法**\n把代码画成**有向无环图**：节点是语句，边 a→b 表示 a 先于 b；每遇到一个 `fork` 就**分裂成两条支路**（父路、子路），`exit`/`return` 使该支路终止。\n合法输出序列 = 进程图所有可能的**拓扑排序**（沿箭头方向、不违反偏序约束）。\n计算总进程数技巧：无分支的 N 个连续 fork → 总进程 `2^N`（打印 2^N 次）；若只有子进程再 fork，按分支树数节点。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 进程图与 fork 例题]]",
+      "color": "2"
+    },
+    {
+      "id": "16f165dceb624b1c",
+      "type": "text",
+      "x": 296,
+      "y": 3805,
+      "width": 680,
+      "height": 185,
+      "text": "**fork 经典题数值结论**\n• 两次裸 `Fork(); Fork(); printf(\"hello\\n\");` → 总进程 4 个，输出 **4 行 hello**；\n• 例 fork.c（fork 后子 `++x` 父 `--x`）：子打印 `x=2`，父打印 `x=0`，**数值固定、两行顺序不定**；\n• fork4 型（1 次裸 fork + `if(fork()==0){Fork();}`）：总 **5** 个 hello（注意第二次 if 条件在父子两边都执行，两边各自分裂再分裂，画树数准）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ fork 例题解析]]",
+      "color": "2"
+    },
+    {
+      "id": "1ff2f72437764d10",
+      "type": "text",
+      "x": 36,
+      "y": 3466,
+      "width": 188,
+      "height": 128,
+      "text": "### fork 与进程图模拟\n§4.2 · 模拟卷第2题\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 本节正文]]",
+      "color": "2"
+    },
+    {
+      "id": "13a23123d5fa48b1",
+      "type": "text",
+      "x": 296,
+      "y": 4042,
+      "width": 680,
+      "height": 185,
+      "text": "**僵尸进程与孤儿进程**\n**僵尸 zombie**：子进程已终止但未回收，不占 CPU 和内存主体，但**占进程表项与 PID**（PID 耗尽就 fork 失败）。`kill -9` 对僵尸**无效**（已经死了），只能让父进程 `wait`，或杀掉父进程。\n**孤儿 orphan**：父进程先死，子进程被 **init / systemd（PID=1）** 收养并负责回收（僵尸若父先死，也由 init 收尸）。服务器长期运行必须在父进程或 SIGCHLD 处理函数里回收子进程。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 僵尸与孤儿]]",
+      "color": "6"
+    },
+    {
+      "id": "c38ceb8e027749df",
+      "type": "text",
+      "x": 296,
+      "y": 4249,
+      "width": 680,
+      "height": 275,
+      "text": "**wait 与 waitpid 参数全解**\n`wait(&status)` = 阻塞等待任意一个子进程（无子进程立即返回 -1/ECHILD）。\n`waitpid(pid, &status, options)`：\n• `pid > 0`：等指定 PID；`pid = -1`：等任意子进程；`pid = 0`：同进程组任意子进程；`pid < -1`：组 ID 为 |pid| 的子进程；\n• `options = 0`：阻塞；`WNOHANG`：**非阻塞**，没有子进程结束**立即返回 0**（用于轮询），有子进程回收返回其 PID，无子进程了返回 -1（ECHILD）。\n返回成功回收的子进程 PID。按 `pid[i]` 顺序指定 waitpid → 回收顺序**固定**；用 `waitpid(-1,...)` → 顺序**不固定**（退出码集合固定）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ waitpid 参数]]",
+      "color": "6"
+    },
+    {
+      "id": "f2a9a3db6f0f41d0",
+      "type": "text",
+      "x": 296,
+      "y": 4546,
+      "width": 680,
+      "height": 208,
+      "text": "**status 检查宏（搭配关系记准）**\n• `WIFEXITED(status)`：是否正常终止（exit 或 main return，**不管退出码是几，非 0 退出码也为真**！）；\n• `WEXITSTATUS(status)`：正常终止时取 8 位退出码（0–255）；\n• `WIFSIGNALED(status)`：是否被信号杀死；`WTERMSIG(status)`：取杀它的信号编号；\n• `WIFSTOPPED(status)` / `WSTOPSIG(status)`：是否停止 / 停止信号号。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ status 宏]]",
+      "color": "6"
+    },
+    {
+      "id": "79aa05a31ad44b0f",
+      "type": "text",
+      "x": 296,
+      "y": 4776,
+      "width": 680,
+      "height": 253,
+      "text": "**输出顺序题核心：waitpid 强制偏序（8.9–8.16 考点）**\n模板：子 `printf(\"a\"); exit(0);` / 父 `printf(\"b\"); waitpid(...);` 末尾共同 `printf(\"c\");`：\n**c 一定在 a 之后且 c 一定在 b 之后**（父只有回收了子才走到 c）→ 合法输出只有 `abc` 或 `bac`！\n若父 `if (waitpid(...) > 0) printf(\"c\")`：只有父真的等到子才打印 c，子早已 exit 不执行共同尾部（注意区分子走 exit 分支退出，所以子根本不执行最后的 `printf`）→ 输出 `abc` 或 `bac`（若 c 在 if 里且子 exit 了，子不打印 c，答案常为 `abc` 或 `bac`，看代码具体位置！务必画 DAG 逐边核对）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 8.2–8.4 输出顺序例题]]",
+      "color": "6"
+    },
+    {
+      "id": "5814fc4c2dc84d85",
+      "type": "text",
+      "x": 36,
+      "y": 4472,
+      "width": 188,
+      "height": 128,
+      "text": "### 回收子进程与 waitpid\n§4.3\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 本节正文]]",
+      "color": "6"
+    },
+    {
+      "id": "37b19c71c08943b6",
+      "type": "text",
+      "x": 296,
+      "y": 5081,
+      "width": 680,
+      "height": 163,
+      "text": "**sleep 与 pause**\n`sleep(secs)`：休眠 secs 秒，被信号提前打断返回**剩余秒数**（睡满返回 0）；\n`pause()`：挂起直到收到**任意信号**才返回（返回 -1，errno=EINTR）；\n练习题 8.5 `snooze`：打印实际睡眠秒数 `secs - sleep(secs)`。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 4.4 休眠]]",
+      "color": "5"
+    },
+    {
+      "id": "dfe5fdfdeba94804",
+      "type": "text",
+      "x": 296,
+      "y": 5266,
+      "width": 680,
+      "height": 208,
+      "text": "**execve 五大要点（简答必考）**\n`int execve(const char *filename, const char *argv[], const char *envp[])`：\n① 在**当前进程内**用新程序替换代码、数据、堆、栈段；② **不创建新进程，PID 不变**；③ **成功永不返回**（旧代码已被覆盖，返回无处可回），**失败才返回 -1**；④ 新程序从 `_start` → `main` 开始；⑤ 与 fork 配合：fork 复制替身，子进程 execve 变身跑外部命令，父 shell 保留真身（否则 shell 自己被覆盖，无法接下一行命令）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 4.5 execve]]",
+      "color": "5"
+    },
+    {
+      "id": "b276271e9c3e40e2",
+      "type": "text",
+      "x": 296,
+      "y": 5496,
+      "width": 680,
+      "height": 275,
+      "text": "**argv / envp 与启动栈布局**\n`argv`：参数字符串指针数组，`argv[0]` 是程序名，`argv[argc] = NULL`；`envp`：`\"NAME=value\"` 字符串数组，末尾 NULL。\n全局变量 **`extern char **environ;`** 与 envp 指向同一份环境表，常用于 `execve(argv[0], argv, environ)`（子进程继承父环境）；`getenv(\"PATH\")` 就是遍历 environ。\n新进程初始栈（**高地址→低地址**）：env 字符串 → argv 字符串 → 未使用区 → envp 指针数组（末尾 NULL）→ argv 指针数组（含 argc 信息，%rsp 指向低处，具体顺序：从高到低是字符串、envp[]、argv[] 指针数组——注意以笔记图 8-27 为准，%rsp 处最低是 argv[0] 指针，其上依次 argv 指针、NULL、envp 指针、NULL，argc 在启动约定位置）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 启动栈布局]]",
+      "color": "5"
+    },
+    {
+      "id": "44d988689fa44684",
+      "type": "text",
+      "x": 296,
+      "y": 5793,
+      "width": 680,
+      "height": 163,
+      "text": "**Shell 运行命令循环（mysystem / eval）**\n`main` 循环 `Fgets` 读命令 → `eval` 解析是否内置命令（cd 等由 shell 自己执行，不能 fork+exec，否则改的是子进程目录）→ 外部命令 fork 子进程 → 子进程 `execve`（失败 exit 127）→ 前台命令父 `waitpid` 等子结束，后台命令（末尾 `&`）父不等直接读下一行。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 4.6 shell 循环]]",
+      "color": "5"
+    },
+    {
+      "id": "c80507ca1ebb46dd",
+      "type": "text",
+      "x": 36,
+      "y": 5454,
+      "width": 188,
+      "height": 128,
+      "text": "### 休眠与 execve 变身\n§4.4–§4.6\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|↗ 本节正文]]",
+      "color": "5"
+    },
+    {
+      "id": "c496b9b72a2043e6",
+      "type": "text",
+      "x": 296,
+      "y": 6008,
+      "width": 680,
+      "height": 185,
+      "text": "**坑 1：四类异常返回位置与同步性**\n• 陷阱（系统调用）是**同步**不是异步！返回 I_next；中断才是异步返回 I_next；故障（缺页）返回 **I_curr 重新执行**；终止不返回。\n• 用户态 → 内核态**只能**通过异常，不能靠用户代码直接把模式位写 1（用户代码改模式位本身就是特权违规）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1. 异常（8.1）|↗ 四类异常表]]",
+      "color": "1"
+    },
+    {
+      "id": "2635c55ee8284b60",
+      "type": "text",
+      "x": 296,
+      "y": 6215,
+      "width": 680,
+      "height": 253,
+      "text": "**坑 2：fork / execve / wait 常见误判**\n• fork 之后父/子修改普通变量**互不影响**，但写同一个打开文件（无独立缓冲注意）共享文件偏移；\n• `execve` 成功后后面那行 `printf` **永远不执行**（写 `printf(\"after execve\")` 不打印不是偶发而是必然！）；\n• 僵尸进程已经死了，`kill(pid, SIGKILL)` 杀不掉；\n• `WIFEXITED` 为真不代表退出码为 0，要再 `WEXITSTATUS`；\n• printf 无换行时缓冲行为注意：fork 前 printf 无 `\\n` 留在缓冲区，子进程 exit 会**再刷一份**父缓冲区！\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#6. 本节重点|↗ §6 常见坑]]",
+      "color": "1"
+    },
+    {
+      "id": "f1ef07893f29474e",
+      "type": "text",
+      "x": 296,
+      "y": 6490,
+      "width": 680,
+      "height": 230,
+      "text": "**闭卷快问快答（考前 30 分钟过一遍）**\nQ1：内核是 0 号进程吗？A：不是！0 号是空闲/调度进程，1 号是 init/systemd，内核本身不是进程，附身当前进程内核栈执行。\nQ2：为什么 `ls` 用 fork+execve 而不直接 execve？A：execve 会覆盖 shell 自身地址空间，shell 进程直接没了。\nQ3：子进程想主动结束并传退出码 42，父怎么取？A：子 `exit(42)` 或 `_exit(42)`；父 `waitpid` 后用 `WIFEXITED` 确认、`WEXITSTATUS` 取出 42。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#6. 本节重点|↗ 本节重点]]",
+      "color": "1"
+    },
+    {
+      "id": "d81bc446f7e04b85",
+      "type": "text",
+      "x": 296,
+      "y": 6742,
+      "width": 680,
+      "height": 163,
+      "text": "**期末对应题型（模拟卷第 2 题）**\n课本重点：**8.9–8.16**（进程图、输出集合、fork 计数、execve 返回值推断输出）、**8.18**（execve 后代码与变量推断）、**8.19**（嵌套循环/fork 树进程总数与输出次数），并配合笔记《02_信号》练 **8.21、8.23**。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#6. 本节重点|↗ 8.9–8.19 复习指引]]",
+      "color": "1"
+    },
+    {
+      "id": "b1e2778d42c64f41",
+      "type": "text",
+      "x": 36,
+      "y": 6392,
+      "width": 188,
+      "height": 128,
+      "text": "### ⚠️ 易错坑与自测\n考前收口 §6\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#6. 本节重点|↗ 本节正文]]",
+      "color": "1"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
+      "id": "ad07a2c894dc4635",
+      "fromNode": "1c32e42e307b42e3",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
+      "toNode": "35f6598da6e045cb",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "外部异步"
+      "color": "5"
     },
     {
-      "id": "bf60c76999a02178",
-      "fromNode": "791c35e75f01d72a",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "f9ecd423a50616b3",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "color": "4",
-      "label": "指令同步"
-    },
-    {
-      "id": "b90b6d3c11910a19",
-      "fromNode": "cf93b66c662cbfca",
+      "id": "edbd2f5ef4d5402f",
+      "fromNode": "1c32e42e307b42e3",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "6f3bb138f41e6773",
+      "toNode": "d1c71834077545c0",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "5",
-      "label": "由内核实现"
+      "color": "5"
     },
     {
-      "id": "5205f41de6725620",
-      "fromNode": "19bfa964a28fe028",
+      "id": "ab9f357051a04726",
+      "fromNode": "1c32e42e307b42e3",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "8ed49cf5f3d0c9ee",
+      "toNode": "19639a61f5bf4ac8",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "3",
-      "label": "子进程分支"
+      "color": "5"
     },
     {
-      "id": "c05475dd9a0b4423",
-      "fromNode": "19bfa964a28fe028",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "f66ada18240b4bd3",
-      "toSide": "top",
+      "id": "b545758611f94a0a",
+      "fromNode": "da520966b6264afe",
+      "fromSide": "right",
+      "toNode": "da3649580ec34477",
+      "toSide": "left",
       "toEnd": "arrow",
-      "color": "3",
-      "label": "父进程分支"
+      "color": "3"
+    },
+    {
+      "id": "a7bfd08c8f874825",
+      "fromNode": "da520966b6264afe",
+      "fromSide": "right",
+      "toNode": "deb739e3450b4740",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "7b029f464a244d1e",
+      "fromNode": "da520966b6264afe",
+      "fromSide": "right",
+      "toNode": "bc10a694219941fe",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "c370861edbe3454d",
+      "fromNode": "dfe8254c1f524cc1",
+      "fromSide": "right",
+      "toNode": "7908c72446724c3a",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "13070c3929f246e5",
+      "fromNode": "dfe8254c1f524cc1",
+      "fromSide": "right",
+      "toNode": "1e84be87238c4d4d",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "b08e9ce96ab74687",
+      "fromNode": "dfe8254c1f524cc1",
+      "fromSide": "right",
+      "toNode": "2a2c95a4404b4e77",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "5aa49480bba24521",
+      "fromNode": "dfe8254c1f524cc1",
+      "fromSide": "right",
+      "toNode": "252c652b01404315",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "dd21bf9c83704267",
+      "fromNode": "dfe8254c1f524cc1",
+      "fromSide": "right",
+      "toNode": "caff0df7c2eb4a97",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "9bdecb5cd08e4cd6",
+      "fromNode": "1ff2f72437764d10",
+      "fromSide": "right",
+      "toNode": "8e914b54baba4512",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "2ee0bfdece014da2",
+      "fromNode": "1ff2f72437764d10",
+      "fromSide": "right",
+      "toNode": "c41c3421258144fa",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "5de476a599534487",
+      "fromNode": "1ff2f72437764d10",
+      "fromSide": "right",
+      "toNode": "2200768b248a47a8",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "c99c0bed19ea4fb4",
+      "fromNode": "1ff2f72437764d10",
+      "fromSide": "right",
+      "toNode": "16f165dceb624b1c",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "7767313243ba4f6f",
+      "fromNode": "5814fc4c2dc84d85",
+      "fromSide": "right",
+      "toNode": "13a23123d5fa48b1",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "fbbcdbef4ba846d6",
+      "fromNode": "5814fc4c2dc84d85",
+      "fromSide": "right",
+      "toNode": "c38ceb8e027749df",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "48aa6e55b8c34583",
+      "fromNode": "5814fc4c2dc84d85",
+      "fromSide": "right",
+      "toNode": "f2a9a3db6f0f41d0",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "904d16dd37cd4530",
+      "fromNode": "5814fc4c2dc84d85",
+      "fromSide": "right",
+      "toNode": "79aa05a31ad44b0f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "bb7415058c2740cb",
+      "fromNode": "c80507ca1ebb46dd",
+      "fromSide": "right",
+      "toNode": "37b19c71c08943b6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "f76d0d994c404a0e",
+      "fromNode": "c80507ca1ebb46dd",
+      "fromSide": "right",
+      "toNode": "dfe5fdfdeba94804",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "6fed223c5a3f4e4a",
+      "fromNode": "c80507ca1ebb46dd",
+      "fromSide": "right",
+      "toNode": "b276271e9c3e40e2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "801b826ce7d34a83",
+      "fromNode": "c80507ca1ebb46dd",
+      "fromSide": "right",
+      "toNode": "44d988689fa44684",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "e4de6fc439b14b02",
+      "fromNode": "b1e2778d42c64f41",
+      "fromSide": "right",
+      "toNode": "c496b9b72a2043e6",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "ca6409c0a2274289",
+      "fromNode": "b1e2778d42c64f41",
+      "fromSide": "right",
+      "toNode": "2635c55ee8284b60",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "0b53c6f0648b4bec",
+      "fromNode": "b1e2778d42c64f41",
+      "fromSide": "right",
+      "toNode": "f1ef07893f29474e",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "47e88883e1f14271",
+      "fromNode": "b1e2778d42c64f41",
+      "fromSide": "right",
+      "toNode": "d81bc446f7e04b85",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
     }
   ]
 }

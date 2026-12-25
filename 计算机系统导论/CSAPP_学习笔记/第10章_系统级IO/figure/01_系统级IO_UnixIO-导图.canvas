@@ -1,200 +1,609 @@
 {
   "nodes": [
     {
-      "id": "1e0584a25d9f43bf",
+      "id": "441f77f471b1482a",
       "type": "text",
       "x": 36,
       "y": 36,
-      "width": 944,
-      "height": 86,
-      "text": "# Unix I/O、短计数和描述符共享\n\n第 10 章 · 系统级 I/O",
+      "width": 940,
+      "height": 140,
+      "text": "# 第 10 章 · 系统级 I/O（Unix I/O）查缺补漏导图\n**知识主线**：一切皆文件与描述符 → open flags/umask/close 引用计数 → read/write 短计数与两类 RIO → stat 与 readdir → 内核三张表与文件共享 → dup2 重定向 → 三层 I/O 选型 G1–G3\n**期末考法**：模拟卷**第 6 题**（文件描述符共享与重定向），课本 **10.6–10.10**；核心是判断「位置住哪张表、谁和谁共享表项」",
       "color": "4"
     },
     {
-      "id": "8d3338f6c235fd37",
+      "id": "c135cdda4e6e47c5",
+      "type": "text",
+      "x": 296,
+      "y": 228,
+      "width": 680,
+      "height": 185,
+      "text": "**一切皆文件与文件本质**\nLinux 文件就是 $m$ 个字节的序列，**内核不区分文本文件与二进制文件**（应用层才区分）。所有 I/O 设备都模型化为文件（磁盘 `/dev/sda2`、终端 `/dev/tty`、内核信息 `/proc`）。\n文本行 = 以换行符结尾的序列；**EOL 差异**：Linux/Mac 是 `\\n`（`0xa`，LF），Windows 与网络协议是 `\\r\\n`（`0xd 0xa`）。当前目录的程序要显式写 `./hello`（因当前目录不在 PATH 中）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#2. Unix I/O 概览|↗ 2.1–2.2 文件概念]]",
+      "color": "5"
+    },
+    {
+      "id": "ce629a0599ad4f25",
+      "type": "text",
+      "x": 296,
+      "y": 435,
+      "width": 680,
+      "height": 253,
+      "text": "**四个基本操作与文件位置**\n`open`/`close`、`read`/`write`、`lseek`（改当前文件位置 $k$，字节偏移量，初始 0，每读/写 $n$ 字节位置加 $n$）。\n`lseek` 的 `whence`：`SEEK_SET`（相对文件开头，offset≥0）、`SEEK_CUR`（相对当前位置，可正可负）、`SEEK_END`（相对文件末尾，offset 常取负）。\n**EOF 不是文件末尾的符号，只是 $k \\ge m$ 的状态**；`read` 在位置 ≥ 文件大小时返回 **0** 表示 EOF。\n注意：**并非所有文件都有文件位置**——**套接字和终端不能 lseek**（数据是流，读过就没了）！\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#2. Unix I/O 概览|↗ 2.3 四个操作]]",
+      "color": "5"
+    },
+    {
+      "id": "bc3ee7ecf28b42e2",
+      "type": "text",
+      "x": 296,
+      "y": 710,
+      "width": 680,
+      "height": 208,
+      "text": "**标准描述符 0、1、2 与 fd 分配规则**\nshell 给每个进程默认开好三个文件：0=标准输入（`STDIN_FILENO`）、1=标准输出（`STDOUT_FILENO`）、2=标准错误（`STDERR_FILENO`）。\n文件描述符 fd 是**进程描述符表的下标**（小整数）。**open 总是返回当前进程中未使用的最小描述符**！通常第一个自己 open 的拿到 **3**；若 `close(3)` 后再 open，**复用 3** 而不是递增到 5。长期程序忘 close 会泄漏 fd 撞上限（`ulimit -n` 常 1024）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#2. Unix I/O 概览|↗ 2.4 标准描述符]]",
+      "color": "5"
+    },
+    {
+      "id": "98962e3bb1c34621",
+      "type": "text",
+      "x": 296,
+      "y": 940,
+      "width": 680,
+      "height": 208,
+      "text": "**文件类型与 ls -l 首字符**\n普通文件 `-`、目录 `d`（含 `.` 自身与 `..` 父目录两个条目）、符号链接 `l`（快捷方式，存路径，可跨文件系统/悬空）、套接字 `s`、命名管道 `p`、字符设备 `c`（键盘终端，按字符流）、块设备 `b`（磁盘按块）。`ls` 首字符记这些；硬链接是多个文件名指向同一 inode（`st_nlink` 链接数减到 0 才真正释放数据），软链接删原文件即失效。\n路径：绝对路径 `/` 开头；相对路径相对当前工作目录 cwd；`rmdir` 只能删空目录。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#3. 文件类型|↗ §3 文件类型与路径]]",
+      "color": "5"
+    },
+    {
+      "id": "028fce5c328945a3",
       "type": "text",
       "x": 36,
-      "y": 150,
-      "width": 944,
-      "height": 44,
-      "text": "**一次基本读写**",
+      "y": 612,
+      "width": 188,
+      "height": 153,
+      "text": "### Unix I/O 基础与文件概念\n§1–§3\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#2. Unix I/O 概览|↗ 本节正文]]",
+      "color": "5"
+    },
+    {
+      "id": "92e042da71744fd7",
+      "type": "text",
+      "x": 296,
+      "y": 1200,
+      "width": 680,
+      "height": 230,
+      "text": "**open 的 flags 位掩码（O_RDONLY 值是 0！）**\n`int open(char *filename, int flags, mode_t mode)`（成功返回新 fd，失败 -1）：\n访问模式三选一（互斥）：`O_RDONLY`（**值=0**）、`O_WRONLY`（1）、`O_RDWR`（2）——`O_RDONLY` 不占任何位，`|O_WRONLY` 就变成只写！\n附加标志用 `|` 叠加：`O_CREAT`（不存在则创建）、`O_TRUNC`（**open 时立即**截断为 0，不用等第一次写）、`O_APPEND`（**每次写之前**把文件位置挪到末尾，且「定位+写」原子，打开时位置仍是 0）、`O_EXCL`（配合 O_CREAT 已存在则报错）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4. 打开和关闭文件|↗ 4.1 flags]]",
+      "color": "3"
+    },
+    {
+      "id": "4263e7ddbacc47e8",
+      "type": "text",
+      "x": 296,
+      "y": 1452,
+      "width": 680,
+      "height": 185,
+      "text": "**mode 与 umask 权限公式**\n新建文件时权限位 `mode` 还要被进程 `umask` 屏蔽，最终权限 = **`mode & ~umask`**（umask 里置 1 的位被清掉！）。\n`S_IRUSR`/`S_IWUSR`/`S_IXUSR`（拥有者 r/w/x），`GRP`（组），`OTH`（其他人）。文件已存在时忽略第三个参数 mode。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4. 打开和关闭文件|↗ 4.2 mode 与 umask]]",
+      "color": "3"
+    },
+    {
+      "id": "c56e87e61ae24b3a",
+      "type": "text",
+      "x": 296,
+      "y": 1659,
+      "width": 680,
+      "height": 230,
+      "text": "**close 只减引用计数（两层释放）**\n`close(fd)`：把描述符表第 fd 格清空（该数字**立即可被后续 open 复用**），并让对应**文件表项的引用计数 refcnt 减 1**；只有 **refcnt 减到 0** 才真正释放文件表项（位置信息消失）。\n因此 fork 后父子各自 close 互不影响（refcnt 从 2 减到 1，父仍可读）；`dup2` 后旧描述符残留会占着 refcnt。\n重复 close 已关闭的 fd 会出错（返回 -1），若该 fd 号刚被别人 open 复用，重复 close 会误关别人的文件（多线程大坑）——**永远检查 close 返回值**。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4. 打开和关闭文件|↗ 4.3 close]]",
+      "color": "3"
+    },
+    {
+      "id": "c4333c3bf3444c50",
+      "type": "text",
+      "x": 36,
+      "y": 1480,
+      "width": 188,
+      "height": 128,
+      "text": "### open、close 与权限\n§4\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4. 打开和关闭文件|↗ 本节正文]]",
+      "color": "3"
+    },
+    {
+      "id": "683954189fe64e31",
+      "type": "text",
+      "x": 296,
+      "y": 1941,
+      "width": 680,
+      "height": 208,
+      "text": "**read / write 返回值三种情况**\n`ssize_t read(int fd, void *buf, size_t n)`：\n• 返回 `-1`：出错（errno 置位）；• 返回 `0`：**EOF**（对端关闭连接或文件位置已到最后）；• 返回 `0 < rc < n`：**短计数（short count）**。\n`size_t` 是无符号（`unsigned long`），返回值必须用**有符号 `ssize_t`**（`long`）才能表示 `-1`。\n系统调用很贵（一次约上万到数万时钟周期），所以按 1 字节循环 read/write 复制大文件极慢。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#5. 读和写文件|↗ 5.1–5.2 read/write]]",
       "color": "4"
     },
     {
-      "id": "791c35e75f01d72a",
+      "id": "9ee0670a93d44f63",
       "type": "text",
-      "x": 36,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**open**\n\n打开路径并返回进程内描述符。flags 可指定读写模式、创建、截断或追加。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4.1 open 与 flags|正文]]",
+      "x": 296,
+      "y": 2171,
+      "width": 680,
+      "height": 208,
+      "text": "**短计数什么时候发生、什么时候不发生（必考）**\n**会发生短计数（短计数 ≠ 错误）**：\n① **读到 EOF 前只剩部分字节**（如剩 20 字节却请求 50，先返回 20，**下一次 read 返回 0 才是真 EOF**——`n>0` 时返回 0 唯一表示 EOF！）；\n② 从**终端**读（一次交一行文本）；③ 读写**网络套接字**（数据按包/链路 MTU 到达）；④ 读写**管道**。\n**绝不会发生短计数**：从**磁盘文件**读（除 EOF 边界外必读满 n）和往**磁盘文件**写（写满 n）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#5. 读和写文件|↗ 5.3 短计数]]",
       "color": "4"
     },
     {
-      "id": "96d6fbb4850a04d6",
+      "id": "78d5ed69646b4fb0",
       "type": "text",
-      "x": 556,
-      "y": 210,
-      "width": 424,
-      "height": 180,
-      "text": "**read / write**\n\n返回实际传输字节数，可能少于请求。请求长度为正时 read 返回 0 表示 EOF，−1 表示错误。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#5.1 read 与 write|正文]]",
+      "x": 296,
+      "y": 2401,
+      "width": 680,
+      "height": 230,
+      "text": "**无缓冲 RIO：rio_readn 与 rio_writen**\n`rio_readn(fd, usrbuf, n)`：循环调 `read` 直到读满 n 字节（`nleft` 递减、`bufp` 前进），遇 EOF（read 返回 0）立即 break，返回**实际字节数 `n - nleft`**（遇到 EOF 只能返回不足值）。\n`rio_writen(fd, usrbuf, n)`：循环调 `write` 直到写满 n 字节，**绝不返回不足值**（返回 n，出错 -1）。\n二者内部都处理 **`errno == EINTR`**（被信号打断时手动重启循环，不当作失败退出）；可在同一 fd 上任意交错读写（无应用缓冲）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#6. RIO 包：健壮地读写|↗ 6.2 无缓冲 RIO]]",
       "color": "4"
     },
     {
-      "id": "f9ecd423a50616b3",
+      "id": "ea6b528be1b54e6f",
       "type": "text",
-      "x": 36,
-      "y": 410,
-      "width": 944,
-      "height": 150,
-      "text": "**close**\n\n释放当前描述符引用。其他引用仍可继续使用该打开文件表项。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4.3 close 与\"永远检查返回值\"|正文]]",
+      "x": 296,
+      "y": 2653,
+      "width": 680,
+      "height": 298,
+      "text": "**带缓冲 RIO：rio_t 与交叉使用铁律**\n先调用一次 `rio_readinitb(&rp, fd)` 把 `rio_t` 与 fd 绑定（`rp` 由调用者提供，所以**线程安全**，不像静态缓冲区）。\n`rio_t` 四字段：`rio_fd`（描述符）、`rio_cnt`（缓冲内未读字节数）、`rio_bufptr`（下一未读字节指针）、`rio_buf[8192]`（内部缓冲区，空了就一次 `read` 填满 8192B）。\n`rio_readlineb(&rp, buf, maxlen)`：读一行**含换行符**并在末尾补 `\\0`，最多读 `maxlen - 1` 个数据字节（余 1 字节给 NULL）；`rio_readnb(&rp, buf, n)`：读 n 字节原始二进制。\n**铁律**：`rio_readlineb` 和 `rio_readnb` 之间可任意交叉调用；**但带缓冲 RIO 不要与无缓冲 `rio_readn`（或原生 read）交叉使用**，也不要与标准 I/O `fgets` 混用（两套缓冲各自预读会错位丢数据）！\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#6. RIO 包：健壮地读写|↗ 6.3–6.4 带缓冲 RIO]]",
       "color": "4"
     },
     {
-      "id": "1dc1c8aea9d91053",
+      "id": "4fe20a6b359d4822",
       "type": "text",
       "x": 36,
-      "y": 580,
-      "width": 944,
-      "height": 44,
-      "text": "**共享偏移怎样产生**",
+      "y": 2370,
+      "width": 188,
+      "height": 153,
+      "text": "### read/write、短计数与 RIO\n§5–§6\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#5. 读和写文件|↗ 本节正文]]",
+      "color": "4"
+    },
+    {
+      "id": "57f7aaaf13d84498",
+      "type": "text",
+      "x": 296,
+      "y": 3003,
+      "width": 680,
+      "height": 253,
+      "text": "**stat 与 fstat 及 st_mode**\n`stat(filename, &buf)`（按文件名）/ `fstat(fd, &buf)`（按已打开 fd）→ 返回 `struct stat`（标准 I/O 没有等价函数，必须用它看元数据）。\n重点字段：`st_size` 文件字节数、`st_mode`（含权限位与类型）、`st_nlink`（硬链接数）、`st_ino`（inode 号）；时间 `st_atime` 最后访问、`st_mtime` 最后改内容、`st_ctime` 最后改状态（权限/属主变也算）。\n判断文件类型用宏：`S_ISREG(st_mode)` 普通文件、`S_ISDIR(st_mode)` 目录、`S_ISSOCK(st_mode)` 套接字。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#7. 读取文件元数据|↗ §7 stat]]",
+      "color": "6"
+    },
+    {
+      "id": "04ce63329d5f4e68",
+      "type": "text",
+      "x": 296,
+      "y": 3278,
+      "width": 680,
+      "height": 185,
+      "text": "**读取目录：opendir / readdir / closedir**\n`DIR *opendir(name)` 打开目录流；`while ((dep = readdir(streamp)) != NULL)` 逐项读（`dep->d_name` 文件名、`dep->d_ino` inode 号），最后 `closedir`。\n**坑：readdir 返回 NULL 既可能表示读完也可能出错！** 区分方法：循环前先把 **`errno = 0`**，返回 NULL 后检查 `errno` 是否非 0。对目录唯一推荐操作就是读目录项（不要 open+read 目录）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#8. 读取目录内容|↗ §8 目录读取]]",
+      "color": "6"
+    },
+    {
+      "id": "9dc68c25467a4853",
+      "type": "text",
+      "x": 36,
+      "y": 3156,
+      "width": 188,
+      "height": 153,
+      "text": "### 元数据 stat 与目录读取\n§7–§8\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#7. 读取文件元数据|↗ 本节正文]]",
+      "color": "6"
+    },
+    {
+      "id": "ee932b00e3294576",
+      "type": "text",
+      "x": 296,
+      "y": 3515,
+      "width": 680,
+      "height": 253,
+      "text": "**三张表结构（指针指向关系画图必对）**\n① **描述符表**（**每进程独立一张**）：下标是 fd（0,1,2,3...），每个表项存一个**指向文件表表项的指针**；\n② **打开文件表 / 文件表**（**全系统所有进程共享一张**）：每个表项含 **当前文件位置（file offset）**、**引用计数 refcnt**（有多少描述符表项指向它）、指向 v-node 表项的指针；\n③ **v-node 表**（**全系统共享**）：每个表项存 `stat` 大部分信息（inode、类型 `st_mode`、大小 `st_size` 等）。\n**只有 `open` 会新建文件表表项**；`fork`/`dup`/`dup2` 都只是让描述符表项指向**已有的文件表表项**。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9. 共享文件|↗ 9.1 内核三张表]]",
+      "color": "2"
+    },
+    {
+      "id": "1619d27923e24e22",
+      "type": "text",
+      "x": 296,
+      "y": 3790,
+      "width": 680,
+      "height": 253,
+      "text": "**四种操作共享结论表（核心速记）**\n• **同一文件 open 两次** → 两个独立描述符格，指向**两个不同文件表项**（refcnt 各 1）→ **文件位置各自独立**（都从 0 开始，读互不影响）；\n• **`dup` / `dup2`** → 两个描述符格指向**同一个文件表项**（refcnt +1）→ **共享文件位置**；\n• **`fork`** → 子进程复制父描述符表（每格数值相同，refcnt 各 +1），但所有格指向**原来的同一批文件表项** → **父子共享文件位置**；\n• **`execve`** → **保留打开的描述符表与共享关系**（除非 fd 设了 `FD_CLOEXEC`）。\n口诀：**位置跟着文件表项走，只有 open 造新表项，fd 数字相同不代表位置相同。**\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9. 共享文件|↗ 共享关系总结]]",
+      "color": "2"
+    },
+    {
+      "id": "b2bc613c72314dd0",
+      "type": "text",
+      "x": 296,
+      "y": 4065,
+      "width": 680,
+      "height": 230,
+      "text": "**教材经典题：练习 10.2 vs 10.3**\n`foobar.txt` 内容 `\"foobar\"`：\n• 练习 10.2（同一进程内 `fd1=Open` 一次，`fd2=Open` 第二次，先读 fd1 再读 fd2）：两个文件表项各自位置独立 → 第二次读 fd2 读到首字符，输出 `c = f`（注意若代码是读 fd2 再读 fd1 或其中有一次 dup 按表项图推）；\n• 练习 10.3（`fd = Open` 后 `fork`，子进程读 1 字节，父进程 `wait` 后读 1 字节）：父子 fd 指向**同一文件表项**，子读走 'f' 位置变 1，父读到 'o' → 输出 `c = o`。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9. 共享文件|↗ 10.2 与 10.3]]",
+      "color": "2"
+    },
+    {
+      "id": "21f02287d5a64990",
+      "type": "text",
+      "x": 296,
+      "y": 4317,
+      "width": 680,
+      "height": 253,
+      "text": "**fd 趣题两道标准答案（§13 例题）**\n• **ffiles1**（\"abcde\"：三次 open 得 fd1→A, fd2→B, fd3→C，然后 `Dup2(fd2, fd3)`，依次读 fd1、fd2、fd3）：fd3 被改指向 B（C 关闭），A 与 B 独立 → fd1 读 'a'、fd2 读 'a'、fd3 读 B 的下一字节 'b' → **`c1=a, c2=a, c3=b`**；\n• **ffiles2**（fork 前父子各已读 1 字节进 `c1`（fork 复制变量所以两边 `c1=a`），之后 fork，父睡 `s` 子睡 `1-s` 先后再各读 1 字节进 `c2`）：共享同一文件表项，位置从 1 起，先醒的拿 'b' 后醒的拿 'c' → **父偶 PID（s=0）时 Parent: b / Child: c；父奇 PID（s=1）时 Parent: c / Child: b**。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#13. 文件描述符趣题（PPT p49-51）|↗ §13 趣题精解]]",
+      "color": "2"
+    },
+    {
+      "id": "6116002506234c77",
+      "type": "text",
+      "x": 296,
+      "y": 4592,
+      "width": 680,
+      "height": 230,
+      "text": "**趣题 3 与多进程写同一文件（覆盖/追加）**\nffiles3（\"pqrs\" → fd3 用 O_APPEND 写 \"jklmn\" → fd2=dup(fd1) 共享位置 4 写 \"wxyz\" 覆盖 jklm 剩 n → fd3 再追加 \"ef\"）最终文件 = **`pqrswxyznef`**。教训：**`dup` 共享位置 → 从当前位置覆盖写；`O_APPEND` 每次写前先跳到末尾**。\n多进程写同文件对比：各自 `open`（两表项位置都从 0）→ **后写覆盖先写**；`fork`/`dup`（共享位置）→ **接续写不覆盖但顺序看调度**；`O_APPEND` → **原子追加不覆盖**（但只保单次 write 不覆盖，保不了连续多次 write 成块）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#13. 文件描述符趣题（PPT p49-51）|↗ 趣题 3 与追加]]",
+      "color": "2"
+    },
+    {
+      "id": "871e42edc0ac4c47",
+      "type": "text",
+      "x": 36,
+      "y": 4092,
+      "width": 188,
+      "height": 153,
+      "text": "### 内核三张表与文件共享（必考大题）\n§9 · 模拟卷第6题\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9. 共享文件|↗ 本节正文]]",
+      "color": "2"
+    },
+    {
+      "id": "30b029a961834932",
+      "type": "text",
+      "x": 296,
+      "y": 4874,
+      "width": 680,
+      "height": 185,
+      "text": "**dup2 语义（复制指针、关旧的、refcnt 加一）**\n`int dup2(int oldfd, int newfd)`：让描述符表第 `newfd` 格指向 `oldfd` 所指的文件表项。\n三步自动做：① 若 `newfd` 原来开着，**先关闭 `newfd`**（旧表项 refcnt 减 1，减到 0 删除）；② `newfd` 表项改为存 `oldfd` 表项指针；③ 该文件表项 **refcnt 加 1**。\n此后向 `newfd` 写就是写向 `oldfd` 的文件。`dup2` 返回 `newfd`。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#10. I/O 重定向|↗ 10.1 dup2]]",
+      "color": "4"
+    },
+    {
+      "id": "43d38ee3d6e74c22",
+      "type": "text",
+      "x": 296,
+      "y": 5081,
+      "width": 680,
+      "height": 275,
+      "text": "**Shell 重定向两步与 execve 时机**\n`ls > foo.txt`（或 `fstatcheck 3 < foo.txt` 题 10.9 型）：\n必须在 **fork 出的子进程内、`execve` 之前**做重定向（不污染父 shell 的 stdout）：\n① 在子进程里 `open(\"foo.txt\", O_WRONLY|O_CREAT|O_TRUNC, ...)` 拿到描述符（如 4）；\n② `dup2(fd, 1)`（把 stdout 1 指向该磁盘文件表项）；③ 顺手 `close(fd)`（避免多余描述符挂着 refcnt 泄漏）；\n④ `execve` 替换地址空间（**已打开的 fd 表默认保留，所以重定向依然生效**！）。\n练习 10.4：把标准输入重定向到描述符 5 → `dup2(5, 0)`（注意 oldfd 在前 newfd 在后，别把方向写反！）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#10. I/O 重定向|↗ 10.2 重定向两步]]",
+      "color": "4"
+    },
+    {
+      "id": "1aa42d5ac86e4199",
+      "type": "text",
+      "x": 36,
+      "y": 5051,
+      "width": 188,
+      "height": 128,
+      "text": "### I/O 重定向与 dup2\n§10 · 10.8–10.10\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#10. I/O 重定向|↗ 本节正文]]",
+      "color": "4"
+    },
+    {
+      "id": "ed8084e7cbe04c29",
+      "type": "text",
+      "x": 296,
+      "y": 5408,
+      "width": 680,
+      "height": 208,
+      "text": "**三层 I/O 栈与标准 I/O 缓冲**\n最底层 **Unix I/O**（`open/read/write/lseek/stat/close`，内核系统调用）→ 之上 **RIO**（处理短计数、带缓冲行读）与 **标准 I/O**（`fopen/fgets/fread/printf`，`FILE*` 流 = fd + 用户态缓冲区）并列基于 Unix I/O。\n`printf` 先攒进 stdout 缓冲区，遇到 `\\n`（终端行缓冲）、`fflush`、`exit` 或 main 返回时才真正触发一次 `write`（`strace` 可见六个 printf 只产生一次 write）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#11. 标准 I/O|↗ 11.1–11.4 标准 I/O 缓冲]]",
       "color": "5"
     },
     {
-      "id": "cf93b66c662cbfca",
+      "id": "9616a29c43d94a04",
       "type": "text",
-      "x": 36,
-      "y": 640,
-      "width": 424,
-      "height": 150,
-      "text": "**内核三张表**\n\n描述符表指向打开文件表项，再指向文件对象。当前偏移存于打开文件表项。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9.1 内核的三张表|正文]]",
+      "x": 296,
+      "y": 5638,
+      "width": 680,
+      "height": 230,
+      "text": "**选择规则 G1/G2/G3 与特殊场景**\n• **G1：只要可能就优先用标准 I/O**（磁盘和终端文件首选）；\n• **G2：不要用 `scanf` / `fgets` / `rio_readlineb` 等面向文本的函数读二进制文件**（二进制里有大量 `0x0a` 换行字节和 `\\0` 字节，会被当行尾/串尾截断）→ 改用 `rio_readn` 或 `rio_readnb`；\n• **G3：网络套接字的 I/O 用 RIO**（不要对套接字用标准 I/O）；**信号处理程序里用原生 Unix I/O**（`write` 异步信号安全；标准 I/O 和 printf 都不安全！）。需要格式化网络输出：先 `sprintf` 到本地字符数组再 `rio_writen`；解析输入：`rio_readlineb` 读一行再 `sscanf`。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#12. 我该使用哪些 I/O 函数|↗ 12.2–12.6 G1–G3]]",
       "color": "5"
     },
     {
-      "id": "6f3bb138f41e6773",
+      "id": "324f86f233b9453b",
       "type": "text",
-      "x": 556,
-      "y": 640,
-      "width": 424,
-      "height": 150,
-      "text": "**两次独立 open**\n\n各有打开文件表项，即使是同一文件，读写位置也独立。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9.2 两个描述符通过不同表项共享一个文件|正文]]",
+      "x": 296,
+      "y": 5890,
+      "width": 680,
+      "height": 185,
+      "text": "**为什么标准 I/O 不适合网络套接字？（原理简答）**\n标准 I/O 对同一流「输出后输入」要求中间调 `fflush` 或 `fseek`，「输入后输出」要求中间调 `fseek` 或遇到 EOF——**但对套接字调 `lseek`/`fseek` 是非法的（套接字没有文件位置）**！\n若强行开两个流（`fpin=fdopen(fd,\"r\")` 和 `fpout=fdopen(fd,\"w\")`），关两次 `fclose` 会两次 close 同一个底层套接字描述符，第二次 close 在多线程里可能误关刚复用的 fd 酿成灾难。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#12. 我该使用哪些 I/O 函数|↗ 12.5 套接字限制]]",
       "color": "5"
     },
     {
-      "id": "62bdaea913d71a9f",
+      "id": "5f9019aca4a84fa7",
       "type": "text",
       "x": 36,
-      "y": 810,
-      "width": 944,
-      "height": 150,
-      "text": "**fork 与 dup2**\n\n继承或复制得到同一打开文件表项的引用，共享偏移。dup2 可重定向输出。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#10.1 dup2 函数|正文]]",
+      "y": 5665,
+      "width": 188,
+      "height": 153,
+      "text": "### 标准 I/O 与选型规则 G1–G3\n§11–§12\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#12. 我该使用哪些 I/O 函数|↗ 本节正文]]",
       "color": "5"
     },
     {
-      "id": "3b45954441ed669e",
+      "id": "bb2c22063ae648f3",
+      "type": "text",
+      "x": 296,
+      "y": 6127,
+      "width": 680,
+      "height": 208,
+      "text": "**坑 1：返回值与描述符判定**\n• `read` 返回 0 是 EOF（正常结束），**不是错误**；返回短计数（<n 但 >0）也**不是错误**（网络必处理）；判断真出错看 `<0`。\n• `open` 返回的是**最小未用 fd**，不总是递增；关闭 fd3 后 `open` 会拿回 3（题 10.6）。\n• `dup2(a, b)` 是**让 b 等于 a**（把 a 重定向给 b），不是 a 变 b；例如想把磁盘文件输出发到终端，`dup2(1, 4)` 是把标准输出拷给 4。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#4. 打开和关闭文件|↗ open/close 细节]]",
+      "color": "1"
+    },
+    {
+      "id": "60fa59c4c39f49ae",
+      "type": "text",
+      "x": 296,
+      "y": 6357,
+      "width": 680,
+      "height": 208,
+      "text": "**坑 2：共享表项与缓冲混用**\n• 父子 fork 后共享的是**文件表项（含文件位置）**，而普通局部变量 `c` 是**各复制一份**（同一个题里两种复制并存，别全算共享或全算独立）；\n• `execve` 默认**不关 fd**，子进程重定向后 execve 依然有效；\n• 同一个描述符上**不要混用**带缓冲 RIO 与无缓冲 read，也不要混用标准 I/O 和 RIO（预读到各自私有缓冲区导致位置丢失/错位）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#13. 文件描述符趣题（PPT p49-51）|↗ 13.5 四种情况表]]",
+      "color": "1"
+    },
+    {
+      "id": "19aca5a2cc0d4bbc",
+      "type": "text",
+      "x": 296,
+      "y": 6587,
+      "width": 680,
+      "height": 253,
+      "text": "**闭卷自测 Q&A**\nQ1：画图说明 fork 前后三张表如何变化？A：子进程分配一张新描述符表，内容是指针的逐格复制（指向父进程相同的文件表项）；相关文件表项 refcnt 各加 1；文件表位置不变，v-node 不变。\nQ2：为什么写网络服务器要用 `rio_readn` 而不是循环裸调 `read`？A：裸 `read` 会因拆包/MB 限制返回短计数或被 EINTR 信号中断；`rio_readn` 已封装好循环读满 n、处理 EINTR、正确处理 EOF 不足值。\nQ3：怎样把 fd 4 的磁盘文件重定向成标准错误输出？A：`dup2(4, STDERR_FILENO)`（或 `dup2(4, 2)`）。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#14. 小结与家庭作业|↗ §14 小结]]",
+      "color": "1"
+    },
+    {
+      "id": "17774b02eca94864",
+      "type": "text",
+      "x": 296,
+      "y": 6862,
+      "width": 680,
+      "height": 163,
+      "text": "**期末对应题型（模拟卷第 6 题）**\n课本必做：**10.6**（open 最小描述符分配）、**10.7**（RIO 按块复制 stdin 到 stdout）、**10.8**（`fstatcheck` 按描述符读 stat + `S_ISREG`）、**10.9**（shell 重定向在 fork 后 execve 前做 `dup2`）、**10.10**（可选参数只插入代码）。大题核心：画三张表推读出的字符与文件最终内容。\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#14. 小结与家庭作业|↗ 10.6–10.10 作业]]",
+      "color": "1"
+    },
+    {
+      "id": "74cc7b959a3a40e9",
       "type": "text",
       "x": 36,
-      "y": 980,
-      "width": 944,
-      "height": 44,
-      "text": "**接口选择与辅助操作**",
-      "color": "3"
-    },
-    {
-      "id": "19bfa964a28fe028",
-      "type": "text",
-      "x": 36,
-      "y": 1040,
-      "width": 424,
-      "height": 150,
-      "text": "**RIO**\n\nrio_readn / rio_writen 可循环处理短计数。缓冲输入可按行或给定字节数读取。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#6.1 两类 RIO 函数|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "8ed49cf5f3d0c9ee",
-      "type": "text",
-      "x": 556,
-      "y": 1040,
-      "width": 424,
-      "height": 150,
-      "text": "**标准 I/O**\n\nFILE 流支持格式化和缓冲。网络程序通常需要更直接地控制读写边界。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#12.4 选择规则 G1/G2/G3|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "f66ada18240b4bd3",
-      "type": "text",
-      "x": 36,
-      "y": 1210,
-      "width": 424,
-      "height": 150,
-      "text": "**文件元数据**\n\nstat 按路径查，fstat 按描述符查。st_mode 包含类型和权限。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#7.1 stat 与 fstat|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "62607ca629fbc553",
-      "type": "text",
-      "x": 556,
-      "y": 1210,
-      "width": 424,
-      "height": 150,
-      "text": "**遍历目录**\n\n用 opendir 打开目录流，readdir 取各项，最后 closedir。\n\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#8. 读取目录内容|正文]]",
-      "color": "3"
-    },
-    {
-      "id": "176ca52906b001da",
-      "type": "text",
-      "x": 36,
-      "y": 1380,
-      "width": 944,
-      "height": 52,
-      "text": "**fork 后的描述符引用关系** · [[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#9.3 fork 之后的文件共享|查看正文]]",
-      "color": "5"
+      "y": 6512,
+      "width": 188,
+      "height": 128,
+      "text": "### ⚠️ 易错坑与自测\n收口 §12.4 §13.5\n[[计算机系统导论/CSAPP_学习笔记/第10章_系统级IO/01_系统级IO_UnixIO#14. 小结与家庭作业|↗ 本节正文]]",
+      "color": "1"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
+      "id": "cfe1ac1477ad43f3",
+      "fromNode": "028fce5c328945a3",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
+      "toNode": "c135cdda4e6e47c5",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "取得 fd"
+      "color": "5"
     },
     {
-      "id": "bf60c76999a02178",
-      "fromNode": "96d6fbb4850a04d6",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "f9ecd423a50616b3",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "color": "4",
-      "label": "释放引用"
-    },
-    {
-      "id": "b90b6d3c11910a19",
-      "fromNode": "cf93b66c662cbfca",
+      "id": "a8973d7f4e7a469c",
+      "fromNode": "028fce5c328945a3",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "6f3bb138f41e6773",
+      "toNode": "ce629a0599ad4f25",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "5",
-      "label": "偏移独立"
+      "color": "5"
     },
     {
-      "id": "5205f41de6725620",
-      "fromNode": "cf93b66c662cbfca",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "62bdaea913d71a9f",
-      "toSide": "top",
+      "id": "149c42f471e5493a",
+      "fromNode": "028fce5c328945a3",
+      "fromSide": "right",
+      "toNode": "bc3ee7ecf28b42e2",
+      "toSide": "left",
       "toEnd": "arrow",
-      "color": "5",
-      "label": "偏移共享"
+      "color": "5"
+    },
+    {
+      "id": "b2e18b2c91804d03",
+      "fromNode": "028fce5c328945a3",
+      "fromSide": "right",
+      "toNode": "98962e3bb1c34621",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "dcc613dedfdf40d9",
+      "fromNode": "c4333c3bf3444c50",
+      "fromSide": "right",
+      "toNode": "92e042da71744fd7",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "3430b4e2adef4034",
+      "fromNode": "c4333c3bf3444c50",
+      "fromSide": "right",
+      "toNode": "4263e7ddbacc47e8",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "ad2cf9e02fb343ed",
+      "fromNode": "c4333c3bf3444c50",
+      "fromSide": "right",
+      "toNode": "c56e87e61ae24b3a",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "870bb4e6961b4620",
+      "fromNode": "4fe20a6b359d4822",
+      "fromSide": "right",
+      "toNode": "683954189fe64e31",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "5cf71c57a0c34dc0",
+      "fromNode": "4fe20a6b359d4822",
+      "fromSide": "right",
+      "toNode": "9ee0670a93d44f63",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "7aa1c01fb97543aa",
+      "fromNode": "4fe20a6b359d4822",
+      "fromSide": "right",
+      "toNode": "78d5ed69646b4fb0",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "59bd701886cc4891",
+      "fromNode": "4fe20a6b359d4822",
+      "fromSide": "right",
+      "toNode": "ea6b528be1b54e6f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "84d13193785c4d41",
+      "fromNode": "9dc68c25467a4853",
+      "fromSide": "right",
+      "toNode": "57f7aaaf13d84498",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "f80441c31c2e4d60",
+      "fromNode": "9dc68c25467a4853",
+      "fromSide": "right",
+      "toNode": "04ce63329d5f4e68",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "33fbb80273e34127",
+      "fromNode": "871e42edc0ac4c47",
+      "fromSide": "right",
+      "toNode": "ee932b00e3294576",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "2995bf5d9f284be1",
+      "fromNode": "871e42edc0ac4c47",
+      "fromSide": "right",
+      "toNode": "1619d27923e24e22",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "1f05d523cf9542f0",
+      "fromNode": "871e42edc0ac4c47",
+      "fromSide": "right",
+      "toNode": "b2bc613c72314dd0",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "c72a966a50fa46d7",
+      "fromNode": "871e42edc0ac4c47",
+      "fromSide": "right",
+      "toNode": "21f02287d5a64990",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "de6ba31010254c87",
+      "fromNode": "871e42edc0ac4c47",
+      "fromSide": "right",
+      "toNode": "6116002506234c77",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "4a0acac8531241b1",
+      "fromNode": "1aa42d5ac86e4199",
+      "fromSide": "right",
+      "toNode": "30b029a961834932",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "f281122f26b34227",
+      "fromNode": "1aa42d5ac86e4199",
+      "fromSide": "right",
+      "toNode": "43d38ee3d6e74c22",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "a0c54fc5e89c488e",
+      "fromNode": "5f9019aca4a84fa7",
+      "fromSide": "right",
+      "toNode": "ed8084e7cbe04c29",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "58bf7e6f22b040c6",
+      "fromNode": "5f9019aca4a84fa7",
+      "fromSide": "right",
+      "toNode": "9616a29c43d94a04",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "ce41d859b1c8441f",
+      "fromNode": "5f9019aca4a84fa7",
+      "fromSide": "right",
+      "toNode": "324f86f233b9453b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "925749a5b9dd47d0",
+      "fromNode": "74cc7b959a3a40e9",
+      "fromSide": "right",
+      "toNode": "bb2c22063ae648f3",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "622bc197568147a2",
+      "fromNode": "74cc7b959a3a40e9",
+      "fromSide": "right",
+      "toNode": "60fa59c4c39f49ae",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "63a0d5d3672a4131",
+      "fromNode": "74cc7b959a3a40e9",
+      "fromSide": "right",
+      "toNode": "19aca5a2cc0d4bbc",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "b80abb0e8fcb4bc6",
+      "fromNode": "74cc7b959a3a40e9",
+      "fromSide": "right",
+      "toNode": "17774b02eca94864",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
     }
   ]
 }

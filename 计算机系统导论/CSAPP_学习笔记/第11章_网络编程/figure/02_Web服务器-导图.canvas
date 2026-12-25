@@ -1,138 +1,485 @@
 {
   "nodes": [
     {
-      "id": "1e0584a25d9f43bf",
+      "id": "ae7028f8797f4a20",
       "type": "text",
       "x": 36,
       "y": 36,
-      "width": 944,
-      "height": 86,
-      "text": "# HTTP 事务与 Tiny Web 服务器\n\n第 11 章 · 网络编程",
+      "width": 940,
+      "height": 140,
+      "text": "# 第 11 章（下）· Web 服务器与 Tiny 源码查缺补漏导图\n**知识主线**：HTTP 请求/响应三段格式与 MIME/URL → Tiny 主循环与 doit 决策（parse_uri/stat/权限码）→ serve_static（mmap vs 11.9 malloc+RIO）→ serve_dynamic 与 CGI（QUERY_STRING、dup2、Content-length 归属）→ 课后扩展 11.6/11.8/11.11/11.13\n**期末考法**：模拟卷**第 7 题** Tiny 代码分析与改写，作业题 **11.6、11.8、11.9、11.11、11.13**；考前只看收口小节",
       "color": "4"
     },
     {
-      "id": "9f4a3d1d51c01eab",
+      "id": "c4387390816f44b9",
+      "type": "text",
+      "x": 296,
+      "y": 228,
+      "width": 680,
+      "height": 185,
+      "text": "**Web 事务本质与 MIME**\n浏览器与 Web 服务器用 **HTTP（应用层协议，跑在 TCP 连接之上）** 对话：先发 HTTP 请求、再收 HTTP 响应（底层套接字框架与 echo 服务器完全相同）。\n**MIME 类型**在响应报头 `Content-type` 里告诉浏览器怎么渲染：`text/html`、`text/plain`、`image/gif`、`image/png`、`application/json`（JSON 比 XML 标签开销小）。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#2. MIME 类型：服务器告诉浏览器\"这是什么\"|↗ MIME 类型表]]",
+      "color": "5"
+    },
+    {
+      "id": "c099386c21034d87",
+      "type": "text",
+      "x": 296,
+      "y": 435,
+      "width": 680,
+      "height": 230,
+      "text": "**静态 vs 动态内容 + URL 结构**\n• **静态内容**：服务器磁盘上现成文件，直接 `open`+`mmap`+`write` 发回（快）；\n• **动态内容**：收到请求后 fork 子进程执行程序（CGI）实时算出来再发（慢一个量级；工程优化：**动态页面静态化**）。\nURL `http://www.example.com:8080/index.html`：协议不能省、域名不能省、**端口可省（HTTP 默认 80）**、路径可省（默认 `/index.html`）。请求行里的 `URI` 是 URL 的文件路径后缀（含 `?` 后参数），代理收到的是完整 URL。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#4. URL：互联网上的资源地址|↗ §4 URL]]",
+      "color": "5"
+    },
+    {
+      "id": "c5b50c9e4f69493e",
+      "type": "text",
+      "x": 296,
+      "y": 687,
+      "width": 680,
+      "height": 208,
+      "text": "**HTTP 请求格式与常用方法**\n三段：**请求行 `<方法> <URI> <版本>\\r\\n` + 请求头若干行 + 空行 `\\r\\n`（请求体）**。\n方法：GET（获取）、POST（提交表单数据）、HEAD（像 GET 但**只回响应头不回正文**）、PUT、DELETE、OPTIONS、TRACE。工程上优先只用 GET/POST（很多防火墙拦截 PUT/DELETE）。\n`HTTP/1.1` **必须带 `Host` 头**（虚拟主机靠它区分同一 IP 托管的哪个网站）；`HTTP/1.0` 不要求 Host 且默认每事务关闭连接，1.1 支持持久连接（Keep-Alive，心跳保活检测掉线）。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#5. HTTP 请求格式|↗ 请求方法表]]",
+      "color": "5"
+    },
+    {
+      "id": "d4e8e26df8364764",
+      "type": "text",
+      "x": 296,
+      "y": 917,
+      "width": 680,
+      "height": 208,
+      "text": "**HTTP 响应格式与状态码**\n三段：**响应行 `<版本> <状态码> <状态消息>\\r\\n` + 响应头 + 空行 `\\r\\n` + 响应体**。\n关键状态码：**200 OK**（成功）、**301**（永久重定向）、**403 Forbidden**（文件存在但权限不允许读/执行）、**404 Not Found**（资源不存在）、**500**（服务器内部错）、501（Tiny 未实现该方法）。响应头 `Content-length` **只算响应体字节数**（客户端据此精确读正文边界），空行 `\\r\\n\\r\\n` 分隔头与体缺一不可。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#6. HTTP 响应格式|↗ 状态码与响应头]]",
+      "color": "5"
+    },
+    {
+      "id": "891ef30274c94eca",
       "type": "text",
       "x": 36,
-      "y": 150,
-      "width": 944,
-      "height": 44,
-      "text": "**一次 HTTP 事务**",
+      "y": 612,
+      "width": 188,
+      "height": 128,
+      "text": "### HTTP、MIME 与 URL\n§1–§7\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#1. Web 服务器在做什么|↗ 本节正文]]",
+      "color": "5"
+    },
+    {
+      "id": "575b6ddef4a24fa2",
+      "type": "text",
+      "x": 296,
+      "y": 1177,
+      "width": 680,
+      "height": 275,
+      "text": "**Tiny 主循环与调用链（239 行迭代服务器）**\n`main`：`listenfd = Open_listenfd(argv[1]); while (1) { connfd = Accept(listenfd, (SA*)&clientaddr, &clientlen); doit(connfd); Close(connfd); }`——**一次只服务一个客户端**（迭代型），必须等小客户端断开才接下一个。\n`doit(connfd)` 流水线：\n`Rio_readinitb` → `Rio_readlineb` 读请求行 → `sscanf` 拆出 method/uri/version → 非 GET 报错 → **`read_requesthdrs` 读掉请求头直到空行 `\\r\\n`**（必须读完，否则残留数据干扰后续）→ **`parse_uri` 判断是否含 `cgi-bin`** → `stat` 查文件存在（404）与权限（403）→ 分发 `serve_static` / `serve_dynamic`。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.1 整体工作流程|↗ Tiny 工作流程]]",
       "color": "4"
     },
     {
-      "id": "791c35e75f01d72a",
+      "id": "37bff10518bb4378",
       "type": "text",
-      "x": 36,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**请求**\n\n请求行包含方法、目标与版本，其后是首部，空行结束首部。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#5. HTTP 请求格式|正文]]",
+      "x": 296,
+      "y": 1474,
+      "width": 680,
+      "height": 208,
+      "text": "**parse_uri 如何区分静态/动态与传参**\nURI 里**包含 `cgi-bin`**（如 `/cgi-bin/adder?1&2`）→ 返回 0 判为**动态**；不含 → 返回 1 判为**静态**。\n静态路径在文件名前拼 `.`（`./` + 相对路径）；URI 为空或末尾 `/` 时默认补 `/home.html`。\n动态参数：`?` 后面的串拷进 `cgiargs`（`15213&18213`），文件路径只保留 `?` 前的部分。**所有请求头都会被 read_requesthdrs 消费**（原版只 printf 回显并忽略）。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.1 整体工作流程|↗ doit 与 parse_uri]]",
       "color": "4"
     },
     {
-      "id": "96d6fbb4850a04d6",
+      "id": "1dd4087fbf364199",
       "type": "text",
-      "x": 556,
-      "y": 210,
-      "width": 424,
-      "height": 150,
-      "text": "**Tiny 路由资源**\n\n教学实现主要处理 GET，解析 URI 区分静态文件和 CGI，检查文件和权限。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8. Tiny Web 服务器：教材的完整示例|正文]]",
+      "x": 296,
+      "y": 1704,
+      "width": 680,
+      "height": 298,
+      "text": "**读请求头循环模板**\n```c\nRio_readlineb(rp, buf, MAXLINE);\nwhile (strcmp(buf, \"\\r\\n\")) {  // 注意 HTTP 换行是 \\r\\n！\n    Rio_readlineb(rp, buf, MAXLINE);\n}\n```\n判断空行用 `strcmp(buf, \"\\r\\n\") == 0`（若用 `\\n` 且客户端没回车换行就不停）。扩展 Content-length 解析用 `strncasecmp(buf, \"Content-length:\", 15) == 0` 后 `atoi(buf + 15)`（头字段名不区分大小写）。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.1 整体工作流程|↗ read_requesthdrs]]",
       "color": "4"
     },
     {
-      "id": "f9ecd423a50616b3",
+      "id": "a55b64c5f05c458b",
       "type": "text",
       "x": 36,
-      "y": 380,
-      "width": 944,
-      "height": 180,
-      "text": "**响应**\n\n状态行给出版本和状态码。首部可声明 Content-Type 与 Content-Length，空行后是消息体。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#6. HTTP 响应格式|正文]]",
+      "y": 1513,
+      "width": 188,
+      "height": 153,
+      "text": "### Tiny 主流程与 doit 决策\n§8.1\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8. Tiny Web 服务器：教材的完整示例|↗ 本节正文]]",
       "color": "4"
     },
     {
-      "id": "415dbe541a22598d",
+      "id": "dd2cc6b489f84cdb",
+      "type": "text",
+      "x": 296,
+      "y": 2054,
+      "width": 680,
+      "height": 298,
+      "text": "**serve_static 原版步骤（mmap 版）**\n① `get_filetype` 按后缀得 MIME（`.html`→text/html、`.gif`→image/gif、`.jpg`→image/jpeg）；\n② 拼并发送响应头（`HTTP/1.0 200 OK`、`Server`、`Content-length: filesize`、`Content-type` + **末尾空行 `\\r\\n`**）；\n③ `srcfd = Open(filename, O_RDONLY, 0)` → **`srcp = Mmap(0, filesize, PROT_READ, MAP_PRIVATE, srcfd, 0)`** 把磁盘文件映射进虚拟地址空间（省内核到用户态拷贝）→ **`Rio_writen(fd, srcp, filesize)`** 发正文 → **`Munmap(srcp, filesize)`**（映射是动态链接器/内核页表映射，不配 Close 配合的 open fd 也要注意关闭，教材版 Open 后 Mmap 完可 Close srcfd）；\n④ **先发响应头再发响应体，分两次 Rio_writen**。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.2 静态响应：serve_static|↗ serve_static 源码]]",
+      "color": "3"
+    },
+    {
+      "id": "956d748022224094",
+      "type": "text",
+      "x": 296,
+      "y": 2374,
+      "width": 680,
+      "height": 343,
+      "text": "**题 11.9：malloc + rio_readn 替换 mmap（必考）**\n把 mmap/munmap 换成显式读文件：\n```c\nsrcfd = Open(filename, O_RDONLY, 0);\nsrcp = Malloc(filesize > 0 ? filesize : 1);\nRio_readn(srcfd, srcp, filesize);\nClose(srcfd);\nRio_writen(fd, srcp, filesize);\nFree(srcp);\n```\n响应头部分完全不变（`Content-length` 依然是 `filesize`）。注意 `Free(srcp)` 防内存泄漏（迭代服务器长期跑不 Free 会每次漏一块）。\n[[计算机系统导论/作业/第11章_Tiny_Web_Server|↗ 11.9 完整代码]]",
+      "color": "3"
+    },
+    {
+      "id": "34f91efd9c764c78",
       "type": "text",
       "x": 36,
-      "y": 580,
-      "width": 944,
-      "height": 44,
-      "text": "**资源和连接的处理**",
-      "color": "5"
+      "y": 2309,
+      "width": 188,
+      "height": 153,
+      "text": "### 静态服务 serve_static\n§8.2\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.2 静态响应：serve_static|↗ 本节正文]]",
+      "color": "3"
     },
     {
-      "id": "cf93b66c662cbfca",
+      "id": "40df8eb9fd22492c",
+      "type": "text",
+      "x": 296,
+      "y": 2769,
+      "width": 680,
+      "height": 275,
+      "text": "**serve_dynamic 原版骨架（父子分工）**\n服务器先发 `HTTP/1.0 200 OK` 和 `Server` 两行响应头 → `Fork()`：\n**子进程**：\n① `setenv(\"QUERY_STRING\", cgiargs, 1);`（把 `?` 后参数塞进环境变量）；\n② `Dup2(fd, STDOUT_FILENO);`（**子进程的 stdout 重定向到 connfd**！CGI 程序的 `printf` 直接写回浏览器，不需知道套接字）；\n③ `Execve(filename, emptylist, environ);`（`emptylist[] = { NULL }` 无命令行参数，`environ` 继承环境变量含刚 setenv 的）。\n**父进程**：`Wait(NULL)`（原版阻塞等 CGI 子进程退出后返回主循环 `Close(connfd)`）。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.3 动态响应与 CGI|↗ serve_dynamic 原版]]",
+      "color": "2"
+    },
+    {
+      "id": "a9aba0282dd44a8f",
+      "type": "text",
+      "x": 296,
+      "y": 3066,
+      "width": 680,
+      "height": 208,
+      "text": "**Content-type / Content-length 谁生成？（核心易错！）**\n**父服务器只预先发了 `200 OK` 和 `Server` 两行，没有发终止空行，更没有发 Content-length！**\n原因：服务器**不知道 CGI 程序会输出多少字节、什么格式**。\n所以 **`Content-type`（MIME 类型）、`Content-length`、以及头体之间的空行 `\\r\\n`，全部由 CGI 程序（如 `adder.c`）自己 printf 输出**！最后 CGI 程序还要 `fflush(stdout)`（因为 `printf` 到套接字经 stdio 缓冲，不满缓冲可能攒着不发，进程退出也会刷，但显式 fflush 最稳）。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.3 动态响应与 CGI|↗ CGI 头部分工]]",
+      "color": "2"
+    },
+    {
+      "id": "146adad9c53a422b",
+      "type": "text",
+      "x": 296,
+      "y": 3296,
+      "width": 680,
+      "height": 230,
+      "text": "**GET 传参：QUERY_STRING 与 ? & 格式**\nURL 参数格式：`http://host/cgi-bin/adder?15213&18213`——`?` 引出查询串，**多个参数用 `&` 分隔**（等号形式如 `a=1&b=2` 是表单编码变体）。\nCGI 程序读取：`char *buf = getenv(\"QUERY_STRING\");` → `strchr(buf, '&')` 找分隔并临时改 `'\\0'` → 前后段 `atoi()` 转整数（注意空指针与段数校验）。\n参数中**不能含空格**，浏览器会把空格 URL 编码为 **`%20`**（加号是表单编码里的空格，纯 URL 用 %20）。参数走**环境变量**不走命令行 `argv`！\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.4 GET 传参与 QUERY_STRING|↗ adder.c 解析]]",
+      "color": "2"
+    },
+    {
+      "id": "e9e2cfeef30a4f62",
+      "type": "text",
+      "x": 296,
+      "y": 3548,
+      "width": 680,
+      "height": 433,
+      "text": "**题 11.8：用 SIGCHLD 处理程序回收 CGI 子进程**\n原版 `serve_dynamic` 父进程阻塞 `Wait(NULL)` 拖累下一轮 accept。改法：\n① `main` 里 `Signal(SIGCHLD, sigchld_handler);`；\n② `serve_dynamic` 里**删掉父进程的 `Wait(NULL)`**（fork 后父进程直接返回继续 accept，不阻塞）；\n③ handler（异步信号安全版）：\n```c\nvoid sigchld_handler(int sig) {\n    int olderrno = errno;\n    while (waitpid(-1, NULL, WNOHANG) > 0);\n    errno = olderrno;\n}\n```\n`WNOHANG` 防 handler 阻塞，循环回收防同批子进程合并漏回收（回忆第 8 章 8.23 不排队）。注意：改了这里后 `connfd` 若父进程下一轮马上 close，要保证子 CGI 已继承 `connfd`（fork 后子 fd 独立副本，父 close 不影响子写）。\n[[计算机系统导论/作业/第11章_Tiny_Web_Server|↗ 11.8 回收代码]]",
+      "color": "2"
+    },
+    {
+      "id": "51322f785dcb4dc9",
       "type": "text",
       "x": 36,
-      "y": 640,
-      "width": 424,
-      "height": 150,
-      "text": "**静态资源**\n\n服务器读取文件字节并发送，MIME 类型告诉客户端如何解释内容。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#2. MIME 类型：服务器告诉浏览器\"这是什么\"|正文]]",
-      "color": "5"
+      "y": 3311,
+      "width": 188,
+      "height": 128,
+      "text": "### 动态服务与 CGI 机制\n§8.3–§8.4\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8.3 动态响应与 CGI|↗ 本节正文]]",
+      "color": "2"
     },
     {
-      "id": "6f3bb138f41e6773",
+      "id": "34216e1700eb4f06",
       "type": "text",
-      "x": 556,
-      "y": 640,
-      "width": 424,
-      "height": 150,
-      "text": "**动态资源**\n\nTiny 将查询串交给 CGI，子进程把标准输出重定向到连接。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#3. 静态内容与动态内容|正文]]",
-      "color": "5"
+      "x": 296,
+      "y": 4033,
+      "width": 680,
+      "height": 253,
+      "text": "**HTTP/1.0 vs 1.1 核心区别**\n• **连接**：1.0 每个事务结束关闭 TCP（每个网页嵌 N 张图要建 N+1 次连接三次握手，慢）→ 1.1 默认支持**持久连接 Keep-Alive**（一条 TCP 跑多个事务，省握手）；保活机制靠**心跳**（超时未收到客户端回应就释放死连接资源）。\n• **Host 头**：1.0 不要求，1.1 **必填**（虚拟主机）。\n**代理 proxy**：对客户端伪装成服务器、对源服务器伪装成客户端。功能：缓存热点资源（如 PyPI 镜像）、跨运营商南北互通加速、日志/匿名/过滤/转码。B/S 底层也是 C/S（浏览器免客户端更新 vs C/S 渲染强但要客户端升级）。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#9. HTTP/1.0 与 HTTP/1.1|↗ 1.0 与 1.1 对比]]",
+      "color": "6"
     },
     {
-      "id": "62bdaea913d71a9f",
-      "type": "text",
-      "x": 36,
-      "y": 810,
-      "width": 424,
-      "height": 150,
-      "text": "**持久连接**\n\n同一 TCP 连接可承载多个 HTTP/1.1 事务，每条消息须能判断结束位置。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#9. HTTP/1.0 与 HTTP/1.1|正文]]",
-      "color": "5"
-    },
-    {
-      "id": "fa92927ac17d54a1",
-      "type": "text",
-      "x": 556,
-      "y": 810,
-      "width": 424,
-      "height": 150,
-      "text": "**代理缓存**\n\n代理代表客户端联系源站，符合缓存条件且命中时可直接返回响应。\n\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#10. 代理与缓存|正文]]",
-      "color": "5"
-    },
-    {
-      "id": "176ca52906b001da",
+      "id": "ecf37c9c0d0349e1",
       "type": "text",
       "x": 36,
-      "y": 980,
-      "width": 944,
-      "height": 82,
-      "text": "**CGI 子进程通过连接输出动态内容** · [[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8. Tiny Web 服务器：教材的完整示例|查看正文]]",
-      "color": "5"
+      "y": 4083,
+      "width": 188,
+      "height": 153,
+      "text": "### HTTP 1.0/1.1 与代理缓存\n§9–§11\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#9. HTTP/1.0 与 HTTP/1.1|↗ 本节正文]]",
+      "color": "6"
+    },
+    {
+      "id": "2a66bd2e08c74ce2",
+      "type": "text",
+      "x": 296,
+      "y": 4338,
+      "width": 680,
+      "height": 298,
+      "text": "**题 11.11：支持 HEAD 方法（作业原题）**\n`doit` 判断方法：`if (strcasecmp(method, \"GET\") && strcasecmp(method, \"HEAD\"))` → 返回 501；`is_head = !strcasecmp(method, \"HEAD\")`（strcasecmp 忽略大小写，`!` 使其相等时为 1）。\n`serve_static(..., int is_head)`：**正常发完响应头（含 Content-length 与末尾空行）后，若 `if (is_head) return;` 直接返回，不发文件内容**。\n`serve_dynamic` 同理在发完状态行/Server 头后 `if (is_head) return;`（或 fork 前返回避免起子进程）。\n验证：`telnet localhost 端口` 输入 `HEAD /home.html HTTP/1.0` 回车两次 → 只收到响应头收不到正文。\n[[计算机系统导论/作业/第11章_Tiny_Web_Server|↗ 11.11 HEAD 代码]]",
+      "color": "2"
+    },
+    {
+      "id": "b7eff65ad822478b",
+      "type": "text",
+      "x": 296,
+      "y": 4658,
+      "width": 680,
+      "height": 253,
+      "text": "**题 11.13：SIGPIPE 与 EPIPE（客户端提前关闭）**\n场景：服务器往一个已被客户端过早 close 的套接字 `write` 时，内核会发 **SIGPIPE（默认动作是终止整个服务器进程！）**，忽略该信号后 `write` 返回 -1 且 `errno = EPIPE`。\n标准两步修法：\n① `main` 开头：`Signal(SIGPIPE, SIG_IGN);`（**忽略 SIGPIPE，不让服务器整个崩掉**）；\n② 封装写包装 `safe_writen`：检查 `rio_writen(fd, p, n) != (ssize_t)n`，若 `errno == EPIPE` 打印友好提示并**放弃本次剩余写入返回**（不要 exit 服务器），其他错误打印 stderr。用 `#define Rio_writen(f,p,len) safe_writen((f),(p),(len))` 或直接改调用点替换。\n[[计算机系统导论/作业/第11章_Tiny_Web_Server|↗ 11.13 SIGPIPE 代码]]",
+      "color": "2"
+    },
+    {
+      "id": "4d113f5f09b44aa3",
+      "type": "text",
+      "x": 296,
+      "y": 4933,
+      "width": 680,
+      "height": 253,
+      "text": "**题 11.6：原样返回请求行与请求报头**\n思路：把 `doit` 改成先 `Rio_readlineb` 读出第一行存到 `reqline`，回一个正常响应头，其中 `Content-type: text/plain`（纯文本让浏览器直接显示不渲染），然后 `Rio_writen` 把 `reqline` 发回客户端；再循环读 `read_requesthdrs` 把每条报头用 `Rio_writen` 发回直到空行 `\\r\\n`。\n注意：`Content-type` 写 `text/plain`；自己拼的响应头末尾也要有空行，最后再写读到的原始请求头和空行。\n11.7 加 MPG 视频：在 `get_filetype` 里 `if (strstr(filename, \".mpg\")) strcpy(filetype, \"video/mpeg\");`。\n[[计算机系统导论/作业/第11章_Tiny_Web_Server|↗ 11.6–11.7 代码]]",
+      "color": "2"
+    },
+    {
+      "id": "0c71459d079f442d",
+      "type": "text",
+      "x": 36,
+      "y": 4686,
+      "width": 188,
+      "height": 153,
+      "text": "### 课后扩展题专项（11.6–11.13）\n复习清单点名必背\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#5. HTTP 请求格式|↗ 本节正文]]",
+      "color": "2"
+    },
+    {
+      "id": "c6e38efbc7834cff",
+      "type": "text",
+      "x": 296,
+      "y": 5238,
+      "width": 680,
+      "height": 230,
+      "text": "**坑 1：HTTP 报文格式三连错**\n• 请求/响应换行是 **`\\r\\n`**（CRLF），头与体之间空行是**单独的 `\\r\\n`**，拼响应头最后一行必须写成 `\"Content-type: text/html\\r\\n\\r\\n\"` 或单独再发 `\"\\r\\n\"`——少空行浏览器死等；\n• `Content-length` **只算正文（HTML 文件）字节数**，不含任何响应头字节！静态文件用 `sbuf.st_size`；\n• CGI 请求参数走 **`QUERY_STRING` 环境变量**而非 argv；GET 参数串用 `?` 开头、`&` 分隔，空格编码 `%20`。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#12. 小结|↗ §12 常见坑]]",
+      "color": "1"
+    },
+    {
+      "id": "4da46e49a4d44582",
+      "type": "text",
+      "x": 296,
+      "y": 5490,
+      "width": 680,
+      "height": 230,
+      "text": "**坑 2：Tiny 架构与权限检查**\n• Tiny 是迭代服务器：`Accept` → `doit` → `Close(connfd)`，不 fork 主服务器进程；动态 CGI 在子进程跑，**只有子进程做 `Dup2(fd, STDOUT_FILENO)`**（若在父进程 dup2 就把服务器自己的标准输出永久改了）；\n• 静态文件要求 `S_ISREG` 且 `S_IRUSR`（所有者读权限）→ 否则 **403**；动态 CGI 要求 `S_ISREG` 且 **`S_IXUSR`（所有者执行权限）** → 否则 403；文件不存在 `stat < 0` → **404**；方法非 GET（原版）→ **501**。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#8. Tiny Web 服务器：教材的完整示例|↗ 404/403/501 分支]]",
+      "color": "1"
+    },
+    {
+      "id": "aace7dfd7d244b39",
+      "type": "text",
+      "x": 296,
+      "y": 5742,
+      "width": 680,
+      "height": 230,
+      "text": "**闭卷自测（默写改错）**\n① 不看笔记写出 `serve_static` 的响应头四行与两次写步骤；再用 5 行代码写 malloc+rio_readn 替代 mmap 版本。\n② 写 `serve_dynamic` 子进程三行核心调用（setenv、dup2、execve）并解释为什么 Content-length 不能由 Tiny 主进程填。\n③ 客户端中途关掉浏览器，Tiny 为什么会整个挂掉？（答：write 触发 SIGPIPE 默认终止，需 SIG_IGN + 处理 EPIPE）。\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#12. 小结|↗ 本章小结]]",
+      "color": "1"
+    },
+    {
+      "id": "0198f0bb77994c5b",
+      "type": "text",
+      "x": 296,
+      "y": 5994,
+      "width": 680,
+      "height": 163,
+      "text": "**期末对应题型（模拟卷第 7 题 + 作业题）**\n课本/作业重点：**11.6**（回显请求头）、**11.8**（SIGCHLD 回收 CGI）、**11.9**（malloc+rio 替代 mmap）、**11.11**（HEAD 方法）、**11.13**（SIGPIPE/EPIPE）。Tiny 改错题标准套路：改 `doit` 方法判断 + 改 `serve_static` / `serve_dynamic` 加参数分支 + 权限位 `S_IRUSR`/`S_IXUSR` 别混。\n[[计算机系统导论/作业/第11章_Tiny_Web_Server|↗ 全部作业答案]]",
+      "color": "1"
+    },
+    {
+      "id": "2c6ff4fd43f04952",
+      "type": "text",
+      "x": 36,
+      "y": 5634,
+      "width": 188,
+      "height": 128,
+      "text": "### ⚠️ 易错坑与自测\n收口 §12\n[[计算机系统导论/CSAPP_学习笔记/第11章_网络编程/02_Web服务器#12. 小结|↗ 本节正文]]",
+      "color": "1"
     }
   ],
   "edges": [
     {
-      "id": "21fc9c955dec8fbd",
-      "fromNode": "791c35e75f01d72a",
+      "id": "239b5ab43de846a9",
+      "fromNode": "891ef30274c94eca",
       "fromSide": "right",
-      "fromEnd": "none",
-      "toNode": "96d6fbb4850a04d6",
+      "toNode": "c4387390816f44b9",
       "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "解析资源"
+      "color": "5"
     },
     {
-      "id": "bf60c76999a02178",
-      "fromNode": "96d6fbb4850a04d6",
-      "fromSide": "bottom",
-      "fromEnd": "none",
-      "toNode": "f9ecd423a50616b3",
-      "toSide": "top",
+      "id": "64ba7190bfa94b72",
+      "fromNode": "891ef30274c94eca",
+      "fromSide": "right",
+      "toNode": "c099386c21034d87",
+      "toSide": "left",
       "toEnd": "arrow",
-      "color": "4",
-      "label": "返回结果"
+      "color": "5"
+    },
+    {
+      "id": "94b40387bc774ff8",
+      "fromNode": "891ef30274c94eca",
+      "fromSide": "right",
+      "toNode": "c5b50c9e4f69493e",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "300917846aaf48a4",
+      "fromNode": "891ef30274c94eca",
+      "fromSide": "right",
+      "toNode": "d4e8e26df8364764",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "5"
+    },
+    {
+      "id": "23f552ea9154486a",
+      "fromNode": "a55b64c5f05c458b",
+      "fromSide": "right",
+      "toNode": "575b6ddef4a24fa2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "886222f168a54367",
+      "fromNode": "a55b64c5f05c458b",
+      "fromSide": "right",
+      "toNode": "37bff10518bb4378",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "42156d03678a485d",
+      "fromNode": "a55b64c5f05c458b",
+      "fromSide": "right",
+      "toNode": "1dd4087fbf364199",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "4"
+    },
+    {
+      "id": "509e182821d043e7",
+      "fromNode": "34f91efd9c764c78",
+      "fromSide": "right",
+      "toNode": "dd2cc6b489f84cdb",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "8e5a4657d0f8442e",
+      "fromNode": "34f91efd9c764c78",
+      "fromSide": "right",
+      "toNode": "956d748022224094",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "3"
+    },
+    {
+      "id": "33431458cdc243e2",
+      "fromNode": "51322f785dcb4dc9",
+      "fromSide": "right",
+      "toNode": "40df8eb9fd22492c",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "7b077d66b1124c2c",
+      "fromNode": "51322f785dcb4dc9",
+      "fromSide": "right",
+      "toNode": "a9aba0282dd44a8f",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "481501d74bf24ef3",
+      "fromNode": "51322f785dcb4dc9",
+      "fromSide": "right",
+      "toNode": "146adad9c53a422b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "80de1a1753184e49",
+      "fromNode": "51322f785dcb4dc9",
+      "fromSide": "right",
+      "toNode": "e9e2cfeef30a4f62",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "1d1bda8622454c29",
+      "fromNode": "ecf37c9c0d0349e1",
+      "fromSide": "right",
+      "toNode": "34216e1700eb4f06",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "6"
+    },
+    {
+      "id": "0cc20aab89f04c2f",
+      "fromNode": "0c71459d079f442d",
+      "fromSide": "right",
+      "toNode": "2a66bd2e08c74ce2",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "bfa45ae930e5438e",
+      "fromNode": "0c71459d079f442d",
+      "fromSide": "right",
+      "toNode": "b7eff65ad822478b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "beea4c82d2d24b50",
+      "fromNode": "0c71459d079f442d",
+      "fromSide": "right",
+      "toNode": "4d113f5f09b44aa3",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "2"
+    },
+    {
+      "id": "52aa53c22fac4965",
+      "fromNode": "2c6ff4fd43f04952",
+      "fromSide": "right",
+      "toNode": "c6e38efbc7834cff",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "5757c0e02a064ee4",
+      "fromNode": "2c6ff4fd43f04952",
+      "fromSide": "right",
+      "toNode": "4da46e49a4d44582",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "5d3a3d373045425f",
+      "fromNode": "2c6ff4fd43f04952",
+      "fromSide": "right",
+      "toNode": "aace7dfd7d244b39",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
+    },
+    {
+      "id": "50049d8b11834028",
+      "fromNode": "2c6ff4fd43f04952",
+      "fromSide": "right",
+      "toNode": "0198f0bb77994c5b",
+      "toSide": "left",
+      "toEnd": "arrow",
+      "color": "1"
     }
   ]
 }
