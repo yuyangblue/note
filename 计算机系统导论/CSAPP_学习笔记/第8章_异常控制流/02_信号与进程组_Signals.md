@@ -536,41 +536,32 @@ int main()
 
 **隐式阻塞**。默认情况下，执行 `SIGINT` 处理程序时，内核会暂时阻塞 `SIGINT`。期间再次到达的 `SIGINT` 可以成为待处理信号，其他未阻塞的信号仍可能引起嵌套。
 
-**显式阻塞与解除阻塞机制**：`sigprocmask` 函数 + 辅助函数：
+**显式阻塞信号（课件 p29）**
 
-```c
-#include <signal.h>
-int sigprocmask(int how, const sigset_t *set, sigset_t *oldset);
-int sigemptyset(sigset_t *set);      // 创建空集合
-int sigfillset(sigset_t *set);       // 将每个信号编号加入集合
-int sigaddset(sigset_t *set, int signum);  // 将信号编号加入集合
-int sigdelset(sigset_t *set, int signum);  // 从集合中删除信号编号
-```
-
-`sigemptyset`、`sigfillset`、`sigaddset` 和 `sigdelset` 用来构造信号集合。调用 `sigprocmask` 才把指定操作应用到当前信号掩码上。若 `oldset` 非空，函数还会保存原掩码。成功返回 0，出错返回 −1。
-
-`sigprocmask` 的 `how` 参数：
-
-| how         | 行为                |
-| ----------- | ----------------- |
-| SIG_BLOCK   | 把 set 中的信号加入阻塞集合  |
-| SIG_UNBLOCK | 把 set 中的信号从阻塞集合删除 |
-| SIG_SETMASK | 用 set 替换整个阻塞集合    |
-
-**临时阻塞信号的典型代码（课件 p29）**：
+假设进程已经阻塞了 `SIGCHLD`，现在想让一段代码执行时也不被 `SIGINT` 打断。用 `mask` 指定要临时阻塞的信号，用 `prev_mask` 备份原来的信号掩码。
 
 ```c
 sigset_t mask, prev_mask;
-Sigemptyset(&mask);
-Sigaddset(&mask, SIGINT);
-/* 阻塞 SIGINT 并保存之前的阻塞集合 */
-Sigprocmask(SIG_BLOCK, &mask, &prev_mask);
-/* 不会被 SIGINT 中断的代码区域 */
-/* 恢复原来的信号掩码 */
-Sigprocmask(SIG_SETMASK, &prev_mask, NULL);
+Sigemptyset(&mask);                          // 清空 mask
+Sigaddset(&mask, SIGINT);                    // 把 SIGINT 加入 mask
+Sigprocmask(SIG_BLOCK, &mask, &prev_mask);   // 备份原掩码，再阻塞 SIGINT
+
+/* 这段代码不会被 SIGINT 打断 */
+
+Sigprocmask(SIG_SETMASK, &prev_mask, NULL);  // 恢复原掩码，无需再次备份
 ```
 
-**为什么用 `SIG_SETMASK` 恢复？** 假设进入这段代码前就已阻塞 `SIGINT`。用 `SIG_UNBLOCK` 会意外解除原有的阻塞，用 `SIG_SETMASK` 恢复 `prev_mask` 则能保留原来的设置。
+| 执行后 | `mask` | `prev_mask` | 内核中的 `blocked` |
+| --- | --- | --- | --- |
+| 初始状态 | 未初始化 | 未初始化 | {SIGCHLD} |
+| `Sigemptyset` | ∅ | 未初始化 | {SIGCHLD} |
+| `Sigaddset` | {SIGINT} | 未初始化 | {SIGCHLD} |
+| `SIG_BLOCK` | {SIGINT} | {SIGCHLD} | **{SIGCHLD, SIGINT}** |
+| `SIG_SETMASK` | {SIGINT} | {SIGCHLD} | **{SIGCHLD}** |
+
+前两步只修改程序里的 `mask`。调用 **`sigprocmask(how, set, oldset)`** 才会按 `how` 修改 `blocked`。若 `oldset` 非空，就把修改前的掩码存到它指向的位置。
+
+**为什么恢复时用 `SIG_SETMASK`？** 如果原先就阻塞了 `SIGINT`，再阻塞一次也只占一位。`SIG_UNBLOCK` 会直接删掉这一位，而 `SIG_SETMASK` 用备份替换整个掩码，能保留原有的阻塞。
 
 ***
 
@@ -582,14 +573,14 @@ Sigprocmask(SIG_SETMASK, &prev_mask, NULL);
 
 ### 6.2 编写安全处理程序的准则（G0–G5）
 
-| 准则 | 内容 | 解释 |
-| --- | --- | --- |
-| G0 | 让处理程序**尽可能简单** | 例如只设置一个全局标志然后返回 |
-| G1 | 处理程序中**只调用异步信号安全函数** | printf、sprintf、malloc、exit 都是**不安全**的！ |
-| G2 | 进入处理程序时保存 `errno`，返回前恢复 | 避免处理程序中的函数调用覆盖主程序的错误信息 |
-| G3 | 通过**临时阻塞所有信号**来保护对共享数据结构的访问 | 防止可能的破坏 |
-| G4 | 按教材约定，给主程序和处理程序共享的全局变量加 `volatile` | 要求编译器按程序中的访问读写变量，复合操作仍需保护 |
-| G5 | 将全局标志声明为 **volatile sig_atomic_t** | flag 只被读取或写入（如 `flag = 1`，不要 `flag++`）；这样声明的标志不需要像其他全局变量那样被保护 |
+| 准则  | 内容                                 | 解释                                                            |
+| --- | ---------------------------------- | ------------------------------------------------------------- |
+| G0  | 让处理程序**尽可能简单**                     | 例如只设置一个全局标志然后返回                                               |
+| G1  | 处理程序中**只调用异步信号安全函数**               | printf、sprintf、malloc、exit 都是**不安全**的！                        |
+| G2  | 进入处理程序时保存 `errno`，返回前恢复            | 避免处理程序中的函数调用覆盖主程序的错误信息                                        |
+| G3  | 通过**临时阻塞所有信号**来保护对共享数据结构的访问        | 防止可能的破坏                                                       |
+| G4  | 按教材约定，给主程序和处理程序共享的全局变量加 `volatile` | 要求编译器按程序中的访问读写变量，复合操作仍需保护                                     |
+| G5  | 将全局标志声明为 **volatile sig_atomic_t** | flag 只被读取或写入（如 `flag = 1`，不要 `flag++`）；这样声明的标志不需要像其他全局变量那样被保护 |
 
 ### 6.3 异步信号安全
 
