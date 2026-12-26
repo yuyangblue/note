@@ -795,7 +795,7 @@ void handler(int sig)
 
 ### 7.2 无竞态的修正版（procmask2.c）
 
-为保证**先登记、后删除**，父进程在 `fork` 前阻塞 `SIGCHLD`，直到 `addjob` 完成才恢复原掩码。子进程继承了阻塞掩码，因此在 `execve` 前也要恢复它。
+`Sigfillset(&mask_all)` 只是把所有信号加入集合。真正改变阻塞状态的是 `Sigprocmask`。
 
 ```c
 /* procmask2.c —— 无竞态的修正版 shell */
@@ -811,18 +811,35 @@ int main(int argc, char **argv)
     while (1) {
         Sigprocmask(SIG_BLOCK, &mask_one, &prev_one); /* 阻塞 SIGCHLD */
         if ((pid = Fork()) == 0) { /* 子进程 */
-            Sigprocmask(SIG_SETMASK, &prev_one, NULL); /* 解除对 SIGCHLD 的阻塞 */
+            Sigprocmask(SIG_SETMASK, &prev_one, NULL); /* 恢复 fork 前的信号掩码 */
             Execve("/bin/date", argv, NULL);
         }
         Sigprocmask(SIG_BLOCK, &mask_all, NULL); /* 父进程 */
         addjob(pid); /* 把子进程加入作业列表 */
-        Sigprocmask(SIG_SETMASK, &prev_one, NULL); /* 解除对 SIGCHLD 的阻塞 */
+        Sigprocmask(SIG_SETMASK, &prev_one, NULL); /* 恢复 fork 前的信号掩码 */
     }
     exit(0);
 }
 ```
 
-> 即使子进程在 `addjob` 前就退出，`SIGCHLD` 也会先保持待处理状态。父进程恢复掩码后，处理程序才能删除已经登记的作业。
+假设父进程原来的信号掩码为空（∅），子进程在父进程登记作业前就退出。下表只跟踪这一个作业。
+
+| 执行步骤 | 父进程阻塞的信号 | 子进程阻塞的信号 | 父进程中的 `SIGCHLD` | 作业表 |
+| --- | --- | --- | --- | --- |
+| 用 `mask_one` 阻塞并保存原掩码 | SIGCHLD | — | 未到达 | 空 |
+| `fork()`，子进程继承掩码 | SIGCHLD | SIGCHLD | 未到达 | 空 |
+| 子进程在 `execve` 前恢复掩码 | SIGCHLD | ∅ | 未到达 | 空 |
+| 子进程退出 | SIGCHLD | 已终止 | **待处理** | 空 |
+| 父进程用 `mask_all` 扩大阻塞范围 | 全部可阻塞信号 | — | 待处理 | 空 |
+| 父进程执行 `addjob(pid)` | 全部可阻塞信号 | — | 待处理 | **已登记** |
+| 父进程恢复 `prev_one`，随后处理信号 | 恢复为 ∅，进入处理程序时自动阻塞 SIGCHLD | — | 已接收 | `deletejob` 删除该作业 |
+
+**为什么分两次阻塞？**
+
+- **第一次保证顺序**。在 `fork` 前阻塞 `SIGCHLD`，即使子进程先退出，处理程序也要等 `addjob` 完成后才能删除作业。
+- **第二次保护作业表**。只在修改作业表期间阻塞所有可阻塞信号，防止其他信号处理程序同时访问这张表（§6.2，G3）。
+
+父进程只需恢复一次，因为 `prev_one` 保存了第一次阻塞前的完整掩码。
 
 ***
 
