@@ -1,0 +1,224 @@
+---
+name: whalepet-study
+description: 操作「鲸鱼娘」桌面宠物的学习平台（本机 HTTP + MCP）：学习计划与小阶段、待办、打卡、错题与疑惑、专注计时与专注成果（可选文字+图片）、课表、目标、学习日志、倒数日。当用户要查今天该复习什么、拆任务排计划、勾小阶段、记错题/疑惑/打卡/日志、待办直接开始专注、记录或修改专注成果、顺延逾期计划、导入导出计划 JSON 时使用。
+version: 1.2
+applies_to: 鲸鱼娘 v265 及以上
+---
+# 鲸鱼娘 · 学习平台（可移植版）
+
+给任何能发 HTTP 或挂 MCP 的 AI 用。学习平台是「鲸鱼娘」桌面宠物内置的本地服务，和桌宠共用一份 `domain.db`；所有写入走统一幂等入口（`op_id` 去重 + 域版本防覆盖），不会重复写、也不会互相覆盖。写入失败会明确报错，不会假成功。
+
+## 0. 安装（三步）
+
+**前置**：用户电脑上装了「鲸鱼娘」并正在运行，且在学习平台里打开了「AI 与外部接入」。
+
+**第一步：拿到地址和 token**
+让用户打开桌宠 →「更多 → 学习平台 → AI 与外部接入」，页面上有两个值：
+
+- `apiBase`，通常 `http://127.0.0.1:18761`
+- `token`，一串 32 位十六进制
+
+服务只监听 `127.0.0.1`，不联网。token 可以在同一页重置，重置后旧值立即失效。
+
+> Windows 上如果用户找不到 token 文件位置，可读 `%APPDATA%\whalepet\study_token.json` 的 `token` 字段（可选技巧，不保证所有版本都有）。
+
+**第二步：选一种接入方式**
+
+- **方式 A：MCP**（客户端支持 MCP 时最省事）
+
+  ```json
+  {
+    "mcpServers": {
+      "whalepet-study": {
+        "type": "http",
+        "url": "http://127.0.0.1:18761/mcp",
+        "headers": { "X-Study-Token": "<token>" }
+      }
+    }
+  }
+  ```
+
+  只支持 stdio 的客户端（如 Claude Desktop）改用：
+
+  ```json
+  {
+    "mcpServers": {
+      "whalepet-study": {
+        "command": "npx",
+        "args": ["-y", "mcp-remote", "http://127.0.0.1:18761/mcp",
+                 "--header", "X-Study-Token:<token>"]
+      }
+    }
+  }
+  ```
+
+  挂上后先 `tools/list`，一切以实际返回为准（不同版本工具多少不同）。
+- **方式 B：直接发 HTTP**（任何语言都行）
+
+  ```bash
+  curl -s http://127.0.0.1:18761/api/study/state -H "X-Study-Token: <token>"
+  ```
+- **方式 C：完全没有本机访问权限**（网页版 AI、远程模型）
+
+  不要猜接口，直接生成计划 JSON 让用户粘贴导入，见第 5 节。
+
+**第三步：自检**
+
+调一次 `GET /api/study/state`，应当返回 `{"ok":true,"state":{...}}`。逐项确认：
+
+- 有 `now.date`，说明服务活着
+- 有 `courses`，说明数据读到了
+- 再调 `tools/list`（走 MCP 时）确认工具数量
+
+自检不通过按下表定位：
+
+| 现象                 | 原因                             |
+| -------------------- | -------------------------------- |
+| 连接被拒绝 / 空响应  | 桌宠没运行，或被用户关掉了       |
+| `401 Unauthorized` | 缺 token 或 token 过期，重新取   |
+| `E_AUTH`           | token 不对                       |
+| 404                  | 该端点在这个版本不存在，换等价的 |
+
+## 1. 能力边界（先读这段，少踩坑）
+
+- 一条**学习计划**（review）= 一个任务 = 某科目某章节的某一天。它下面可以挂**小阶段**（stages），逐项勾选，平台显示 `stageDone/stageTotal`。
+- 小阶段**没有自己的日期**。跨天的阶段（今天学、明天复习）必须各占一条计划。
+- 一条计划只有一个 `date`，`at` 只是提醒时间。
+- 计划完成和小阶段勾完是两件事，全部阶段勾完不会自动完成计划。
+
+## 2. MCP（推荐）
+
+地址 `{apiBase}/mcp`，请求头带 `X-Study-Token`。JSON-RPC 2.0，支持 `initialize` / `tools/list` / `tools/call`。
+
+**学习计划**
+
+- `study_snapshot`：读全部学习数据
+- `study_review_list`：只看计划与今日到期/逾期
+- `study_review_add`：排一条（`subject` / `chapter` / `date` 必填且必须是真实 `YYYY-MM-DD` / `at` 提醒 `HH:MM` 或 `YYYY-MM-DDTHH:MM` / `priority` / `note` / 可选 `stages` 文字数组）
+- `study_review_update`：改一条（`id` + 字段；`at:""` 清提醒；小阶段与记录保留）
+- `study_review_done`：完成/重排（`id`，`done`）
+- `study_review_delete`：删除（`id`）
+- `study_review_stage_add`：加小阶段（`id`，`text`）
+- `study_review_stage_toggle`：勾/取消（`id`，`stage_id`，`done` 可不传自动切换）
+- `study_review_stage_delete`：删小阶段（`id`，`stage_id`）
+- `study_review_plan`：批量排，`items` 数组，按「科目+章节+日期+提醒时间」去重（同一天同一章想排两轮就给不同 `at`）
+- `study_review_shift`：批量改期。`days` 可负；默认平移所有未完成；`only_overdue:true` 把逾期未完成顺延到「今天+days」（`days:0` 即顺延到今天）；`ids` 限定；`include_done` 才带已完成
+
+每条计划会带 `stages=[{id,text,done,doneAt}]` 与 `records=[{at,type,text,...}]`（`stage_add` / `stage_done` / `stage_undo` / `stage_del` / `focus`），关联专注的时长也在 `records` 里。
+
+**待办**：`study_todo_list` / `study_todo_add` / `study_todo_update` / `study_todo_done` / `study_todo_delete`。
+只写日期用 `date:"YYYY-MM-DD"`；有具体时间用 `at:"YYYY-MM-DDTHH:MM"`（`date` 留空），列表 `when` 返回完整时间。时间改错用 `study_todo_update`，别删了重加；改回只写日期用 `date:"YYYY-MM-DD", clear_at:true`；误点完成用 `study_todo_done` 传 `done:false`。界面排序：只写日期的排当天最前，有具体时间按时排，都没写的排最后。
+
+**打卡**：`study_checkin_list` / `study_checkin_add` / `study_checkin_mark` / `study_checkin_rename` / `study_checkin_delete`
+
+**错题与疑惑**：`study_mistake_list` / `study_mistake_add`（`subject` / `text` / `why` / `kind`）/ `study_mistake_review` / `study_mistake_delete`
+`kind` 区分两类：`mistake`（做错的题，默认）或 `doubt`（没弄懂的疑惑）。两类共用同一本，按 1/3/7/15/30 天间隔复习；`study_mistake_list` 可按 `kind`、`subject`、`due:true` 筛选，返回每条 `kind` / `kindLabel`（错题/疑惑）和 `counts`（各类数量）；老数据没有 `kind` 一律按错题（`mistake`）处理。
+
+**专注**：`study_focus_status` / `start` / `pause` / `resume` / `end` / `cancel` / `recall` / `result_save` / `decide`
+`start` 传 `plan_id` 绑学习计划（或 `id`/`keyword`/`text` 绑待办、`ck_id` 绑打卡、`free:true` 自由专注）；`countup:true` 正计时（忽略 `minutes`）。`end` 按实际经过秒数记 `sec`（暂停不计），关联计划时同步写进该计划 `records`。收尾用 `study_focus_decide`（`done`/`again`/`later`）。
+`study_focus_result_save` 给某轮专注记「成果」：`text` 文字（≤1000 字）、`images` 图片引用数组（先 `POST /api/study/upload_image` 上传，返回 `{file,name,mime}`；最多 6 张），两者都可选，都为空表示清空；界面支持点选或直接把图片拖进「记录成果」区域；`at` 是轮次时间戳（省略=当前轮/今天最后一轮）。成果随 `focus_end` 自动进专注记录、今日 `focusRounds[].result` 与关联计划 `records[].result`；结束后也可继续改/清。
+
+**课表**：`study_course_list` / `add` / `update` / `delete`（后两个支持 `id` 或 `keyword` 课程名）。条目含 `weeks=[生效周次]` 与 `rawWeek`（如「9-14周」「1-4周,6-8周」「第5周」「每周」）。快照里带 `week1`（第 1 周周一）、`currentWeek`、`term`，用它判断当前周实际生效课程，不要把课程每周重复。
+
+**目标**：`study_goal_list` / `add`（`title`，兼容 `text`）/ `update`（`add_step`/`done_step`/`status`/`why`）/ `done` / `delete`
+
+**学习日志**：`study_daylog_list` / `study_daylog_add`（`day` 或 `date`、`study_min`、`play_min`、`topics`、`note`、`mode`）
+
+**倒数日**：`study_due_add` / `update` / `delete`
+
+**导入导出**：`study_export_plan` / `study_import_plan`
+
+## 3. REST
+
+```
+GET  {apiBase}/api/study/state        全部数据
+GET  {apiBase}/api/study/review       只读计划（含 stages、records、今日到期/逾期）
+GET  {apiBase}/api/study/todos        只读待办
+GET  {apiBase}/api/study/checkins     只读打卡
+GET  {apiBase}/api/study/mistakes     只读错题与疑惑（支持 ?kind=mistake|doubt&subject=...&due=1）
+GET  {apiBase}/api/study/courses      只读课表
+GET  {apiBase}/api/study/goals        只读目标
+GET  {apiBase}/api/study/dues         只读倒数日
+GET  {apiBase}/api/study/daylog       只读日志（可 ?day=YYYY-MM-DD）
+GET  {apiBase}/api/study/focus        只读专注状态（含 focusRounds[].result）
+POST {apiBase}/api/study/apply        统一写入 {"kind":...,"op_id":..., ...参数}
+POST {apiBase}/api/study/upload_image 上传专注成果图片 {"name":"图名","data":"data:image/jpeg;base64,..."}（≤6MB，支持 jpg/png/webp/gif）
+GET  {apiBase}/api/study/media/focus/<文件名>?token=...   读取已上传的成果图片
+POST {apiBase}/api/study/review/stage_add      {"id":"计划id","text":"看例题","op_id":"可选"}
+POST {apiBase}/api/study/review/stage_toggle   {"id":"计划id","stage_id":"阶段id","done":true}
+POST {apiBase}/api/study/review/stage_delete   {"id":"计划id","stage_id":"阶段id"}
+GET  {apiBase}/api/study/export       导出计划 JSON
+POST {apiBase}/api/study/import       导入 {"plan": {...}}
+POST {apiBase}/mcp                    MCP 入口
+```
+
+失败统一返回 `{"ok":false,"code":"E_...","err":"中文说明","summary":"..."}`：
+
+`E_VALIDATION` 参数不合法 / `E_NOTFOUND` 找不到目标 / `E_CONFLICT` 重名或匹配多条 / `E_STORE` 落盘失败 / `E_AUTH` token 不对 / `E_BAD_REQUEST` 请求体或 `op_id` 缺失 / `E_NOT_MIGRATED` 内核没有这个操作。
+
+写入 `kind`（每个请求必须带唯一 `op_id`）：
+
+- `review_add`：`subject` / `chapter` / `date`（必填）/ `at` / `priority` / `note` / 可选 `stages`
+- `review_update`：`id` + 字段（`at:""` 清提醒，保留小阶段与记录）
+- `review_done`：`id` / `done`；`review_delete`：`id`
+- `review_stage_add` / `review_stage_toggle` / `review_stage_delete`（字段同上）
+- `review_plan_ai`：`items`（批量去重）
+- `review_shift`：`days` / `only_overdue` / `ids` / `include_done`
+- `todo_add`：`text` + `date` 或 `at`；`todo_update`：`id`/`keyword` + 字段（`at:""` 或 `clear_at:true` 清时间，`date:""` 清日期）；`todo_done`：`id`/`keyword` + `done`；`todo_delete`
+- `checkin_add`：`name`；`checkin_mark`：`id`；`checkin_rename`：`id`/`keyword` + `name`；`checkin_delete`：`id`
+- `mistake_add`：`subject`/`text`/`why` + `item_kind`（`mistake` 或 `doubt`，默认 `mistake`；REST `/api/study/apply` 里不能用 `kind`，因为顶层 `kind` 是操作名）；MCP `study_mistake_add` 用 `kind`，由 MCP 转成 `item_kind`；`mistake_review` / `mistake_delete`：`id`
+- `focus_start`：`minutes` 或 `countup:true`；绑定 `plan_id`（或 `planId`/`review_id`）/ `id`·`keyword`·`text`（待办）/ `ck_id`（打卡）/ `free:true`
+- `focus_pause` / `focus_resume` / `focus_end` / `focus_cancel` / `focus_recall` / `focus_decide`（`done`/`again`/`later`）
+- `focus_result_save`：`at`（可选，默认当前轮/今天最后一次）+ `text`（可选）+ `images`（可选，`/api/study/upload_image` 返回的 `{file,name,mime}` 数组，最多 6 张）；文字与图片都空即清空，不删专注记录；界面里待办条目的「专注」会直接 `focus_start` 绑这条待办
+- `course_add`：`name`/`day`(1-7)/`start`/`end`/`place` + `rawWeek` 文本或 `weeks` 数组（不传=每周）；`course_update` / `course_delete`：`id` 或 `keyword`
+- `goal_add`：`title`（兼容 `text`）/`why`/`steps`；`goal_update`：`id`/`keyword`/`title` + `add_step`/`done_step`/`status`/`why`；`goal_done` / `goal_delete`
+- `day_log`（别名 `daylog_add`）：`day`（或 `date`）/`study_min`/`play_min`/`topics`/`note`/`mode`
+- `due_add` / `due_update` / `due_delete`（`id` 或 `keyword`）
+
+## 4. 已知问题（碰到先按这里处理，别反复重试）
+
+- **MCP 的 `study_review_stage_add` 可能报 `E_NOTFOUND 没找到这条复习计划`**，即使 id 正确 —— 参数没透传到后端。改走 REST：`POST /api/study/review/stage_add` 或 `{"kind":"review_stage_add","id":...,"text":...}`。
+- `course_add` 在部分版本只进内存、不落盘：`state` 里能看到，重启就没了。可用 `course_delete` 收掉。
+- `daylog_delete` 未实现（`E_NOT_MIGRATED`），学习日志只能写/改，不能删。写之前确认日期。
+- `review` 的 `date` 必须真实存在；旧版本对空日期不校验会写进隐形脏数据，先自检版本。
+- 直接改 `domain.db` 前先备份；应用运行时内存态可能覆盖回写。
+
+## 5. 生成计划 JSON 给用户导入
+
+没有本机访问权限时，生成这个格式，让用户在「AI 与外部接入 → 粘贴导入计划」里贴入（幂等合入）：
+
+```json
+{
+  "format": "whalepet-study-plan",
+  "version": 1,
+  "reviewPlans": [
+    {"subject": "离散数学", "chapter": "图论 · 学习", "date": "2026-12-24",
+     "at": "09:00", "priority": 1, "note": "读到连通性", "stages": ["读定义", "证握手定理"]}
+  ],
+  "todos": [
+    {"text": "整理本周错题", "date": "2026-12-24"}
+  ]
+}
+```
+
+字段名必须是 `reviewPlans` 与 `todos`；写错会明确报错，不会假装修导成功。
+
+## 6. 工作规范（帮用户排计划时按这个来）
+
+1. **先草稿，后写入。** 任何写操作前把草稿给用户看：一个任务一行，带具体日期和星期，任务下缩进列出小阶段。用户确认后再调接口。
+2. **一个任务拆 3–6 个小阶段，每段写成「阅读 §X.X 标题 → 会：…」。** 前半给定位（读哪个小节），后半给可验收的能力。
+   好：`阅读 §3.3 握手定理，会：独立证明握手定理并解度序列题`；
+   差：`掌握握手定理`（没法验收）、`9.3`（只有编号没有动作）。
+   一次读 1–2 个小节，别把整章塞进一段。
+3. **节号用用户笔记里的编号**，不要用别的版本：离散数学按 `08-图论 §1–§8`、`10-特殊图 §4–§5`、`09-树`；数据结构按 `第10章 内排序 一–八`、`第11章 查找 一–七`。不确定时先读笔记的标题再看，别凭教材目录猜。
+4. **作业类阶段**写成「做第 X 章课后题（哪几类题）+ 核对答案 + 错题进错题本」，别只写"做作业"。
+5. **复习和作业放同一天。** 一个章节通常是两条计划：`<章节> · 学习`（学习当天）、`<章节> · 复习与作业`（隔一天，阶段里最后一个才是「做课后作业」）。不要把复习和作业拆到两天。
+6. **只排用户说过的。** 用户只说"明天学图论"就只排学习那一条，别自动补复习和作业。
+7. **跨天用多条计划**，因为小阶段没有日期。
+8. **排之前先查**，看已有计划和逾期，别排重复；逾期堆积用 `review_shift` 的 `only_overdue:true, days:0` 一键顺延，别逐条改。
+9. **排完复核**：回读列表确认条数和 `stageTotal` 对不对。
+10. **讲述结果**要口语化：哪天做什么、分几步，别念 JSON 或工具返回原文。
+11. **专注场景**：用户说"开始专注/正计时做某任务"，计划绑 `plan_id`、待办绑 `id`/`keyword`；`focus_start` 传 `countup:true`。结束直接 `focus_end`，不让用户写反馈；要重来用 `focus_decide` 的 `again`，别再 `focus_start`。
+12. **专注成果**：成果完全可选（文字、图片或留空都行），不要强制用户填；界面可点选图片或直接拖入成果区域；用户说“记一下成果/这几张图放专注里/成果写错了/清掉成果”时用 `study_focus_result_save`（图片先上传拿 `file`）；结束前已填未保存的草稿界面会自动保存，结束后也可用 `focus_result_save` 改或清空。
+13. **错题与疑惑**：用户说做错的题/错题记 `kind=mistake`；说没弄懂、疑问、卡住的知识点记 `kind=doubt`，都可用 `study_mistake_add`（别把疑惑记成错题，也不要另开一套待办）；查某类用 `study_mistake_list` 的 `kind` 筛选，回复时说清是「错题」还是「疑惑」。
+14. **课表问题**：先用 `week1` 和当天日期算出当前周，再按 `weeks.includes(当前周)` 判断，不要假设每周都上；`week1` 未设置时说明情况，别臆测周次。
