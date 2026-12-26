@@ -953,7 +953,7 @@ int main()
         printf("在 foo 中检测到 error1 条件\n");
         break;
     case 2:
-        printf("在 foo 中检测到 error2 条件\n");
+        printf("在 bar 中检测到 error2 条件\n");
         break;
     default:
         printf("foo 中的未知错误条件\n");
