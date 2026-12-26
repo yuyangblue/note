@@ -701,28 +701,47 @@ whaleshark>
 
 ### 6.7 可移植的信号处理（sigaction）
 
-不同版本的 Unix 可能有不同的信号处理语义：
+不同 Unix 版本中，`signal` 安装的处理程序是否持续有效、哪些系统调用会自动重启等行为可能不同。课本用 `sigaction` 明确指定处理规则。
 
-- 一些较旧的系统在捕获信号后将动作**恢复为默认**（需要每次重新安装）；
-- 一些被中断的系统调用可能以 `errno == EINTR` 返回；
-- 一些系统**不会阻塞**正在被处理的信号类型。
+**1. 怎么用 `sigaction`？**
 
-**解决方案：sigaction**。csapp.c 中的包装函数 `Signal`：
+```c
+#include <signal.h>
+int sigaction(int signum, const struct sigaction *act,
+              struct sigaction *oldact);
+```
+
+调用 `sigaction(SIGINT, &action, &old_action)` 时，三个参数分别表示：
+
+| 参数 | 本例传入 | 作用 |
+| --- | --- | --- |
+| `signum` | `SIGINT` | 指定要处理的信号 |
+| `act` | `&action` | 从这里读取新配置并安装 |
+| `oldact` | `&old_action` | 把原配置写到这里，不需要时可传 `NULL` |
+
+`sigaction` 成功返回 0，出错返回 −1。
+
+**2. 课本的 `Signal` 怎么包装它？**
 
 ```c
 handler_t *Signal(int signum, handler_t *handler)
 {
     struct sigaction action, old_action;
-    action.sa_handler = handler;
-    sigemptyset(&action.sa_mask);  /* 不额外阻塞其他信号 */
-    action.sa_flags = SA_RESTART;  /* 如果可能则重启系统调用 */
+    action.sa_handler = handler;       /* 指定处理程序 */
+    sigemptyset(&action.sa_mask);      /* 处理期间不额外阻塞其他信号 */
+    action.sa_flags = SA_RESTART;      /* 自动重启部分被中断的系统调用 */
+
     if (sigaction(signum, &action, &old_action) < 0)
         unix_error("Signal 错误");
-    return (old_action.sa_handler);
+    return old_action.sa_handler;      /* 返回原来的处理程序 */
 }
 ```
 
-`Signal` 是 CS:APP 对 `sigaction` 的包装。默认会阻塞正在处理的信号，空的 `sa_mask` 表示不额外阻塞其他信号。`SA_RESTART` 让部分被中断的系统调用自动重启，`pause` 和 `sigsuspend` 仍会在处理程序返回后以 `EINTR` 返回。
+例如，调用 `Signal(SIGINT, sigint_handler)` 后，进程捕获 `SIGINT` 时会执行 `sigint_handler`。执行期间默认阻塞 `SIGINT` 本身，`sa_mask` 只指定额外阻塞的信号。
+
+**3. `old_action` 没写赋值语句，为什么有值？**
+
+和 §5.3 的 `prev_mask` 一样，`old_action` 通过地址传给函数。调用成功后，`sigaction` 已经把旧配置写进了这块内存。假设原来 `SIGINT` 采用默认动作，那么这次 `Signal` 返回的就是 `old_action.sa_handler` 中的 `SIG_DFL`。
 
 ***
 
