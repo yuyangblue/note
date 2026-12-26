@@ -7,7 +7,7 @@
       "x": 36,
       "y": 36,
       "width": 940,
-      "height": 140,
+      "height": 166,
       "color": "4"
     },
     {
@@ -15,7 +15,7 @@
       "type": "text",
       "text": "**信号是什么（本质小整数）**\n信号 = 内核（有时应另一进程请求）发给进程的一条**小消息**，就是一个 1–30 的整数 ID，**只含「发生了某类事件」这一事实，不携带数据**。类似硬件异常/中断，但属于应用层接口的 ECF（内核/进程 → 进程）。\n名字 `SIGxxx` 是 `<signal.h>` 里 `#define` 的宏（如 `#define SIGINT 2`），写宏是为了可读与跨平台可移植。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#2. 信号基础（8.5.1）|↗ §2 信号定义]]",
       "x": 296,
-      "y": 228,
+      "y": 254,
       "width": 680,
       "height": 208,
       "color": "5"
@@ -25,9 +25,9 @@
       "type": "text",
       "text": "**常用信号编号·名称·默认动作（背表）**\n• **2 SIGINT**：Ctrl-C → **终止**；**20 SIGTSTP**：Ctrl-Z → **停止（挂起）**（停止≠终止！可用 `fg`/`bg` 或 SIGCONT 恢复，Ctrl-Z 后 `ps` STAT 显示 T）；\n• **9 SIGKILL**：强制终止 → 终止；**15 SIGTERM**：礼貌请退出 → 终止（可捕获/忽略，用于优雅停机做清理）；\n• **11 SIGSEGV**：非法内存引用/段错误 → 终止；**8 SIGFPE**：除零 → 终止；**4 SIGILL**：非法指令 → 终止；\n• **14 SIGALRM**：`alarm` 定时器到点 → 终止（常捕获实现超时）；**17 SIGCHLD**：子进程停止或终止 → **默认忽略**；\n• **19 SIGSTOP**：强制停止 → 停止；**18 SIGCONT**：恢复执行 → 忽略（若已停止则恢复运行）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#2. 信号基础（8.5.1）|↗ 2.2 常用信号表]]",
       "x": 296,
-      "y": 458,
+      "y": 484,
       "width": 680,
-      "height": 298,
+      "height": 318,
       "color": "5"
     },
     {
@@ -35,7 +35,7 @@
       "type": "text",
       "text": "**两个「你管不了」的信号**\n**SIGKILL (9)** 和 **SIGSTOP (19)** **不能被捕获、不能被忽略、不能被阻塞**（操作系统保留的最后控制权手段）。\n辨析：**SIGTERM(15) vs SIGKILL(9)**：默认都终止，但 SIGTERM 可被程序捕获做收尾清理，SIGKILL 直接强杀毫无反应机会。\n`SIGCHLD` 默认动作是**忽略**（不回收子进程！忽略 SIGCHLD 的子进程终止后照样变僵尸，必须主动捕获 SIGCHLD 并在 handler 里 `wait`）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#2. 信号基础（8.5.1）|↗ 信号默认动作]]",
       "x": 296,
-      "y": 778,
+      "y": 824,
       "width": 680,
       "height": 252,
       "color": "5"
@@ -45,7 +45,7 @@
       "type": "text",
       "text": "### 信号基础与常用信号表\n§1–§2\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#2. 信号基础（8.5.1）|↗ 本节正文]]",
       "x": 36,
-      "y": 680,
+      "y": 726,
       "width": 188,
       "height": 128,
       "color": "5"
@@ -55,7 +55,7 @@
       "type": "text",
       "text": "**发送信号的两种来源**\n① 内核检测到系统事件自动发（除零→SIGFPE、子终止→SIGCHLD、非法内存→SIGSEGV）；\n② 进程调用 `kill` 系统调用**请求内核**发（本质还是内核发，kill 只是「请求发送」不是「杀死」；`signal()` 也不是发信号，而是**安装/修改信号处理方式**）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#3. 发送信号（8.5.2）|↗ §3 发送概念]]",
       "x": 296,
-      "y": 1312,
+      "y": 1358,
       "width": 680,
       "height": 163,
       "color": "3"
@@ -65,7 +65,7 @@
       "type": "text",
       "text": "**进程组（PGID）与作业划分**\n每个进程属于**唯一一个进程组**（PGID），默认同父进程组，组长 PGID = 组长 PID。\n**进程组 ≈ 一条命令行（一个作业）**：如 `ls | grep foo | sort` 三个兄弟进程同属一个进程组；子进程再 fork 的孙进程默认继承同一 PGID。shell 用 `setpgid(pid, pgid)` 把各作业放进不同组。\n`getpgrp()` 取当前组 ID；`setpgid` 改组。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#3. 发送信号（8.5.2）|↗ 3.2 进程组]]",
       "x": 296,
-      "y": 1497,
+      "y": 1543,
       "width": 680,
       "height": 208,
       "color": "3"
@@ -75,7 +75,7 @@
       "type": "text",
       "text": "**向进程 vs 向整个进程组发信号（负号规则）**\n• `/bin/kill -9 24818`：只给 PID=24818 **一个进程**发 9 号信号；\n• `/bin/kill -9 -24817`（目标参数带负号 `-PGID`）：给 **PGID=24817 整个进程组的所有进程**发 SIGKILL！（命令里 `-9` 是指定信号号，`-24817` 的负号是组标志）；\n• C 代码：`kill(pid_t pid, int sig)` 同样若 `pid < 0` 表示发给 `|-pid|` 进程组（注意 `pid=-1` 特殊，发给自己能发的所有进程）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#3. 发送信号（8.5.2）|↗ 3.3–3.5 kill]]",
       "x": 296,
-      "y": 1727,
+      "y": 1773,
       "width": 680,
       "height": 208,
       "color": "3"
@@ -85,9 +85,9 @@
       "type": "text",
       "text": "**键盘 Ctrl-C vs Ctrl-Z 与 fg/bg**\n按 **Ctrl-C**：内核向**前台进程组**中每个进程发 **SIGINT**（默认终止整组，包括父和子，不只是父！）；\n按 **Ctrl-Z**：向前台进程组发 **SIGTSTP**（默认挂起整组，状态变 T）。\n`fg`：用 `tcsetpgrp` 把作业设为终端前台组 + 发 **SIGCONT** 唤醒，然后 shell 等它；`bg`：只发 SIGCONT 让它后台继续。\n`ps w` 的 STAT 列：**S** 睡眠、**T** 已停止、**R** 运行中；后缀 `s` 会话首进程、`+` 前台进程组。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#3. 发送信号（8.5.2）|↗ 3.4 Ctrl-C 与 Ctrl-Z]]",
       "x": 296,
-      "y": 1957,
+      "y": 2003,
       "width": 680,
-      "height": 208,
+      "height": 222,
       "color": "3"
     },
     {
@@ -95,7 +95,7 @@
       "type": "text",
       "text": "### 发送信号与进程组\n§3\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#3. 发送信号（8.5.2）|↗ 本节正文]]",
       "x": 36,
-      "y": 1674,
+      "y": 1720,
       "width": 188,
       "height": 128,
       "color": "3"
@@ -105,7 +105,7 @@
       "type": "text",
       "text": "**接收信号的三种反应**\n① **忽略**（不做任何事）；② **终止进程**（可附带转储 core 便于调试）；③ **捕获信号**（执行用户级**信号处理程序 handler**）。\nhandler 执行完 `return` 后，控制权回到被中断的主程序流（普通 handler 语义）。signal 调用本身返回**之前的处理程序指针**，出错返回 `SIG_ERR`。\n`signal(signum, handler)` 的 handler 参数三种值：`SIG_IGN`（忽略）、`SIG_DFL`（恢复默认动作）、自定义函数地址（捕获）。`Signal`（大写，csapp 包装）底层用 `sigaction` 且设 `SA_RESTART`。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#4. 接收信号（8.5.3）|↗ 4.1–4.4 接收与安装]]",
       "x": 296,
-      "y": 2217,
+      "y": 2277,
       "width": 680,
       "height": 253,
       "color": "4"
@@ -115,7 +115,7 @@
       "type": "text",
       "text": "**内核递送判定公式：pending & ~blocked**\n每个进程维护两个**位向量**（一个信号一位，不存次数）：\n• **pending**：已递送（到达）但尚未被接收的信号集（递送时置 1，接收时清 0）；\n• **blocked**：被阻塞的信号集（信号掩码 mask）。\n内核每次准备从内核态返回用户态时算 **`pnb = pending & ~blocked`**：\n`pnb == 0` → 直接返回主程序下一条指令；`pnb != 0` → 取 pnb 中**最小（最低非零位）的信号号 k** 强制进程接收，重复直到 `pnb == 0` 再交还控制权。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#4. 接收信号（8.5.3）|↗ 4.2 接收过程]]",
       "x": 296,
-      "y": 2492,
+      "y": 2552,
       "width": 680,
       "height": 230,
       "color": "4"
@@ -125,7 +125,7 @@
       "type": "text",
       "text": "**铁律：信号不排队（题 8.23 核心！）**\n**任何特定类型的待处理信号最多只有一个！** 若类型 k 已有待处理信号（pending 位已为 1），之后再来同类型的信号**直接被丢弃**（位还是 1，不会变成 2）。\n推论：**待处理信号最多被接收一次；绝不能用信号给事件计数**（比如「收到几个 SIGCHLD 就代表死了几个子进程」是错的，N 个子几乎同时死可能只触发 1 次 handler）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#5. 阻塞与解除阻塞信号（8.5.4）|↗ 5.1 信号不排队]]",
       "x": 296,
-      "y": 2744,
+      "y": 2804,
       "width": 680,
       "height": 185,
       "color": "4"
@@ -135,7 +135,7 @@
       "type": "text",
       "text": "**隐式阻塞 vs 显式阻塞**\n• **隐式阻塞**：内核自动阻塞**当前正在执行的 handler 所对应的那一类信号**（所以同种信号不会嵌套打断自己的处理程序；不同种信号仍可嵌套！）；\n• **显式阻塞**：调用 `sigprocmask(how, &set, &oldset)` 改 blocked 位向量（真正进内核修改掩码的只有它；`sigemptyset`/`sigfillset`/`sigaddset`/`sigdelset` 只是用户态操作 `sigset_t` 位数组，不进内核！）。\n`how` 三种：`SIG_BLOCK`（把 set 并入阻塞集）、`SIG_UNBLOCK`（从阻塞集删掉 set）、`SIG_SETMASK`（用 set 整体替换阻塞集）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#5. 阻塞与解除阻塞信号（8.5.4）|↗ 5.3 阻塞机制]]",
       "x": 296,
-      "y": 2951,
+      "y": 3011,
       "width": 680,
       "height": 253,
       "color": "4"
@@ -145,9 +145,9 @@
       "type": "text",
       "text": "**临时阻塞代码模板 + 为什么恢复用 SETMASK**\n模板：`Sigemptyset(&mask); Sigaddset(&mask, SIGINT); Sigprocmask(SIG_BLOCK, &mask, &prev_mask);` → **临界区代码** → `Sigprocmask(SIG_SETMASK, &prev_mask, NULL);`\n为什么恢复用 `SIG_SETMASK` 而不用 `SIG_UNBLOCK`？若进入临界区前 SIGINT **本来就已经被阻塞**，用 UNBLOCK 会把它错误地解开；用 `prev_mask` 整体替换才能保证「进来什么样出去什么样」。\n**阻塞 ≠ 忽略 ≠ 丢弃**：阻塞是「递送到了但先压着不处理（pending 置 1）」；忽略是「收到后不执行动作」；重复同种待处理信号才来第二次被丢才是丢弃。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#5. 阻塞与解除阻塞信号（8.5.4）|↗ 临时阻塞模板]]",
       "x": 296,
-      "y": 3226,
+      "y": 3286,
       "width": 680,
-      "height": 230,
+      "height": 270,
       "color": "4"
     },
     {
@@ -155,7 +155,7 @@
       "type": "text",
       "text": "### 接收信号与信号掩码\n§4–§5\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#4. 接收信号（8.5.3）|↗ 本节正文]]",
       "x": 36,
-      "y": 2772,
+      "y": 2832,
       "width": 188,
       "height": 128,
       "color": "4"
@@ -165,9 +165,9 @@
       "type": "text",
       "text": "**处理程序为何危险？与主程序并发共享内存**\nhandler 与主程序是**同一进程内的两条并发逻辑流**（同 PID、同地址空间，**handler 不是独立进程！**），共享全部全局变量、堆与库缓冲状态。\n主程序正执行到 `printf` 一半（拿着 stdout 内部锁、缓冲区写一半）时信号到来，handler 再调 `printf` → 数据错乱甚至死锁。\nhandler 也可像函数调用一样被**另一种**信号 handler 嵌套打断（同种信号被隐式阻塞不能嵌套）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|↗ 并发模型]]",
       "x": 296,
-      "y": 3508,
+      "y": 3608,
       "width": 680,
-      "height": 208,
+      "height": 222,
       "color": "2"
     },
     {
@@ -175,7 +175,7 @@
       "type": "text",
       "text": "**G0–G5 六条安全准则（一字不差背）**\n• **G0**：让处理程序**尽可能简单**（最好只设一个全局标志就 return）；\n• **G1**：只调用**异步信号安全**函数；\n• **G2**：进入时保存 errno、退出前恢复 errno（`int olderrno = errno; ... errno = olderrno;`，防覆盖主程序的 errno）；\n• **G3**：通过临时阻塞所有信号来保护对共享数据结构的访问；\n• **G4**：把会读写的全局变量声明为 **`volatile`**（防编译器缓存进寄存器导致 handler 改了主循环看不见）；\n• **G5**：把标志变量声明为 **`volatile sig_atomic_t`**，只做**原子读写**（如 `flag = 1`，不要 `flag++`，因为 `flag++` 是多条指令非原子）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|↗ 6.2 G0–G5 表]]",
       "x": 296,
-      "y": 3738,
+      "y": 3852,
       "width": 680,
       "height": 298,
       "color": "2"
@@ -185,7 +185,7 @@
       "type": "text",
       "text": "**哪些函数异步信号安全（G1 细节）**\n异步信号安全 = **可重入**（所有可变状态都在自己的栈帧局部变量上，不碰全局/静态/堆共享状态）或不会被中断。\n**不安全黑名单**：`printf`、`sprintf`（内部 stdio 缓冲+锁）、`malloc`/`free`（共享堆空闲链表）、`exit`（刷 stdio 缓冲、跑 atexit）、`strtok`（内部 static 指针记位置）、C++ `cout`（底层 stdio + 锁）。\n**安全白名单**：**`write`**（直接系统调用、不经用户缓冲与锁，是输出唯一安全途径）与 `_exit`（直接系统调用，不做清理）、`sleep`。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|↗ 6.3 异步信号安全]]",
       "x": 296,
-      "y": 4058,
+      "y": 4172,
       "width": 680,
       "height": 253,
       "color": "2"
@@ -195,7 +195,7 @@
       "type": "text",
       "text": "**SIO 安全 I/O 库（csapp.c）**\n`Sio_puts(s)`：内部就是 `write(STDOUT_FILENO, s, 长度)`（长度用自写 `sio_strlen` 数字符数）→ 替代 `printf(\"%s\", s)`；\n`Sio_putl(v)`：用基于栈上局部数组 `char s[128]` 的手写转换函数把 long 转十进制字符串再 `sio_puts` → 替代 `sprintf`；\n`sio_error(s)`：`sio_puts(s)` 后 `_exit(1)`。\n记住安全输出组合：**`Sio_puts` / `Sio_putl` + `_exit`**（不能用 printf + exit）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|↗ 6.4 SIO 库]]",
       "x": 296,
-      "y": 4333,
+      "y": 4447,
       "width": 680,
       "height": 230,
       "color": "2"
@@ -205,7 +205,7 @@
       "type": "text",
       "text": "**正确回收子进程：wait 循环 + ECHILD**\n错误版（fork14）：handler 里只调一次 `wait` → 多个子同时退出 SIGCHLD 合并成 1 个，只回收 1 个，剩下变僵尸且计数循环死等。\n正确版（fork15，必背模板）：\n`while ((pid = waitpid(-1, NULL, 0)) > 0)`（或 `while ((pid = wait(NULL)) > 0)`）循环回收**所有已终止子进程**，直到没有可回收的返回 -1（`errno == ECHILD` 正常结束，区别于 EINTR）。\n函数开头保存 `olderrno = errno`，末尾 `errno = olderrno`。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|↗ 6.5–6.6 回收代码]]",
       "x": 296,
-      "y": 4585,
+      "y": 4699,
       "width": 680,
       "height": 253,
       "color": "2"
@@ -215,7 +215,7 @@
       "type": "text",
       "text": "### 安全处理程序 G0–G5\n§6 · 简答与改错题\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|↗ 本节正文]]",
       "x": 36,
-      "y": 4109,
+      "y": 4223,
       "width": 188,
       "height": 128,
       "color": "2"
@@ -225,7 +225,7 @@
       "type": "text",
       "text": "**经典竞态：作业列表 procmask1（先删后加）**\n错误假设「父进程一定先于子进程运行」：fork 后子进程立刻 `execve(\"/bin/date\")` 极快结束 → 触发 SIGCHLD → handler 执行 `deletejob(pid)`；但父进程还没来得及执行 `addjob(pid)` → handler 删了一个不在列表里的作业，随后父进程才把**已死子进程的作业加进列表**（残留假作业/僵尸）！\n根因：**「fork → addjob」这两步之间不是原子的**，handler 在两步之间插进来删作业。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#7. 同步流以避免竞态（8.5.6）|↗ 7.1 有竞态版本]]",
       "x": 296,
-      "y": 4890,
+      "y": 5004,
       "width": 680,
       "height": 208,
       "color": "6"
@@ -235,7 +235,7 @@
       "type": "text",
       "text": "**修正版 procmask2：fork 前先阻塞 SIGCHLD**\n四步顺序（画流程线记）：\n① fork **之前**：`Sigprocmask(SIG_BLOCK, &mask_one, &prev_one)` 阻塞 SIGCHLD；\n② `fork()`（父分支；**子进程 execve 前也恢复掩码** `Sigprocmask(SIG_SETMASK, &prev_one, NULL)`，让子进程不带被阻塞的 SIGCHLD 跑新程序）；\n③ 父进程 `addjob(pid)`；\n④ addjob 完成后父进程恢复旧掩码 `Sigprocmask(SIG_SETMASK, &prev_one, NULL)` 解除 SIGCHLD 阻塞。\n效果：期间若有 SIGCHLD 到达只会躺在 pending 位里等待，等 `addjob` 完成后才进 handler 执行 `deletejob` → **严格保证「先加后删」**！\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#7. 同步流以避免竞态（8.5.6）|↗ 7.2 无竞态修正版]]",
       "x": 296,
-      "y": 5120,
+      "y": 5234,
       "width": 680,
       "height": 298,
       "color": "6"
@@ -245,7 +245,7 @@
       "type": "text",
       "text": "**三种「显式等待信号」方案对比（简答常考）**\n目标：等到 handler 设置全局标志 `pid` 后再继续（标志用 `volatile sig_atomic_t`）。\n• 自旋 `while (!pid) ;` / `while (!pid) pause();`：**有竞态**！若信号在检查 `!pid` 为真之后、`pause()` 调用之前到达并处理完，`pause()` 才挂起 → 信号已错过，`pause()` 永远睡死（`while(!pid);` 纯空转还烧 CPU）；\n• 睡眠轮询 `while (!pid) sleep(1);`：无错过睡眠问题？**响应太慢**（信号到了最多还要等 1 秒才反应）且仍非原子；\n• **`sigsuspend`**：**正确且高效**（最优解）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#8. 显式等待信号（8.5.7）|↗ 8.1 三种方案对比]]",
       "x": 296,
-      "y": 5440,
+      "y": 5554,
       "width": 680,
       "height": 253,
       "color": "6"
@@ -255,7 +255,7 @@
       "type": "text",
       "text": "**sigsuspend 原理与标准用法**\n`sigsuspend(&mask)` = **原子**完成「把信号掩码临时换成 mask + 挂起进程直到收到信号」，收到信号执行完 handler 后，返回时**恢复原掩码**并返回 -1、`errno = EINTR`。\n为什么不会错过信号？因为「解除对 SIGCHLD 的阻塞」与「进入睡眠挂起」**在同一次系统调用里不可分**，不存在「刚解除阻塞还没来得及 pause 就被打断」的缝隙。\n正确模板：先 `Sigprocmask(SIG_BLOCK, &mask, &prev)`（mask 含 SIGCHLD）→ 临界区干活 → `while (!pid) Sigsuspend(&prev);`（传的是恢复旧掩码的 `prev`，不是阻塞 SIGCHLD 的 mask！）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#8. 显式等待信号（8.5.7）|↗ 8.2 sigsuspend]]",
       "x": 296,
-      "y": 5715,
+      "y": 5829,
       "width": 680,
       "height": 253,
       "color": "6"
@@ -265,7 +265,7 @@
       "type": "text",
       "text": "### 同步流、竞态与 sigsuspend\n§7–§8\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#7. 同步流以避免竞态（8.5.6）|↗ 本节正文]]",
       "x": 36,
-      "y": 5352,
+      "y": 5466,
       "width": 188,
       "height": 153,
       "color": "6"
@@ -275,7 +275,7 @@
       "type": "text",
       "text": "**setjmp 与 longjmp 语义**\n用户级 ECF（C 运行库实现），打破「函数一层层返回」的纪律，用于错误恢复与信号处理（C++ try/catch 底层原理类似）。\n• `setjmp(j)`：把当前寄存器上下文、栈指针、PC 存入 `jmp_buf j`，**直接调用返回 0**（只调一次，可返回多次）；**必须在 longjmp 之前调用**；\n• `longjmp(j, i)`：从 `j` 恢复栈指针与 PC，**重新在当年的 setjmp 处「返回」，但这次返回值是 i（非 0）**，**longjmp 本身永不返回**。\n典型套路：`switch (setjmp(buf)) { case 0: 正常流程...; break; case 2: 处理错误2...; }`，深层函数用 `longjmp(buf, 2)` 带着错误码直接飞回。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#9. 非本地跳转（8.6）|↗ 9.1–9.2 setjmp]]",
       "x": 296,
-      "y": 6020,
+      "y": 6134,
       "width": 680,
       "height": 275,
       "color": "3"
@@ -285,9 +285,9 @@
       "type": "text",
       "text": "**栈纪律铁律：只能跳回「尚未返回」的函数环境**\nlongjmp 之后，从 setjmp 所在函数到你当前所在函数之间的**所有中间栈帧全部被抛弃**（栈指针直接退回 setjmp 时的栈帧）。\n**反例（未定义行为）**：P1 调 P2，P2 里 `setjmp(env)` 后正常 return 结束（栈帧销毁）→ 随后 P1 又调 P3 → P3 调 `longjmp(env, 1)`。此时想跳回**已经返回完毕**的 P2，栈上早已没有 P2 环境，属于灾难级错误！\n判断口诀：**只能往「栈上还在下面压着、没完成的调用者」跳，不能往「已经返回走了的兄弟」跳**。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#9. 非本地跳转（8.6）|↗ 9.3 栈纪律限制]]",
       "x": 296,
-      "y": 6317,
+      "y": 6431,
       "width": 680,
-      "height": 230,
+      "height": 246,
       "color": "3"
     },
     {
@@ -295,7 +295,7 @@
       "type": "text",
       "text": "**信号版 sigsetjmp / siglongjmp 与 restart 应用**\n普通 setjmp/longjmp **不保存和恢复信号掩码** → 在信号 handler 中跳回普通 setjmp 会导致该信号的隐式阻塞被永久卡住（比如 restart 场景第二次 Ctrl-C 失效！）。\n所以在 handler 里跳转必须用 **`sigsetjmp(j, savesigs)` / `siglongjmp(j, i)`**：`savesigs` 传非 0 保存信号掩码，跳回时恢复掩码（解除对当前信号的隐式阻塞）。\nrestart.c 自我重启：main 里 `if (sigsetjmp(buf, 1) == 0) { Signal(SIGINT, handler); 开始...; } else { 重启...; } while(1)`，handler 里 `siglongjmp(buf, 1)` → 每次 Ctrl-C 都跳回 main 的 sigsetjmp 继续处理。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#9. 非本地跳转（8.6）|↗ 9.4 sigsetjmp 重启]]",
       "x": 296,
-      "y": 6569,
+      "y": 6699,
       "width": 680,
       "height": 253,
       "color": "3"
@@ -305,7 +305,7 @@
       "type": "text",
       "text": "### 非本地跳转 setjmp/longjmp\n§9\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#9. 非本地跳转（8.6）|↗ 本节正文]]",
       "x": 36,
-      "y": 6344,
+      "y": 6474,
       "width": 188,
       "height": 153,
       "color": "3"
@@ -315,7 +315,7 @@
       "type": "text",
       "text": "**坑 1：信号语义混淆点**\n• **信号不排队，但 pending 和 blocked 是两套机制**：阻塞（blocked=1）的信号来了置 pending 位；解除阻塞后会被接收一次（哪怕被 block 期间来了 5 次同种信号也只收 1 次）；而 SIGKILL/SIGSTOP 根本**不能被 block**。\n• `kill(pid, sig)` 是请求内核发信号，不保证杀掉（目标可捕获或忽略 sig）；`signal(SIGINT, SIG_IGN)` 才是设置忽略。\n• Ctrl-C 发给**前台进程组所有进程**（不是只发 shell，也不是只发父进程）；后台作业不受 Ctrl-C 影响。\n• 慢系统调用（`read`/`accept`/`pause`）被信号打断返回 `-1`、`errno = EINTR`（未设 SA_RESTART 时不自动重试，代码里要循环重试）。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#5. 阻塞与解除阻塞信号（8.5.4）|↗ 阻塞与不排队]]",
       "x": 296,
-      "y": 6874,
+      "y": 7004,
       "width": 680,
       "height": 298,
       "color": "1"
@@ -325,9 +325,9 @@
       "type": "text",
       "text": "**坑 2：闭卷改错自检（看到代码找 5 个错）**\n给一段有缺陷的 SIGCHLD handler：\n`void h(int sig) { printf(\"child died\\n\"); int x = wait(NULL); exit(0); }`（父循环依赖 ccount）\n错处：① 用了不安全的 `printf`（应 `Sio_puts`）；② 没保存恢复 errno；③ 只 wait 一次没 `while (wait(NULL) > 0)` 循环（子同时死会漏回收）；④ 用了 `exit(0)`（应 `_exit(0)` 且通常 handler 不该把父进程弄死）；⑤ 若用 ccount 计数还犯了「用信号计数」的错。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|↗ 安全准则对照]]",
       "x": 296,
-      "y": 7194,
+      "y": 7324,
       "width": 680,
-      "height": 230,
+      "height": 246,
       "color": "1"
     },
     {
@@ -335,7 +335,7 @@
       "type": "text",
       "text": "**闭卷自测 Q&A**\nQ1：为什么父进程 fork 之前就要阻塞 SIGCHLD，子进程 execve 前却要恢复？A：父阻塞是为了包住 fork→addjob 原子段；子进程 exec 后会运行全新程序（如 ls），不该背着父进程的 SIGCHLD 阻塞掩码。\nQ2：题 8.23「为什么父进程只回收了部分子进程」标准答法？A：因为**同类待处理信号不会排队**，多个子进程在 handler 处理或信号被阻塞期间几乎同时终止时，多个 SIGCHLD 合并成一个待处理位，父进程若只在 handler 里回收一个就结束，就会漏掉其余子进程。\nQ3：tfgets（题 8.25）怎么做超时？A：捕获 SIGALRM 实现超时机制，读取前调用 `alarm(超时秒数)` 设闹钟，若在时间内读到输入则调 `alarm(0)` 取消闹钟返回；超时时 SIGALRM 打断慢系统调用或配合非本地跳转退出。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#10. 本节重点|↗ §10 本节重点]]",
       "x": 296,
-      "y": 7446,
+      "y": 7592,
       "width": 680,
       "height": 298,
       "color": "1"
@@ -345,7 +345,7 @@
       "type": "text",
       "text": "**期末对应题型（模拟卷第 3 题）**\n课本重点：**8.21**（信号递送与阻塞输出推断）、**8.23**（SIGCHLD 不排队与回收缺陷）、另练 **8.25**（tfgets 信号超时）与 handler 异步安全改错题。\n联动回顾：信号与 handler 属于「同一进程内两条并发流」，第 12 章线程同步会把这里的竞态思想升级为信号量/互斥锁方案。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#10. 本节重点|↗ 本章考点清单]]",
       "x": 296,
-      "y": 7766,
+      "y": 7912,
       "width": 680,
       "height": 185,
       "color": "1"
@@ -355,7 +355,7 @@
       "type": "text",
       "text": "### ⚠️ 易错坑与自测\n考前收口 §10\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#10. 本节重点|↗ 本节正文]]",
       "x": 36,
-      "y": 7348,
+      "y": 7494,
       "width": 188,
       "height": 128,
       "color": "1"
@@ -365,7 +365,7 @@
       "type": "text",
       "text": "**Shell 与后台作业为什么产生僵尸（§1 动机）**\nshell 是一个**普通应用程序进程**（不是内核！1 号 init/systemd 才是系统启动最早由 0 号 fork 出的进程，0 号是调度/idle 进程）。提示符 `#` 是 root，`$` 是普通用户。\nshell 循环：打印 `>` → 读一行 → `parseline` 按空格切分 `argv[]`（末尾有 `&` 则后台 bg=1）→ 内置命令自己处理，外部命令 `fork`+子 `execve`+前台父 `waitpid`（后台父不等！）。\n后台作业 shell 没 wait → 终止后变**僵尸**且父 shell 长期不死 → 必须靠 **SIGCHLD 信号**通知 shell 异步回收。\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#1. 外壳（Shell）与进程层次（15 讲热身）|↗ §1 shell 背景]]",
       "x": 296,
-      "y": 1060,
+      "y": 1106,
       "width": 680,
       "height": 230,
       "color": "5"
