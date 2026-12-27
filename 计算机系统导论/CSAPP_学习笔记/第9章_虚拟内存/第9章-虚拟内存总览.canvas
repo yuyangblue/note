@@ -1,20 +1,596 @@
 {
-	"nodes":[
-		{"id":"1e0584a25d9f43bf","type":"text","x":36,"y":36,"width":944,"height":150,"text":"**第 9 章 · 虚拟内存**\n\n主线：操作系统按页管理进程地址空间，虚拟内存提供隔离、保护、共享和翻译；动态分配器在同一地址空间组织堆块。","color":"5"},
-		{"id":"8b38604ae63ab04e","type":"text","x":36,"y":226,"width":944,"height":150,"text":"**地址翻译与保护**\n\n页表描述虚拟页到物理页的映射和权限；TLB 加速翻译，缺页时内核建立映射、装入页面或替换脏页。"},
-		{"id":"791c35e75f01d72a","type":"text","x":36,"y":416,"width":424,"height":270,"text":"**虚拟内存概念**\n\n页表记录映射状态、权限和 PPN；TLB 未命中仍可查页表，缺页由内核处理后重试原指令。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#10. 地址翻译（9.6 / 9.7）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/figure/01_虚拟内存概念_VirtualMemory-导图.canvas|小节 Canvas]]","color":"2"},
-		{"id":"96d6fbb4850a04d6","type":"text","x":556,"y":416,"width":424,"height":270,"text":"**虚拟内存系统**\n\n从简化算例到 Core i7 和 Linux，理解多级页表、mmap、共享页面与写时复制如何支撑进程地址空间。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4. 内存映射（Memory Mapping）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/figure/02_虚拟内存系统_VMSystems-导图.canvas|小节 Canvas]]","color":"2"},
-		{"id":"f9ecd423a50616b3","type":"text","x":36,"y":726,"width":424,"height":270,"text":"**动态内存分配**\n\n分配器组织堆块，通过放置、分裂和合并控制碎片，并在吞吐量与峰值利用率之间权衡。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#5. 实现问题与块的格式|正文]] · [[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/figure/03_动态内存分配_Malloc-导图.canvas|小节 Canvas]]","color":"2"},
-		{"id":"ae78dc33e497b297","type":"text","x":36,"y":1036,"width":944,"height":270,"text":"**共享、保护与碎片**\n\n不同进程可把相同虚拟地址映射到不同物理页，也可共享物理页；权限位约束读写和特权访问。分配器需关注空闲链表、块格式和碎片。","color":"4"},
-		{"id":"87833741328effe0","type":"text","x":36,"y":1346,"width":944,"height":116,"text":"**选法速查**\n\n先判断虚拟地址映射、权限和驻留状态，再走 TLB/页表/缺页流程；堆分配问题优先检查块格式、空闲链表结构、放置策略和碎片代价。","color":"6"}
-	],
-	"edges":[
-		{"id":"03e208a1470ee8fc","fromNode":"8b38604ae63ab04e","fromSide":"bottom","toNode":"791c35e75f01d72a","toSide":"top","toEnd":"arrow","label":"分支"},
-		{"id":"7a405701c4e35cbc","fromNode":"8b38604ae63ab04e","fromSide":"bottom","toNode":"96d6fbb4850a04d6","toSide":"top","toEnd":"arrow","label":"并行分支"},
-		{"id":"3755372e5e60f00a","fromNode":"8b38604ae63ab04e","fromSide":"bottom","toNode":"f9ecd423a50616b3","toSide":"top","toEnd":"arrow","label":"并行分支"},
-		{"id":"a07b0a3d7e1b3a1a","fromNode":"791c35e75f01d72a","fromSide":"bottom","toNode":"ae78dc33e497b297","toSide":"top","toEnd":"arrow","label":"分析"},
-		{"id":"033a97d58e97a93e","fromNode":"96d6fbb4850a04d6","fromSide":"bottom","toNode":"ae78dc33e497b297","toSide":"top","toEnd":"arrow","label":"分析"},
-		{"id":"5809603c7505dd8d","fromNode":"f9ecd423a50616b3","fromSide":"bottom","toNode":"ae78dc33e497b297","toSide":"top","toEnd":"arrow","label":"分析"},
-		{"id":"20e0ea53d732d014","fromNode":"ae78dc33e497b297","fromSide":"bottom","toNode":"87833741328effe0","toSide":"top","toEnd":"arrow","label":"结论"}
-	]
+  "nodes": [
+    {
+      "id": "1e0584a25d9f43bf",
+      "type": "text",
+      "x": 0,
+      "y": 0,
+      "width": 1640,
+      "height": 150,
+      "text": "## 第 9 章　虚拟内存　／　考前自测\n\n地址翻译 · TLB 与缓存 · 内存映射 · 堆分配　 · 　共 12 题。先只看左列，答不全的题按行向右核对。",
+      "color": "5"
+    },
+    {
+      "id": "d1b56dcd33f44a60",
+      "type": "text",
+      "x": 0,
+      "y": 362,
+      "width": 432,
+      "height": 110,
+      "text": "**闭卷作答**　先写结果，再说理由。",
+      "color": "6"
+    },
+    {
+      "id": "d5ced73103704fcf",
+      "type": "text",
+      "x": 490,
+      "y": 362,
+      "width": 536,
+      "height": 110,
+      "text": "**解题步骤**　卡住时看这里，按节号回查。",
+      "color": "2"
+    },
+    {
+      "id": "29496021e8144988",
+      "type": "text",
+      "x": 1084,
+      "y": 362,
+      "width": 556,
+      "height": 110,
+      "text": "**核对答案**　有误时重做下方对应习题。",
+      "color": "4"
+    },
+    {
+      "id": "f495f41e09344e9b",
+      "type": "text",
+      "x": 0,
+      "y": 507,
+      "width": 432,
+      "height": 220,
+      "text": "**01　地址空间**\n\n32 位虚拟地址、24 位物理地址，按字节编址，页大小 4 KiB。各有多少页？",
+      "color": "6"
+    },
+    {
+      "id": "1e4492f9a88d4ca5",
+      "type": "text",
+      "x": 490,
+      "y": 507,
+      "width": 536,
+      "height": 220,
+      "text": "m 位地址表示 2^m 个字节。页大小 2^p 时，偏移占 p 位。虚拟页数和物理页数分别用地址空间大小除以页大小。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#0. 本章总览|概念 §0]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#1. 物理寻址与虚拟寻址（9.1）|概念 §1]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#2. 地址空间（9.2）|概念 §2]]"
+    },
+    {
+      "id": "0aeed8a55e8d4e6a",
+      "type": "text",
+      "x": 1084,
+      "y": 507,
+      "width": 556,
+      "height": 220,
+      "text": "p=12。虚拟空间 4 GiB，有 2^20 页。物理空间 16 MiB，有 2^12 个页框。\n\n虚拟地址空间大小与实际驻留的物理内存量是两个量。",
+      "color": "4"
+    },
+    {
+      "id": "3a72f3bbf654401c",
+      "type": "text",
+      "x": 0,
+      "y": 759,
+      "width": 432,
+      "height": 220,
+      "text": "**02　虚拟内存作为缓存**\n\n为什么程序只有部分页面常驻也能运行？工作集大于可用内存时，系统为何可能越来越慢？",
+      "color": "6"
+    },
+    {
+      "id": "9ff625c44c244106",
+      "type": "text",
+      "x": 490,
+      "y": 759,
+      "width": 536,
+      "height": 220,
+      "text": "主存缓存虚拟页，按需调页。未分配、已分配未驻留、已驻留是三种典型状态。时间与空间局部性让进程反复访问一小组页。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#3. 为什么需要虚拟内存（9.3）|概念 §3]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#4. VM 作为缓存工具（9.4）|概念 §4]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#7. 局部性：虚拟内存为什么有效（9.7）|概念 §7]]"
+    },
+    {
+      "id": "8328d0f83bae4ed0",
+      "type": "text",
+      "x": 1084,
+      "y": 759,
+      "width": 556,
+      "height": 220,
+      "text": "工作集能驻留时大多数访问命中。各进程工作集总量过大时，刚换出的页很快又要调入，频繁换页造成抖动。脏页被替换时还可能要写回。",
+      "color": "4"
+    },
+    {
+      "id": "423b3507c5b74537",
+      "type": "text",
+      "x": 0,
+      "y": 1011,
+      "width": 432,
+      "height": 220,
+      "text": "**03　缺页与保护**\n\nTLB 未命中、页不驻留、写只读页各发生什么？哪个需要从磁盘读数据？",
+      "color": "6"
+    },
+    {
+      "id": "fd7726a3cc5943dc",
+      "type": "text",
+      "x": 490,
+      "y": 1011,
+      "width": 536,
+      "height": 220,
+      "text": "先查地址翻译，再看页表项和权限。TLB 未命中可由页表遍历解决。访问合法但未驻留的页时，内核准备页框，更新映射并重试指令。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#5. 使能数据结构：页表（9.5）|概念 §5]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#6. 页命中与缺页（9.6）|概念 §6]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#9. VM 作为内存保护工具（9.5）|概念 §9]]"
+    },
+    {
+      "id": "17a05ea28417400e",
+      "type": "text",
+      "x": 1084,
+      "y": 1011,
+      "width": 556,
+      "height": 220,
+      "text": "只有需要文件或交换区内容且内存中没有副本时才需读盘。匿名页可按需清零。非法写通常触发 SIGSEGV；合法的写时复制可由内核处理。",
+      "color": "4"
+    },
+    {
+      "id": "c477a510849a4283",
+      "type": "text",
+      "x": 0,
+      "y": 1263,
+      "width": 432,
+      "height": 220,
+      "text": "**04　手算 TLB**\n\n教材简化系统中 VA 为 14 位，页长 64 B，TLB 共 16 项、4 路。给定 VA=0x03D4，求 VPN、VPO、TLBI、TLBT。",
+      "color": "6"
+    },
+    {
+      "id": "07cdeaff091f4528",
+      "type": "text",
+      "x": 490,
+      "y": 1263,
+      "width": 536,
+      "height": 220,
+      "text": "先剥离页内偏移。VPN = VA >> 6。TLB 有 16÷4=4 组，用 VPN 的低 2 位选组，余下高位作标记。检查该组所有路的有效位和标记。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#10. 地址翻译（9.6 / 9.7）|概念 §10]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#11. 加速翻译：TLB（9.8）|概念 §11]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1. 一个简化的内存系统示例|系统 §1]]"
+    },
+    {
+      "id": "53b5539f21b74768",
+      "type": "text",
+      "x": 1084,
+      "y": 1263,
+      "width": 556,
+      "height": 220,
+      "text": "VPN=0x0F，VPO=0x14。TLBI=3，TLBT=3。\n\n例题第 3 组命中，得到 PPN=0x0D。若未命中，应继续查页表。\n\n[[计算机系统导论/作业/第9章_虚拟内存与动态内存分配#9.11|作业 9.11]]",
+      "color": "4"
+    },
+    {
+      "id": "37d3080361cf4aab",
+      "type": "text",
+      "x": 0,
+      "y": 1515,
+      "width": 432,
+      "height": 220,
+      "text": "**05　从 PPN 到数据**\n\n接上题，PPN=0x0D，页内偏移 0x14。12 位 PA，缓存 16 组、块长 4 B。求 PA、CT、CI、CO。",
+      "color": "6"
+    },
+    {
+      "id": "bf6ed9a825c84dcd",
+      "type": "text",
+      "x": 490,
+      "y": 1515,
+      "width": 536,
+      "height": 220,
+      "text": "页内偏移保持不变。PA = PPN × 64 + VPO。\n\n物理地址低 2 位选字节，再取 4 位选组，其余 6 位作标记。不要把 TLB 组号用作缓存组号。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#1. 一个简化的内存系统示例|系统 §1]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#10. 地址翻译（9.6 / 9.7）|概念 §10]]"
+    },
+    {
+      "id": "e3f13c8487de421a",
+      "type": "text",
+      "x": 1084,
+      "y": 1515,
+      "width": 556,
+      "height": 220,
+      "text": "PA=0x340+0x14=0x354。CT=0x0D，CI=5，CO=0。教材表中该行有效且标记匹配，取第 0 字节 0x36。若缺页，先停止本次缓存查表。\n\n[[计算机系统导论/作业/第9章_虚拟内存与动态内存分配#9.11|作业 9.11]]",
+      "color": "4"
+    },
+    {
+      "id": "d8a50af92b364d6b",
+      "type": "text",
+      "x": 0,
+      "y": 1767,
+      "width": 432,
+      "height": 220,
+      "text": "**06　多级页表**\n\n48 位虚拟地址、4 KiB 页、8 B 页表项。每张页表恰占一页时，一级索引几位？为什么需要四级？",
+      "color": "6"
+    },
+    {
+      "id": "ad8f57139dbd40a6",
+      "type": "text",
+      "x": 490,
+      "y": 1767,
+      "width": 536,
+      "height": 220,
+      "text": "每张表有 4096÷8=512 项，选一项用 9 位。页内偏移占 12 位，剩余 36 位逐级索引。只为需要的地址范围建立下级表。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#12. 多级页表（9.9）|概念 §12]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#13. 总结（课件 p39）|概念 §13]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#2. 真实案例：Intel Core i7 / Linux|系统 §2]]"
+    },
+    {
+      "id": "934b25a009774c7c",
+      "type": "text",
+      "x": 1084,
+      "y": 1767,
+      "width": 556,
+      "height": 220,
+      "text": "按笔记四级模型划分为 9+9+9+9+12。TLB 命中可跳过页表遍历。末级 PTE 给出物理页号和权限，目录项指向下一级表。",
+      "color": "4"
+    },
+    {
+      "id": "ace3bbcb7adb4761",
+      "type": "text",
+      "x": 0,
+      "y": 2019,
+      "width": 432,
+      "height": 220,
+      "text": "**07　映射与写时复制**\n\n父子进程的地址相同，写入后一定互相可见吗？如何让修改第一个字节的操作反映到文件中？",
+      "color": "6"
+    },
+    {
+      "id": "32ac76a157f0457a",
+      "type": "text",
+      "x": 490,
+      "y": 2019,
+      "width": 536,
+      "height": 220,
+      "text": "fork 后私有可写页通常先共享物理页，写入时再复制。MAP_PRIVATE 的改动不写回原文件。MAP_SHARED 让映射共享同一文件内容。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/01_虚拟内存概念_VirtualMemory#8. VM 作为内存管理工具（9.6 / 9.8）|概念 §8]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#3. Linux 进程的虚拟地址空间|系统 §3]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#4. 内存映射（Memory Mapping）|系统 §4]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/02_虚拟内存系统_VMSystems#5. 小结|系统 §5]]"
+    },
+    {
+      "id": "1f86d1137e374497",
+      "type": "text",
+      "x": 1084,
+      "y": 2019,
+      "width": 556,
+      "height": 220,
+      "text": "私有页写后可各自独立。修改 hello.txt 时用可读写 fd、PROT_READ 加 PROT_WRITE 和 MAP_SHARED。检查 MAP_FAILED，改首字节，最后 munmap。\n\n[[计算机系统导论/作业/第9章_虚拟内存与动态内存分配#9.14|作业 9.14]]",
+      "color": "4"
+    },
+    {
+      "id": "aa73324552604379",
+      "type": "text",
+      "x": 0,
+      "y": 2271,
+      "width": 432,
+      "height": 220,
+      "text": "**08　吞吐量与碎片**\n\n堆 1000 B，历史同时存活的有效载荷峰值 720 B。利用率是多少？总空闲 96 B 却无法满足一个 64 B 块，可能是什么原因？",
+      "color": "6"
+    },
+    {
+      "id": "f72fbcd48e884ff1",
+      "type": "text",
+      "x": 490,
+      "y": 2271,
+      "width": 536,
+      "height": 220,
+      "text": "峰值利用率 = 历史最大存活载荷 ÷ 当前堆大小（教材堆只增不减）。吞吐量看单位时间完成的请求数。块内填充和管理开销形成内部碎片。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#1. 为什么需要 malloc|分配 §1]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#2. 性能目标：吞吐量与峰值利用率|分配 §2]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#3. 分配器必须遵守的约束|分配 §3]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#4. 碎片（Fragmentation）|分配 §4]]"
+    },
+    {
+      "id": "dd49dbe27b48444a",
+      "type": "text",
+      "x": 1084,
+      "y": 2271,
+      "width": 556,
+      "height": 220,
+      "text": "利用率 72%。若空闲空间分散为三个互不相邻的 32 B 块，最大连续块不足，属于外部碎片。分配器要满足对齐、互不重叠等约束。",
+      "color": "4"
+    },
+    {
+      "id": "2b5866e69a3441ca",
+      "type": "text",
+      "x": 0,
+      "y": 2523,
+      "width": 432,
+      "height": 220,
+      "text": "**09　块大小与头部**\n\n教材模型头脚各 4 B，对齐 8 B，最小块 16 B。malloc(13) 要多大？若分配位为最低位，头部写多少？",
+      "color": "6"
+    },
+    {
+      "id": "1eb762a2853c4e3b",
+      "type": "text",
+      "x": 490,
+      "y": 2523,
+      "width": 536,
+      "height": 220,
+      "text": "先加头脚，再向上对齐，最后取最小块大小与计算结果的较大者。块大小低 3 位为零，可用其中的位存放标志。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#5. 实现问题与块的格式|分配 §5]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|分配 §6]]"
+    },
+    {
+      "id": "323eb7753b0b479a",
+      "type": "text",
+      "x": 1084,
+      "y": 2523,
+      "width": 556,
+      "height": 220,
+      "text": "13+8=21，向上取整到 24 B。头部为 24+1=25，即 0x19。释放后若未合并且无其他标志，头部为 0x18。\n\n[[计算机系统导论/作业/第9章_虚拟内存与动态内存分配#9.15|作业 9.15]]",
+      "color": "4"
+    },
+    {
+      "id": "673d4d10eae64e19",
+      "type": "text",
+      "x": 0,
+      "y": 2775,
+      "width": 432,
+      "height": 220,
+      "text": "**10　适配、分割、合并**\n\n空闲块按地址为 48、32、64 B。请求调整后为 32 B，首次和最佳适配各选谁？释放时如何判断四种合并情况？",
+      "color": "6"
+    },
+    {
+      "id": "b66c4491c55c486b",
+      "type": "text",
+      "x": 490,
+      "y": 2775,
+      "width": 536,
+      "height": 220,
+      "text": "首次取第一个够大的块，下次从上次搜索位置继续，最佳取足够大的最小块。余量达到最小块大小才分割。边界标记用于找到相邻块。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#6. 隐式空闲链表（Implicit Free List）|分配 §6]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#7. 完整实现：一个简单的分配器（教材 9.9.12）|分配 §7]]"
+    },
+    {
+      "id": "8608093cc7f94c12",
+      "type": "text",
+      "x": 1084,
+      "y": 2775,
+      "width": 556,
+      "height": 220,
+      "text": "首次取 48，若最小块 16 可剩 16。最佳取 32。\n\n释放时前后均占用则保留本块，仅后空闲合并后块，仅前空闲合并前块，两侧空闲则三块合一。",
+      "color": "4"
+    },
+    {
+      "id": "a87c0847ed274515",
+      "type": "text",
+      "x": 0,
+      "y": 3027,
+      "width": 432,
+      "height": 220,
+      "text": "**11　显式与分离链表**\n\n空闲块放两个 4 B 指针，头脚各 4 B，按 8 B 对齐。最小块多大？链表的前驱一定与它物理相邻吗？",
+      "color": "6"
+    },
+    {
+      "id": "43c498b206344a41",
+      "type": "text",
+      "x": 490,
+      "y": 3027,
+      "width": 536,
+      "height": 220,
+      "text": "空闲块利用原载荷区保存 pred、succ。已分配块日后要能转换为空闲块。显式链表只遍历空闲块，分离链表按大小分类。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#8. 显式空闲链表（教材 9.9.13，20 讲）|分配 §8]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#9. 分离空闲链表（教材 9.9.14，20 讲）|分配 §9]]"
+    },
+    {
+      "id": "3c5bd985a8384153",
+      "type": "text",
+      "x": 1084,
+      "y": 3027,
+      "width": 556,
+      "height": 220,
+      "text": "最小块 4+4+4+4=16 B。链表次序由链接指针决定，物理次序由地址决定。合并按物理邻居，摘链按前驱与后继。\n\n[[计算机系统导论/作业/第9章_虚拟内存与动态内存分配#9.16|作业 9.16]]",
+      "color": "4"
+    },
+    {
+      "id": "127b9c3107c14c39",
+      "type": "text",
+      "x": 0,
+      "y": 3279,
+      "width": 432,
+      "height": 220,
+      "text": "**12　垃圾收集与内存错误**\n\n唯一指针被覆盖、free 后仍解引用、同一地址释放两次，分别是什么错误？标记清除如何判断可回收对象？",
+      "color": "6"
+    },
+    {
+      "id": "50a7862b99fa4938",
+      "type": "text",
+      "x": 490,
+      "y": 3279,
+      "width": 536,
+      "height": 220,
+      "text": "从寄存器、栈和全局区等根出发沿指针遍历，标记可达块，再清扫未标记块。保守收集可能把像指针的整数当作引用。\n\n[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#10. 垃圾收集（教材 9.10，20 讲）|分配 §10]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#11. 常见的内存相关错误（教材 9.11，20 讲）|分配 §11]]　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/03_动态内存分配_Malloc#12. 小结：分配器的关键策略（课件 p32）|分配 §12]]"
+    },
+    {
+      "id": "cec62bb5213a47de",
+      "type": "text",
+      "x": 1084,
+      "y": 3279,
+      "width": 556,
+      "height": 220,
+      "text": "依次是泄漏、释放后使用、重复释放。\n\n检查分配大小是否包含字符串末尾的空字符，数组下标是否越界，是否返回了局部自动变量的地址。\n\n[[计算机系统导论/作业/第9章_虚拟内存与动态内存分配#9.19|作业 9.19]]",
+      "color": "4"
+    },
+    {
+      "id": "0f9a5124271341e4",
+      "type": "text",
+      "x": 0,
+      "y": 180,
+      "width": 1640,
+      "height": 150,
+      "text": "**章节导航**　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/figure/01_虚拟内存概念_VirtualMemory-导图.canvas|概念导图]]　 · 　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/figure/02_虚拟内存系统_VMSystems-导图.canvas|系统导图]]　 · 　[[计算机系统导论/CSAPP_学习笔记/第9章_虚拟内存/figure/03_动态内存分配_Malloc-导图.canvas|分配导图]]　 · 　[[计算机系统导论/作业/第9章_虚拟内存与动态内存分配|本章作业]]\n\n复测时遮住解析，重做答错的题。计算题写出中间值，代码题说出每一步改变了什么。",
+      "color": "5"
+    }
+  ],
+  "edges": [
+    {
+      "id": "d5a8051828c1480e",
+      "fromNode": "f495f41e09344e9b",
+      "fromSide": "right",
+      "toNode": "1e4492f9a88d4ca5",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "92d9f60aa14242d0",
+      "fromNode": "1e4492f9a88d4ca5",
+      "fromSide": "right",
+      "toNode": "0aeed8a55e8d4e6a",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "b75fb67b01ce4060",
+      "fromNode": "3a72f3bbf654401c",
+      "fromSide": "right",
+      "toNode": "9ff625c44c244106",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "15186560fe7943c4",
+      "fromNode": "9ff625c44c244106",
+      "fromSide": "right",
+      "toNode": "8328d0f83bae4ed0",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "c0c3e4aa033f49c1",
+      "fromNode": "423b3507c5b74537",
+      "fromSide": "right",
+      "toNode": "fd7726a3cc5943dc",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "163da51f3a92436b",
+      "fromNode": "fd7726a3cc5943dc",
+      "fromSide": "right",
+      "toNode": "17a05ea28417400e",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "cb62eb126aef4a00",
+      "fromNode": "c477a510849a4283",
+      "fromSide": "right",
+      "toNode": "07cdeaff091f4528",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "29722f85e905401b",
+      "fromNode": "07cdeaff091f4528",
+      "fromSide": "right",
+      "toNode": "53b5539f21b74768",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "adb44723b0944211",
+      "fromNode": "37d3080361cf4aab",
+      "fromSide": "right",
+      "toNode": "bf6ed9a825c84dcd",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "70d9fc08c87b4ea6",
+      "fromNode": "bf6ed9a825c84dcd",
+      "fromSide": "right",
+      "toNode": "e3f13c8487de421a",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "af57913107f64ac8",
+      "fromNode": "d8a50af92b364d6b",
+      "fromSide": "right",
+      "toNode": "ad8f57139dbd40a6",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "6af39cd7f91f4c27",
+      "fromNode": "ad8f57139dbd40a6",
+      "fromSide": "right",
+      "toNode": "934b25a009774c7c",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "1892cef0be4349cb",
+      "fromNode": "ace3bbcb7adb4761",
+      "fromSide": "right",
+      "toNode": "32ac76a157f0457a",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "41dc4962446140ba",
+      "fromNode": "32ac76a157f0457a",
+      "fromSide": "right",
+      "toNode": "1f86d1137e374497",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "ac7423732df346e5",
+      "fromNode": "aa73324552604379",
+      "fromSide": "right",
+      "toNode": "f72fbcd48e884ff1",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "cdd890bb8f3040e8",
+      "fromNode": "f72fbcd48e884ff1",
+      "fromSide": "right",
+      "toNode": "dd49dbe27b48444a",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "f87f772a8ae24c4f",
+      "fromNode": "2b5866e69a3441ca",
+      "fromSide": "right",
+      "toNode": "1eb762a2853c4e3b",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "5dff9ba802bd49f8",
+      "fromNode": "1eb762a2853c4e3b",
+      "fromSide": "right",
+      "toNode": "323eb7753b0b479a",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "9ee5686eb5b64af1",
+      "fromNode": "673d4d10eae64e19",
+      "fromSide": "right",
+      "toNode": "b66c4491c55c486b",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "174ba3f4231b4976",
+      "fromNode": "b66c4491c55c486b",
+      "fromSide": "right",
+      "toNode": "8608093cc7f94c12",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "a87c0a45653b4a71",
+      "fromNode": "a87c0847ed274515",
+      "fromSide": "right",
+      "toNode": "43c498b206344a41",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "3e4558e64c524d4d",
+      "fromNode": "43c498b206344a41",
+      "fromSide": "right",
+      "toNode": "3c5bd985a8384153",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "2ad57f36b1404e68",
+      "fromNode": "127b9c3107c14c39",
+      "fromSide": "right",
+      "toNode": "50a7862b99fa4938",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "faefbd6dd3bb4191",
+      "fromNode": "50a7862b99fa4938",
+      "fromSide": "right",
+      "toNode": "cec62bb5213a47de",
+      "toSide": "left",
+      "toEnd": "arrow"
+    }
+  ]
 }

@@ -3,108 +3,594 @@
     {
       "id": "1e0584a25d9f43bf",
       "type": "text",
-      "x": 36,
-      "y": 36,
-      "width": 944,
+      "x": 0,
+      "y": 0,
+      "width": 1640,
       "height": 150,
-      "text": "**第 8 章 · 异常控制流**\n\n主线：分别从处理器、内核和用户程序观察异常控制流怎样产生，又如何被处理。",
+      "text": "## 第 8 章　异常控制流　／　考前自测\n\n进程树 · 退出状态 · 信号掩码 · 竞态 · 非本地跳转　 · 　共 12 题。先只看左列，答不全的题按行向右核对。",
       "color": "5"
     },
     {
-      "id": "d4f32d8a2502f235",
+      "id": "192ebe20459a4179",
       "type": "text",
-      "x": 36,
-      "y": 226,
-      "width": 944,
-      "height": 150,
-      "text": "**ECF 的层次**\n\n硬件异常、内核进程控制和用户态信号共同构成异常控制流；正常顺序执行可能被异步事件打断并转入处理路径。"
+      "x": 0,
+      "y": 362,
+      "width": 432,
+      "height": 110,
+      "text": "**闭卷作答**　先写结果，再说理由。",
+      "color": "6"
     },
     {
-      "id": "791c35e75f01d72a",
+      "id": "4a78673611b644d0",
       "type": "text",
-      "x": 36,
-      "y": 416,
-      "width": 424,
-      "height": 270,
-      "text": "**异常与进程**\n\n异常进入内核，内核调度支撑并发进程；fork、execve 和 waitpid 管理进程创建、程序替换与等待终止。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/01_进程ECF-导图.canvas|小节 Canvas]]",
+      "x": 490,
+      "y": 362,
+      "width": 536,
+      "height": 110,
+      "text": "**解题步骤**　卡住时看这里，按节号回查。",
       "color": "2"
     },
     {
-      "id": "96d6fbb4850a04d6",
+      "id": "51e77a92d6cb4a9b",
       "type": "text",
-      "x": 556,
-      "y": 416,
-      "width": 424,
-      "height": 270,
-      "text": "**信号与非本地跳转**\n\n内核向进程或进程组递送通知；处理程序要借助掩码、阻塞和同步避免竞态，非本地跳转改变控制流位置。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#4. 接收信号（8.5.3）|正文]] · [[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/02_信号与进程组_Signals-导图.canvas|小节 Canvas]]",
-      "color": "2"
-    },
-    {
-      "id": "b670421d19483111",
-      "type": "text",
-      "x": 36,
-      "y": 726,
-      "width": 944,
-      "height": 270,
-      "text": "**安全与同步视角**\n\n信号处理函数应可重入，不依赖非线程安全全局状态；必要时阻塞相关信号，并用显式等待同步主流程与处理程序。",
+      "x": 1084,
+      "y": 362,
+      "width": 556,
+      "height": 110,
+      "text": "**核对答案**　有误时重做下方对应习题。",
       "color": "4"
     },
     {
-      "id": "d933e85e0a86c591",
+      "id": "fac606418cbf4d4d",
       "type": "text",
-      "x": 36,
-      "y": 1036,
-      "width": 944,
-      "height": 116,
-      "text": "**选法速查**\n\n硬件异常先判断类型和特权级；进程控制关注创建、替换、等待和退出；信号问题先检查处理函数可重入性、信号阻塞和竞态。",
+      "x": 0,
+      "y": 507,
+      "width": 432,
+      "height": 220,
+      "text": "**01　四类异常**\n\n定时器、系统调用、可恢复缺页、严重硬件错误各属哪类？处理后从哪里继续？",
       "color": "6"
+    },
+    {
+      "id": "2945ab4f7dd34578",
+      "type": "text",
+      "x": 490,
+      "y": 507,
+      "width": 536,
+      "height": 220,
+      "text": "先看是否由当前指令触发，再判断能否恢复。中断异步发生，陷阱、故障、终止同步发生。异常号用于索引异常表。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#0. 什么是异常控制流（ECF）？|进程 §0]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#1. 异常（8.1）|进程 §1]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|进程 §2]]"
+    },
+    {
+      "id": "17fa060a15f34804",
+      "type": "text",
+      "x": 1084,
+      "y": 507,
+      "width": 556,
+      "height": 220,
+      "text": "定时器是中断，系统调用是陷阱，通常回到下一条。缺页是故障，修复后重试原指令。终止类异常不返回。无法修复的故障也可能结束进程。\n\n[[计算机系统导论/作业/第8章_异常控制流#8.10 异常控制流函数的\"返回次数\"|作业 8.10]]",
+      "color": "4"
+    },
+    {
+      "id": "18ba24df2e474299",
+      "type": "text",
+      "x": 0,
+      "y": 759,
+      "width": 432,
+      "height": 220,
+      "text": "**02　进程与上下文**\n\n单核上两个进程能并发吗？系统调用进入内核时 PID 必然改变吗？如何判断调用失败？",
+      "color": "6"
+    },
+    {
+      "id": "4bd0f70360134a92",
+      "type": "text",
+      "x": 490,
+      "y": 759,
+      "width": 536,
+      "height": 220,
+      "text": "进程提供独立的逻辑控制流和私有虚拟地址空间。时间段重叠即可并发。切换进程时内核保存旧上下文，恢复另一进程的上下文。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#2. 进程（8.2）|进程 §2]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#3. 系统调用错误处理（8.3）|进程 §3]]"
+    },
+    {
+      "id": "4c500d6474254753",
+      "type": "text",
+      "x": 1084,
+      "y": 759,
+      "width": 556,
+      "height": 220,
+      "text": "能并发。进入内核后仍可为原进程服务。检查函数约定的错误返回值，再读 errno。CS:APP 的大写包装函数通常代做错误检查。\n\n[[计算机系统导论/作业/第8章_异常控制流#8.9 进程并发时间表|作业 8.9]]",
+      "color": "4"
+    },
+    {
+      "id": "c67c486fc65c4297",
+      "type": "text",
+      "x": 0,
+      "y": 1011,
+      "width": 432,
+      "height": 220,
+      "text": "**03　画 fork 树**\n\n假设调用成功，连续执行 fork()、fork()、puts(\"X\")，共输出几行？若第二次只让第一次的子进程执行呢？",
+      "color": "6"
+    },
+    {
+      "id": "17b5127b1b6445e3",
+      "type": "text",
+      "x": 490,
+      "y": 1011,
+      "width": 536,
+      "height": 220,
+      "text": "每遇到 fork，只为执行到它的进程分叉。父进程得到子 PID，子进程得到 0，失败返回 −1。两支从下一条语句继续，各有独立变量副本。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|进程 §4]]"
+    },
+    {
+      "id": "abd4645df75e4de7",
+      "type": "text",
+      "x": 1084,
+      "y": 1011,
+      "width": 556,
+      "height": 220,
+      "text": "第一次后 2 个进程，第二次后 4 个，输出 4 行。只有一支再分叉则输出 3 行。\n\n若 fork 前已有未刷新的标准输出缓冲，副本还可能被重复刷新。\n\n[[计算机系统导论/作业/第8章_异常控制流#8.11 for 循环里的 Fork（n=2）|作业 8.11]]",
+      "color": "4"
+    },
+    {
+      "id": "82ababb70da244ee",
+      "type": "text",
+      "x": 0,
+      "y": 1263,
+      "width": 432,
+      "height": 220,
+      "text": "**04　退出与回收**\n\n子函数中 return 和 exit 有什么区别？父进程如何区分退出码 2 和被 SIGINT 终止？",
+      "color": "6"
+    },
+    {
+      "id": "d54bafbe00f74b07",
+      "type": "text",
+      "x": 490,
+      "y": 1263,
+      "width": 536,
+      "height": 220,
+      "text": "普通函数 return 回到调用点。exit 结束进程并执行清理。waitpid(pid,&status,0) 等指定子进程，−1 作首参可等任一个。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|进程 §4]]"
+    },
+    {
+      "id": "f1bd9946d68645b2",
+      "type": "text",
+      "x": 1084,
+      "y": 1263,
+      "width": 556,
+      "height": 220,
+      "text": "WIFEXITED 为真才读 WEXITSTATUS。WIFSIGNALED 为真才读 WTERMSIG。\n\n子进程退出后通常保留终止信息，父进程回收后释放。不要把信号号当退出码。\n\n[[计算机系统导论/作业/第8章_异常控制流#8.15 把子进程里的 exit 换成 return|作业 8.15]]",
+      "color": "4"
+    },
+    {
+      "id": "84f354845beb4c94",
+      "type": "text",
+      "x": 0,
+      "y": 1515,
+      "width": 432,
+      "height": 220,
+      "text": "**05　execve 与启动栈**\n\n执行 ./hello abc 123 后 argc 是多少？argv[1][0] 是什么？execve 成功会回到调用者吗？",
+      "color": "6"
+    },
+    {
+      "id": "00947c6d08ec42c8",
+      "type": "text",
+      "x": 490,
+      "y": 1515,
+      "width": 536,
+      "height": 220,
+      "text": "execve 成功时替换程序映像，PID 保持，失败才返回 −1。用户栈保存字符串及其指针数组。argv[argc] 和 envp 末项均为 NULL。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#4. 进程控制（8.4）|进程 §4]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#5. 信号与非本地跳转预告（8.5–8.6）|进程 §5]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/01_进程ECF#6. 本节重点|进程 §6]]"
+    },
+    {
+      "id": "92520088b9f84419",
+      "type": "text",
+      "x": 1084,
+      "y": 1515,
+      "width": 556,
+      "height": 220,
+      "text": "argc=3，argv[1] 指向 abc，首字符是 a。Linux x86-64 的 _start 入口处栈顶保存 argc，调用 main 时前三个参数通过 rdi、rsi、rdx 传入。\n\n[[计算机系统导论/作业/第8章_异常控制流#8.20 myls：用 execve 复刻 /bin/ls|作业 8.20]]",
+      "color": "4"
+    },
+    {
+      "id": "b454d0ce65f149fc",
+      "type": "text",
+      "x": 0,
+      "y": 1767,
+      "width": 432,
+      "height": 220,
+      "text": "**06　进程组与终端**\n\nShell 的 PGID 是 10。子进程 20 执行 setpgid(0,0) 后再创建 21、22。终端前台组为 20，按 Ctrl+C 谁收到信号？",
+      "color": "6"
+    },
+    {
+      "id": "151f3707deed4f35",
+      "type": "text",
+      "x": 490,
+      "y": 1767,
+      "width": 536,
+      "height": 220,
+      "text": "fork 继承 PGID。setpgid(0,0) 以自身 PID 建组；tcsetpgrp 选择终端前台组。kill(pid,sig) 的 pid 为正时指定单个进程，小于 −1 时指定组。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#0. 从上一讲到本讲：ECF 的层次|信号 §0]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#1. 外壳（Shell）与进程层次（15 讲热身）|信号 §1]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#3. 发送信号（8.5.2）|信号 §3]]"
+    },
+    {
+      "id": "22b0f2f196664bd5",
+      "type": "text",
+      "x": 1084,
+      "y": 1767,
+      "width": 556,
+      "height": 220,
+      "text": "20、21、22 都收到 SIGINT，Shell 所在组 10 不受这次按键影响。默认动作是终止，安装处理程序后可以捕获。Ctrl+Z 发送 SIGTSTP。",
+      "color": "4"
+    },
+    {
+      "id": "fc165e7675d446c0",
+      "type": "text",
+      "x": 0,
+      "y": 2019,
+      "width": 432,
+      "height": 220,
+      "text": "**07　接收与嵌套**\n\n处理 SIGINT 时又来了 SIGINT 和未阻塞的 SIGALRM。哪个可能先打断当前处理程序？处理程序是否有独立 PID？",
+      "color": "6"
+    },
+    {
+      "id": "e3799d86d7a0421d",
+      "type": "text",
+      "x": 490,
+      "y": 2019,
+      "width": 536,
+      "height": 220,
+      "text": "进程可以采用默认动作、忽略或捕获。主程序与处理程序共享 PID、地址空间。默认暂时阻塞正在处理的信号，sa_mask 可额外指定阻塞集合。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#2. 信号基础（8.5.1）|信号 §2]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#4. 接收信号（8.5.3）|信号 §4]]"
+    },
+    {
+      "id": "7220b4abb16e44b0",
+      "type": "text",
+      "x": 1084,
+      "y": 2019,
+      "width": 556,
+      "height": 220,
+      "text": "若已安装 SIGALRM 处理程序，它可以嵌套执行，返回后继续原处理程序。同类 SIGINT 可先保持待处理。SIGKILL、SIGSTOP 不能捕获、阻塞或忽略。",
+      "color": "4"
+    },
+    {
+      "id": "8d3d86b1af1d4197",
+      "type": "text",
+      "x": 0,
+      "y": 2271,
+      "width": 432,
+      "height": 220,
+      "text": "**08　掩码与处理规则**\n\n原来已阻塞 SIGCHLD。临时阻塞 SIGINT 后如何精确恢复？sigaction 的 old_action 为什么有值？",
+      "color": "6"
+    },
+    {
+      "id": "a4492e371c904ed1",
+      "type": "text",
+      "x": 490,
+      "y": 2271,
+      "width": 536,
+      "height": 220,
+      "text": "用 sigemptyset 和 sigaddset 构造集合。SIG_BLOCK 取并集，SIG_UNBLOCK 删指定项，SIG_SETMASK 整体替换。可接收集合为 pending & \n\nblocked。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#5. 阻塞与解除阻塞信号（8.5.4）|信号 §5]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|信号 §6]]"
+    },
+    {
+      "id": "2878ca0d446e4fc8",
+      "type": "text",
+      "x": 1084,
+      "y": 2271,
+      "width": 556,
+      "height": 220,
+      "text": "用 SIG_BLOCK 保存旧掩码，再用 SIG_SETMASK 恢复。sigaction 第三个参数传地址，函数写回旧配置。\n\nSignal 使用 SA_RESTART，只有部分系统调用自动重启。",
+      "color": "4"
+    },
+    {
+      "id": "3ccf62ae92754de4",
+      "type": "text",
+      "x": 0,
+      "y": 2523,
+      "width": 432,
+      "height": 220,
+      "text": "**09　一次信号，多次回收**\n\n三个子进程都已退出，父进程只接收一次 SIGCHLD。fork14 为什么会卡住？fork15 能收几个？",
+      "color": "6"
+    },
+    {
+      "id": "caa6f811047e4e70",
+      "type": "text",
+      "x": 490,
+      "y": 2523,
+      "width": 536,
+      "height": 220,
+      "text": "普通信号在待处理期间可合并，退出状态分别保留。一次 wait 成功只回收一个。处理程序保存并恢复 errno，用 SIO 输出，避免 printf。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#6. 编写安全信号处理程序（8.5.5）|信号 §6]]"
+    },
+    {
+      "id": "d0cddde4e62e491d",
+      "type": "text",
+      "x": 1084,
+      "y": 2523,
+      "width": 556,
+      "height": 220,
+      "text": "循环可收三个，再调用时无子进程，返回 −1 且 errno=ECHILD。还有运行中的子进程时 wait 会阻塞。waitpid(-1,NULL,WNOHANG) 返回 0 表示暂时无可回收者。\n\n[[计算机系统导论/作业/第8章_异常控制流#8.23 信号计数为什么总是 2|作业 8.23]]",
+      "color": "4"
+    },
+    {
+      "id": "1e65de21d5e3417d",
+      "type": "text",
+      "x": 0,
+      "y": 2775,
+      "width": 432,
+      "height": 220,
+      "text": "**10　先登记再删除**\n\nprocmask2 为什么 fork 前阻塞 SIGCHLD，addjob 前又阻塞全部可阻塞信号？为何父进程只恢复一次？",
+      "color": "6"
+    },
+    {
+      "id": "76897e408d4a4c9f",
+      "type": "text",
+      "x": 490,
+      "y": 2775,
+      "width": 536,
+      "height": 220,
+      "text": "若子进程立即退出，handler 可能先 deletejob，导致后续留下无效记录。先阻塞 SIGCHLD 保证登记顺序，扩大掩码保护作业表更新。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#7. 同步流以避免竞态（8.5.6）|信号 §7]]"
+    },
+    {
+      "id": "968c500729634220",
+      "type": "text",
+      "x": 1084,
+      "y": 2775,
+      "width": 556,
+      "height": 220,
+      "text": "父进程完成 addjob 后用 prev_one 恢复第一次阻塞前的完整掩码。子进程也要在 execve 前恢复自己的副本。阻塞期间到达的 SIGCHLD 可以待处理。",
+      "color": "4"
+    },
+    {
+      "id": "dada0a347a18479e",
+      "type": "text",
+      "x": 0,
+      "y": 3027,
+      "width": 432,
+      "height": 220,
+      "text": "**11　等待与竞态**\n\nwhile (!pid) pause() 在哪个瞬间会漏等？为什么 sigsuspend 外仍要写 while？",
+      "color": "6"
+    },
+    {
+      "id": "bc89335aefa94052",
+      "type": "text",
+      "x": 490,
+      "y": 3027,
+      "width": 536,
+      "height": 220,
+      "text": "检查 pid 后、pause 前若处理程序已经更新 pid 并返回，pause 仍会睡眠。先阻塞 SIGCHLD，初始化并检查 pid，再用 sigsuspend(&prev) 原子地换掩码并挂起。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#8. 显式等待信号（8.5.7）|信号 §8]]"
+    },
+    {
+      "id": "afa3711a70b64ec2",
+      "type": "text",
+      "x": 1084,
+      "y": 3027,
+      "width": 556,
+      "height": 220,
+      "text": "其他信号也可能唤醒等待，返回后必须重查条件。处理程序正常返回时恢复挂起前掩码，返回 −1 并置 EINTR。忙等会占 CPU，sleep 轮询会增加延迟。\n\n[[计算机系统导论/作业/第8章_异常控制流#8.25 tfgets：5 秒超时的 fgets|作业 8.25]]",
+      "color": "4"
+    },
+    {
+      "id": "9e8e784c9250474f",
+      "type": "text",
+      "x": 0,
+      "y": 3279,
+      "width": 432,
+      "height": 220,
+      "text": "**12　非本地跳转**\n\nP1 调 P2，P2 返回后 P1 再调 P3。P3 能否跳回 P2 保存的环境？longjmp(env,0) 会让 setjmp 返回几？",
+      "color": "6"
+    },
+    {
+      "id": "02c55d4476004bf7",
+      "type": "text",
+      "x": 490,
+      "y": 3279,
+      "width": 536,
+      "height": 220,
+      "text": "setjmp 首次返回 0，longjmp 恢复仍有效的调用环境，使它再次返回非零。中间栈帧被跳过，不能跳回已经结束的函数调用。\n\n[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#9. 非本地跳转（8.6）|信号 §9]]　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/02_信号与进程组_Signals#10. 本节重点|信号 §10]]"
+    },
+    {
+      "id": "bc2bc0b0881d4a16",
+      "type": "text",
+      "x": 1084,
+      "y": 3279,
+      "width": 556,
+      "height": 220,
+      "text": "不能跳回 P2。若目标有效，参数 0 会变成返回值 1。restart.c 用 sigsetjmp(buf,1) 保存掩码，siglongjmp 恢复它，因而可再次响应 Ctrl+C。",
+      "color": "4"
+    },
+    {
+      "id": "6371b26eb8df4317",
+      "type": "text",
+      "x": 0,
+      "y": 180,
+      "width": 1640,
+      "height": 150,
+      "text": "**章节导航**　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/01_进程ECF-导图.canvas|进程导图]]　 · 　[[计算机系统导论/CSAPP_学习笔记/第8章_异常控制流/figure/02_信号与进程组_Signals-导图.canvas|信号导图]]　 · 　[[计算机系统导论/作业/第8章_异常控制流|本章作业]]\n\n复测时遮住解析，重做答错的题。计算题写出中间值，代码题说出每一步改变了什么。",
+      "color": "5"
     }
   ],
   "edges": [
     {
-      "id": "5ed162e86ed2db42",
-      "fromNode": "d4f32d8a2502f235",
-      "fromSide": "bottom",
-      "toNode": "791c35e75f01d72a",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "分支"
+      "id": "f2d971ebea164f84",
+      "fromNode": "fac606418cbf4d4d",
+      "fromSide": "right",
+      "toNode": "2945ab4f7dd34578",
+      "toSide": "left",
+      "toEnd": "arrow"
     },
     {
-      "id": "844af2b4cd6208ff",
-      "fromNode": "d4f32d8a2502f235",
-      "fromSide": "bottom",
-      "toNode": "96d6fbb4850a04d6",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "并行分支"
+      "id": "2d488a45403a46ae",
+      "fromNode": "2945ab4f7dd34578",
+      "fromSide": "right",
+      "toNode": "17fa060a15f34804",
+      "toSide": "left",
+      "toEnd": "arrow"
     },
     {
-      "id": "29aede246bb9dd3c",
-      "fromNode": "791c35e75f01d72a",
-      "fromSide": "bottom",
-      "toNode": "b670421d19483111",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "分析"
+      "id": "51f0c9cac9de48ea",
+      "fromNode": "18ba24df2e474299",
+      "fromSide": "right",
+      "toNode": "4bd0f70360134a92",
+      "toSide": "left",
+      "toEnd": "arrow"
     },
     {
-      "id": "0fc9b335d715a803",
-      "fromNode": "96d6fbb4850a04d6",
-      "fromSide": "bottom",
-      "toNode": "b670421d19483111",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "分析"
+      "id": "abab0b22d2ad48ae",
+      "fromNode": "4bd0f70360134a92",
+      "fromSide": "right",
+      "toNode": "4c500d6474254753",
+      "toSide": "left",
+      "toEnd": "arrow"
     },
     {
-      "id": "e161dc1e9fe04a03",
-      "fromNode": "b670421d19483111",
-      "fromSide": "bottom",
-      "toNode": "d933e85e0a86c591",
-      "toSide": "top",
-      "toEnd": "arrow",
-      "label": "结论"
+      "id": "ac7e14a2ce274929",
+      "fromNode": "c67c486fc65c4297",
+      "fromSide": "right",
+      "toNode": "17b5127b1b6445e3",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "d180ec90994a4b2f",
+      "fromNode": "17b5127b1b6445e3",
+      "fromSide": "right",
+      "toNode": "abd4645df75e4de7",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "417d0442f06e44e2",
+      "fromNode": "82ababb70da244ee",
+      "fromSide": "right",
+      "toNode": "d54bafbe00f74b07",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "54fcb49f7b61400d",
+      "fromNode": "d54bafbe00f74b07",
+      "fromSide": "right",
+      "toNode": "f1bd9946d68645b2",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "8c338a0a97814b4a",
+      "fromNode": "84f354845beb4c94",
+      "fromSide": "right",
+      "toNode": "00947c6d08ec42c8",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "eb49402ce1d04145",
+      "fromNode": "00947c6d08ec42c8",
+      "fromSide": "right",
+      "toNode": "92520088b9f84419",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "5935b46a3d4c4840",
+      "fromNode": "b454d0ce65f149fc",
+      "fromSide": "right",
+      "toNode": "151f3707deed4f35",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "fb4d11855cb84abd",
+      "fromNode": "151f3707deed4f35",
+      "fromSide": "right",
+      "toNode": "22b0f2f196664bd5",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "97bea2275cf8485e",
+      "fromNode": "fc165e7675d446c0",
+      "fromSide": "right",
+      "toNode": "e3799d86d7a0421d",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "a86abff5c14a4d7f",
+      "fromNode": "e3799d86d7a0421d",
+      "fromSide": "right",
+      "toNode": "7220b4abb16e44b0",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "ee6ad56a4f964d35",
+      "fromNode": "8d3d86b1af1d4197",
+      "fromSide": "right",
+      "toNode": "a4492e371c904ed1",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "a1a069f8b0ef475e",
+      "fromNode": "a4492e371c904ed1",
+      "fromSide": "right",
+      "toNode": "2878ca0d446e4fc8",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "ca5c7180973346c5",
+      "fromNode": "3ccf62ae92754de4",
+      "fromSide": "right",
+      "toNode": "caa6f811047e4e70",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "1b5355c3208e4460",
+      "fromNode": "caa6f811047e4e70",
+      "fromSide": "right",
+      "toNode": "d0cddde4e62e491d",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "e579b577136346e6",
+      "fromNode": "1e65de21d5e3417d",
+      "fromSide": "right",
+      "toNode": "76897e408d4a4c9f",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "cdecc40361d143f5",
+      "fromNode": "76897e408d4a4c9f",
+      "fromSide": "right",
+      "toNode": "968c500729634220",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "c48a9f4556fd4988",
+      "fromNode": "dada0a347a18479e",
+      "fromSide": "right",
+      "toNode": "bc89335aefa94052",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "7e6a1c3b64124f8d",
+      "fromNode": "bc89335aefa94052",
+      "fromSide": "right",
+      "toNode": "afa3711a70b64ec2",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "1468cfbd75e74b6c",
+      "fromNode": "9e8e784c9250474f",
+      "fromSide": "right",
+      "toNode": "02c55d4476004bf7",
+      "toSide": "left",
+      "toEnd": "arrow"
+    },
+    {
+      "id": "597c1ac1da064f8b",
+      "fromNode": "02c55d4476004bf7",
+      "fromSide": "right",
+      "toNode": "bc2bc0b0881d4a16",
+      "toSide": "left",
+      "toEnd": "arrow"
     }
   ]
 }
