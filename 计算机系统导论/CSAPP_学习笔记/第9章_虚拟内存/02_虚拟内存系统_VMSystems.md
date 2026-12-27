@@ -303,7 +303,20 @@ void *mmap(void *start, int len, int prot, int flags, int fd, int offset);
 
 **① 读文件**：`open` 拿 `fd` → `fstat` 拿长度 → `mmap(NULL, len, PROT_READ, MAP_PRIVATE, fd, 0)` → 返回值直接当 `char*` 读（首字节即文件首字节），不用 `read()`，缺页由内核按需加载。失败时返回值是 `MAP_FAILED` 而不是 `NULL`，要 `perror` 检查。
 
-**② 匿名共享内存（父子/进程间通信）**：`mmap(NULL, n, PROT_READ|PROT_WRITE, MAP_SHARED|MAP_ANONYMOUS, -1, 0)`——`MAP_ANONYMOUS` 不关联文件，`fd` 传 `-1`；`MAP_SHARED` 让多个进程的虚拟页指向同一个物理页，一方写另一方可见，这正是"不用管道/文件的进程间通信"的底层机制（和 COW 的"假共享"相反）。
+**② 匿名共享内存（父子进程通信）**
+
+| 映射类型 | `fd` 传什么 | 初始内容 |
+| --- | --- | --- |
+| 文件映射 | `open()` 返回的有效文件描述符 | 文件中从 `offset` 开始的数据 |
+| 匿名映射 | `-1` | 全部为 0 |
+
+```c
+mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_SHARED | MAP_ANONYMOUS, -1, 0);
+```
+
+**为什么传 `-1`？** `MAP_ANONYMOUS` 表示映射不关联文件，Linux 会忽略 `fd`，所以用无效的文件描述符 `-1` 占位。
+
+在 `fork()` 前创建这块映射，子进程会继承它。由于设置了 `MAP_SHARED`，父子进程都能看到对方写入的数据。
 
 **③ 一次要一大块连续内存**：`MAP_PRIVATE|MAP_ANONYMOUS` 拿一块任意大的数组，按需缺页分配物理内存，不用 `malloc` 反复调用。
 
