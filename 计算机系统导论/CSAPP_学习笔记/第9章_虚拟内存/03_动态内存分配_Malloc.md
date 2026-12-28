@@ -683,35 +683,18 @@ GC 的经典算法有四类（20 讲 p22），Mark&Sweep 是本节主角，其�
 | `length(b)`                       | 块 b 的长度（字，不含头部）                   |
 | `nextBlock(b)`                    | 堆中 b 的后继块                         |
 
-**标记（Mark）** 从每个根出发，沿指针做深度优先搜索。下面的伪代码沿用上表的函数名。
+标记阶段对每个根调用一次 `mark`，用**深度优先遍历**标记所有可达块；清除阶段调用一次 `sweep`，扫过每个块，释放所有未标记的已分配块：
 
 ```c
-void mark(ptr p) {
-    ptr b = isPtr(p);            /* 找到 p 所指向的已分配块 */
-    if (b == NULL) return;       /* 没有对应的块 */
-    if (blockMarked(b)) return;  /* 已访问过，避免沿环反复递归 */
-    markBlock(b);
-    for (int i = 0; i < length(b); i++)
-        mark(b[i]);              /* 逐个检查块中存放的值 */
+ptr mark(ptr p) {
+    if (!is_ptr(p)) return;         /* 不是指针就返回 */
+    if (markBitSet(p)) return;      /* 已标记就返回 */
+    setMarkBit(p);                  /* 标记这个块 */
+    for (i = 0; i < length(p); i++) /* 对块内每个字递归调用 */
+        mark(p[i]);
+    return;
 }
-```
 
-假设唯一的根指向 A，用块名表示地址。A 中依次存着 `100、B、C`，B 中存着 `50、C`，C 中存着 `20、A`。三个数字都不指向堆块，另有一个块 D 无人引用。
-
-```text
-mark(A)              标记 A
-├─ mark(100)         找不到对应的块，返回
-├─ mark(B)           标记 B
-│  ├─ mark(50)       返回
-│  └─ mark(C)        标记 C
-│     ├─ mark(20)    返回
-│     └─ mark(A)     A 已标记，返回，避免沿环重复访问
-└─ mark(C)           C 已经从 B 访问过，返回
-```
-
-**清除（Sweep）** 扫描整个堆。本例中 A、B、C 都已标记，保留并清除标记位；只有 D 未标记，予以回收。
-
-```c
 ptr sweep(ptr p, ptr end) {
     while (p < end) {
         if (markBitSet(p)) clearMarkBit();
