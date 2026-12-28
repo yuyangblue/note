@@ -542,17 +542,17 @@ ssize_t rio_readn(int fd, void *usrbuf, size_t n)
 
     while (nleft > 0) {
         if ((nread = read(fd, bufp, nleft)) < 0) {
-            if (errno == EINTR) /* Interrupted by sig handler return */
-                nread = 0;      /* and call read() again */
+            if (errno == EINTR) /* 读取被信号中断 */
+                nread = 0;      /* 本轮没读到数据，下轮重试 */
             else
-                return -1;      /* errno set by read() */
+                return -1;      /* 错误原因已由 read 写入 errno */
         }
         else if (nread == 0)
-            break;              /* EOF */
+            break;              /* 到达文件末尾 */
         nleft -= nread;
         bufp += nread;
     }
-    return (n - nleft);         /* Return >= 0 */
+    return (n - nleft);         /* 返回实际读到的字节数 */
 }
 ```
 
@@ -588,10 +588,10 @@ ssize_t rio_readn(int fd, void *usrbuf, size_t n)
 ```c
 #define RIO_BUFSIZE 8192
 typedef struct {
-    int rio_fd;                /* Descriptor for this internal buf */
-    int rio_cnt;               /* Unread bytes in internal buf */
-    char *rio_bufptr;          /* Next unread byte in internal buf */
-    char rio_buf[RIO_BUFSIZE]; /* Internal buffer */
+    int rio_fd;                /* 关联的文件描述符 */
+    int rio_cnt;               /* 缓冲区中剩余的未读字节数 */
+    char *rio_bufptr;          /* 指向下一个未读字节 */
+    char rio_buf[RIO_BUFSIZE]; /* 存放预读数据的内部缓冲区 */
 } rio_t;
 
 void rio_readinitb(rio_t *rp, int fd)
@@ -645,27 +645,27 @@ static ssize_t rio_read(rio_t *rp, char *usrbuf, size_t n)
 {
     int cnt;
 
-    while (rp->rio_cnt <= 0) { /* Refill if buf is empty */
+    while (rp->rio_cnt <= 0) { /* 没有剩余数据时，重新填充缓冲区 */
         rp->rio_cnt = read(rp->rio_fd, rp->rio_buf,
                            sizeof(rp->rio_buf));
         if (rp->rio_cnt < 0) {
-            if (errno != EINTR) /* Interrupted by sig handler return */
+            if (errno != EINTR) /* 其他错误直接返回，信号中断则重试 */
                 return -1;
         }
-        else if (rp->rio_cnt == 0) /* EOF */
+        else if (rp->rio_cnt == 0) /* 到达文件末尾 */
             return 0;
         else
-            rp->rio_bufptr = rp->rio_buf; /* Reset buffer ptr */
+            rp->rio_bufptr = rp->rio_buf; /* 指回新数据的开头 */
     }
 
-    /* Copy min(n, rp->rio_cnt) bytes from internal buf to user buf */
+    /* 从内部缓冲区复制到用户数组，取请求量和未读量中的较小值 */
     cnt = n;
     if (rp->rio_cnt < n)
         cnt = rp->rio_cnt;
     memcpy(usrbuf, rp->rio_bufptr, cnt);
-    rp->rio_bufptr += cnt;
-    rp->rio_cnt -= cnt;
-    return cnt;
+    rp->rio_bufptr += cnt;  /* 跳过刚交给用户的字节 */
+    rp->rio_cnt -= cnt;  /* 扣掉已交给用户的字节数 */
+    return cnt;  /* 返回本次实际复制的字节数 */
 }
 ```
 
@@ -712,21 +712,21 @@ int fstat(int fd, struct stat *buf);
 ### 7.2 struct stat 与 st_mode
 
 ```c
-/* Metadata returned by the stat and fstat functions */
+/* stat 和 fstat 返回的文件元数据 */
 struct stat {
-    dev_t         st_dev;      /* Device */
-    ino_t         st_ino;      /* inode */
-    mode_t        st_mode;     /* Protection and file type */
-    nlink_t       st_nlink;    /* Number of hard links */
-    uid_t         st_uid;      /* User ID of owner */
-    gid_t         st_gid;      /* Group ID of owner */
-    dev_t         st_rdev;     /* Device type (if inode device) */
-    off_t         st_size;     /* Total size, in bytes */
-    unsigned long st_blksize;  /* Block size for filesystem I/O */
-    unsigned long st_blocks;   /* Number of blocks allocated */
-    time_t        st_atime;    /* Time of last access */
-    time_t        st_mtime;    /* Time of last modification */
-    time_t        st_ctime;    /* Time of last change */
+    dev_t         st_dev;      /* 文件所在的设备号 */
+    ino_t         st_ino;      /* 索引节点编号 */
+    mode_t        st_mode;     /* 访问权限和文件类型 */
+    nlink_t       st_nlink;    /* 硬链接数 */
+    uid_t         st_uid;      /* 所有者的用户编号 */
+    gid_t         st_gid;      /* 所属组的编号 */
+    dev_t         st_rdev;     /* 设备文件所代表的设备号 */
+    off_t         st_size;     /* 文件大小，单位为字节 */
+    unsigned long st_blksize;  /* 文件系统建议的读写块大小 */
+    unsigned long st_blocks;   /* 已分配的块数 */
+    time_t        st_atime;    /* 最近访问时间 */
+    time_t        st_mtime;    /* 最近修改文件内容的时间 */
+    time_t        st_ctime;    /* 最近改变文件状态的时间 */
 };
 ```
 
@@ -771,18 +771,18 @@ int main (int argc, char **argv)
     char *type, *readok;
 
     Stat(argv[1], &stat);
-    if (S_ISREG(stat.st_mode))     /* Determine file type */
-        type = "regular";
+    if (S_ISREG(stat.st_mode))     /* 判断文件类型 */
+        type = "普通文件";
     else if (S_ISDIR(stat.st_mode))
-        type = "directory";
+        type = "目录";
     else
-        type = "other";
-    if ((stat.st_mode & S_IRUSR))  /* Check read access */
-        readok = "yes";
+        type = "其他类型";
+    if ((stat.st_mode & S_IRUSR))  /* 检查所有者读权限位 */
+        readok = "是";
     else
-        readok = "no";
+        readok = "否";
 
-    printf("type: %s, read: %s\n", type, readok);
+    printf("文件类型：%s，所有者读权限：%s\n", type, readok);
     exit(0);
 }
 ```
@@ -791,12 +791,12 @@ int main (int argc, char **argv)
 
 ```
 linux> ./statcheck statcheck.c
-type: regular, read: yes
+文件类型：普通文件，所有者读权限：是
 linux> chmod 000 statcheck.c
 linux> ./statcheck statcheck.c
-type: regular, read: no
+文件类型：普通文件，所有者读权限：否
 linux> ./statcheck ..
-type: directory, read: yes
+文件类型：目录，所有者读权限：是
 ```
 
 ---
@@ -826,8 +826,8 @@ struct dirent *readdir(DIR *dirp);
 
 ```c
 struct dirent {
-    ino_t d_ino;    /* inode number */
-    char d_name[256]; /* Filename */
+    ino_t d_ino;    /* 索引节点编号 */
+    char d_name[256]; /* 文件名 */
 };
 ```
 
@@ -851,10 +851,10 @@ int main(int argc, char **argv)
 
     errno = 0;
     while ((dep = readdir(streamp)) != NULL) {
-        printf("Found file: %s\n", dep->d_name);
+        printf("找到目录项：%s\n", dep->d_name);
     }
     if (errno != 0)
-        unix_error("readdir error");
+        unix_error("读取目录失败");
 
     Closedir(streamp);
     exit(0);
@@ -1050,9 +1050,9 @@ C 标准 I/O 库把常用操作封装成更方便的接口。
 ```c
 #include <stdio.h>
 
-extern FILE *stdin;   /* Standard input (descriptor 0) */
-extern FILE *stdout;  /* Standard output (descriptor 1) */
-extern FILE *stderr;  /* Standard error (descriptor 2) */
+extern FILE *stdin;   /* 标准输入，描述符为 0 */
+extern FILE *stdout;  /* 标准输出，描述符为 1 */
+extern FILE *stderr;  /* 标准错误，描述符为 2 */
 ```
 
 `FILE` 类型的流是对**文件描述符和流缓冲区**的抽象。流缓冲区的目的和 RIO 读缓冲区一样：让开销较高的 Linux I/O 系统调用数量尽可能小。
@@ -1258,7 +1258,7 @@ int main(int argc, char *argv[])
 
 ```c
 if (argc < 2) {
-    fprintf(stderr, "usage: %s <file>\n", argv[0]);
+    fprintf(stderr, "用法：%s <文件名>\n", argv[0]);
     exit(1);
 }
 ```
@@ -1282,14 +1282,14 @@ int main(int argc, char *argv[])
 
     fd1 = Open(fname, O_RDONLY, 0);
     Read(fd1, &c1, 1);
-    if (fork()) { /* Parent */
+    if (fork()) { /* 父进程 */
         sleep(s);
         Read(fd1, &c2, 1);
-        printf("Parent: c1 = %c, c2 = %c\n", c1, c2);
-    } else { /* Child */
+        printf("父进程：c1 = %c, c2 = %c\n", c1, c2);
+    } else { /* 子进程 */
         sleep(1-s);
         Read(fd1, &c2, 1);
-        printf("Child: c1 = %c, c2 = %c\n", c1, c2);
+        printf("子进程：c1 = %c, c2 = %c\n", c1, c2);
     }
     return 0;
 }
@@ -1307,8 +1307,8 @@ int main(int argc, char *argv[])
 
 | 父进程先读（`s = 0` 时较常见） | 子进程先读（`s = 1` 时较常见） |
 | --- | --- |
-| `Parent: c1 = a, c2 = b` | `Parent: c1 = a, c2 = c` |
-| `Child: c1 = a, c2 = c` | `Child: c1 = a, c2 = b` |
+| `父进程：c1 = a, c2 = b` | `父进程：c1 = a, c2 = c` |
+| `子进程：c1 = a, c2 = c` | `子进程：c1 = a, c2 = b` |
 
 对照练习 10.3，那里用 `Wait(NULL)` 等待子进程结束，能保证父进程后读。这里要按两种实际读取顺序分别推演。打印顺序还可能受调度和缓冲影响。
 
@@ -1330,7 +1330,7 @@ int main(int argc, char *argv[])
     Write(fd1, "pqrs", 4);
     fd3 = Open(fname, O_APPEND|O_WRONLY, 0);
     Write(fd3, "jklmn", 5);
-    fd2 = dup(fd1);  /* Allocates descriptor */
+    fd2 = dup(fd1);  /* 分配最小的空闲描述符 */
     Write(fd2, "wxyz", 4);
     Write(fd3, "ef", 2);
     return 0;
