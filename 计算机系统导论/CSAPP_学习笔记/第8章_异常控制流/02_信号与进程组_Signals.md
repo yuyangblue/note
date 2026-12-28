@@ -162,21 +162,23 @@ void eval(char *cmdline)
 
 ### 2.2 常用信号表
 
-**信号编号 → 名称 → 默认动作 → 对应事件**（课件 p10 表格）：
+信号名由 **SIG + 英文缩写** 组成。下表在课件 p10 的基础上补充英文助记，编号以 Linux x86-64 为例。
 
-| 编号 | 名称 | 默认动作 | 对应事件 |
-| --- | --- | --- | --- |
-| 2 | SIGINT | 终止 | 用户键入 ctrl-c |
-| 9 | SIGKILL | 终止 | 终止程序（**无法覆盖或忽略**） |
-| 11 | SIGSEGV | 终止 | 段违规（非法内存引用） |
-| 14 | SIGALRM | 终止 | 定时器信号（时间到） |
-| 17 | SIGCHLD | 忽略 | 子进程停止或终止 |
-| 8 | SIGFPE | 终止 | 除零（浮点异常） |
-| 4 | SIGILL | 终止 | 非法指令 |
-| 15 | SIGTERM | 终止 | 终止（"请你去死"，可被捕获/忽略） |
-| 20 | SIGTSTP | 停止（挂起） | 用户键入 ctrl-z |
-| 19 | SIGSTOP | 停止（挂起） | 停止进程（**无法覆盖或忽略**） |
-| 18 | SIGCONT | 忽略（继续） | 继续执行一个停止的进程 |
+| 编号 | 名称 | 英文助记 | 默认动作 | 记忆方式 |
+| --- | --- | --- | --- | --- |
+| 2 | SIGINT | Interrupt | 终止 | Ctrl-C，终端中断 |
+| 20 | SIGTSTP | Terminal Stop | 停止 | Ctrl-Z，终端请求停止 |
+| 19 | SIGSTOP | Stop | 停止 | 强制停止 |
+| 18 | SIGCONT | Continue | 继续 | 恢复已停止的进程 |
+| 9 | SIGKILL | Kill | 终止 | 强制终止 |
+| 15 | SIGTERM | Terminate | 终止 | 请求终止 |
+| 17 | SIGCHLD | Child | 忽略 | 子进程停止、继续或终止 |
+| 14 | SIGALRM | Alarm | 终止 | 闹钟到期 |
+| 11 | SIGSEGV | Segmentation Violation | 终止 | 段错误，非法内存访问 |
+| 8 | SIGFPE | Floating-Point Exception | 终止 | 算术异常，包括整数除零 |
+| 4 | SIGILL | Illegal Instruction | 终止 | 非法指令 |
+
+**SIGKILL 和 SIGSTOP** 都不能被捕获、忽略或阻塞。记住 Kill（强制终止）和 Stop（强制停止）。
 
 **代码里为什么写 SIGINT 而不是数字**：`SIGINT` 是 `<signal.h>` 里的宏 `#define SIGINT 2`，本质就是整数 2，写 `signal(SIGINT, handler)` 和 `signal(2, handler)` 完全等价。用名字的好处：① **可读**——一看就知道是"键盘中断（Ctrl-C）"；② **可移植**——不同 Unix 系统上同一信号名的编号可能不同，但名字永远一样。信号名规律：`SIG` + 事件缩写，如 INT=interrupt、SEGV=段违规、ALRM=定时器、CHLD=子进程。
 
