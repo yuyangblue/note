@@ -4,6 +4,11 @@
 
 > **参考来源**：课本第 5 章 5.4–5.5 节（中心极限定理、Delta 方法）；**视频主讲：MIT 6.041SC**（BV1JZhFzYEXH 上集）L19（上 p191–p197：中心极限定理与二项正态近似）；**讲义参考：MIT 18.600 Lecture 31**（本地 `原始材料\MIT18.600\Lecture31.pdf`：中心极限定理；Delta 方法不在 18.600 范围）；18.650 视频无对应集；补充讲义 CMU 36-705 Lec6（随机阶记号、Lyapunov CLT）。**武大课件**：刘常钰《工科概率论与数理统计》Lecture_3_1 补充 A、B（特征函数与 CLT 证明线索），补入 §4.3。
 
+> [!tip] 期末复习｜武大 Lecture 3_1 第 53–84 页，复习第 4 页
+> **先掌握**　会标准化、连续性修正、用样本标准差替代总体标准差，并用 Delta 方法求变换后的方差。
+>
+> **复习顺序**　Berry–Esseen、多元 CLT、二阶 Delta 都有课件依据。第 83–84 页把特征函数证明列为补充。
+
 ## 目录
 - [[#1. 核心概念]]
 - [[#2. 中心极限定理 CLT]]
@@ -66,7 +71,7 @@ $$M_n(t) = \left[M_Y\left(\frac{t}{\sqrt{n}}\right)\right]^n$$
 
 **"MGF 收敛 → 分布收敛"这一步的依据**是 Lévy 连续性定理：若 $M_n(t)$ 在 $t=0$ 的某邻域内逐点收敛到某个随机变量的 MGF，则 $Z_n \xrightarrow{d} Z$。它比 p11 定理 3.33（MGF 处处相同 ⇒ 分布相同）更强，因为这里是极限而非相等（[[统计学完全教程/第3章 数学期望/p11 第3章 数学期望（三）条件期望与矩母函数#5.3 MGF 的性质（引理 3.31）|p11 §5.3]]）。代价是要求 MGF 在 0 邻域存在，重尾分布（柯西、帕累托）不满足，故完整证明改用恒存在的特征函数 $\varphi(t)=E[e^{itX}]$（CLT 证明思路的展开与推广形式见 [[概率论MIT/笔记/05-极限定理/L19 中心极限定理#3.3 CLT 的推广与证明思路|L19 §3.3]]）。
 
-> **白话解读**：**不管 $X_i$ 是什么分布**（只要二阶矩存在），标准化后的样本均值都收敛到标准正态。$n$ 越大，$\bar{X}_n$ 越像 $N(\mu, \sigma^2/n)$。这就是"正态分布无处不在"的原因——大量独立小效应的叠加必正态。这正是第 18 讲之前 Wasserman 说的"CLT 是统计推断的心脏"。
+> **白话解读**：对独立同分布、方差有限且为正的样本，标准化后的样本均值都收敛到标准正态。$n$ 越大，$\bar{X}_n$ 越像 $N(\mu, \sigma^2/n)$。这就是"正态分布无处不在"的原因——大量独立小效应的叠加必正态。这正是第 18 讲之前 Wasserman 说的"CLT 是统计推断的心脏"。
 
 **例 5.9**：$X_1, \cdots, X_n \sim \text{Bernoulli}(p)$，$\hat p_n = \bar{X}_n$，$\sigma^2 = p(1-p)$。$\hat p_n$ 的渐近分布是什么？
 
@@ -127,14 +132,14 @@ $$\sqrt{n}(g(Y_n) - g(\theta)) \leadsto N(0, \sigma^2(g'(\theta))^2)$$
 
 *沿切线，纵向变化约等于横向变化乘上斜率 $g'(\theta)$。因此标准误乘以 $|g'(\theta)|$，方差乘以 $[g'(\theta)]^2$。*
 
-**例（用 $\bar X_n$ 估计速率）**：$X_i\sim\text{Exp}(\beta)$，$\bar X_n \approx N(\beta, \beta^2/n)$，而 $\beta$ 的矩估计是 $\hat\beta = 1/\bar X_n$。$\hat\beta$ 的渐近分布是什么？
+**例（用 $\bar X_n$ 估计速率）**　设 $X_i$ 独立同分布于 $\mathrm{Exp}(\beta)$，按课件约定 $\beta$ 是尺度，也就是平均等待时间。估计尺度用 $\hat\beta=\bar X_n$，估计速率 $\lambda=1/\beta$ 则用 $\hat\lambda=1/\bar X_n$。后者的渐近分布是什么？
 
 > [!note]- 解答
 > 取 $g(x)=1/x$、$g'(\beta)=-1/\beta^2$，则
 >
 > $$\sqrt{n}\left(\frac{1}{\bar X_n}-\frac{1}{\beta}\right)\leadsto N\left(0,\ \beta^2\cdot\frac{1}{\beta^4}\right)=N\left(0,\frac{1}{\beta^2}\right)$$
 >
-> 即 $\hat\beta \approx N\big(1/\beta,\ 1/(n\beta^2)\big)$。这里的近似只管分布形状，不管中心位置：由 Jensen 不等式 $\mathbb{E}[1/\bar X_n] > 1/\beta$，$\hat\beta$ 实际是有偏的，而 Delta 方法对此不作任何保证。
+> 所以 $\hat\lambda\approx N(1/\beta,\,1/(n\beta^2))$。例如平均等待 2 分钟，速率是每分钟 0.5 次。这个近似描述大样本误差；有限样本下，$n>1$ 时由 Jensen 不等式得 $\mathbb E(1/\bar X_n)>1/\beta$，速率估计偏高。
 
 **Slutsky 定理**：若 $X_n\xrightarrow{d}X$、$Y_n\xrightarrow{P}c$（$c$ 为常数），则
 
@@ -162,7 +167,7 @@ $$n\bigl(g(Y_n)-g(\theta)\bigr) = \frac12 g''(\theta)\Big[\sqrt{n}(Y_n-\theta)\B
 
 $$\sqrt{n}(\bar{Y}_n - \mu) \xrightarrow{d} N_k(0,\ \Sigma)$$
 
-注意：这一段只交代前提从哪来，不参与 Delta 方法本身。**证明思路（Cramér-Wold）**：$k$ 维随机向量 $Z$ 依分布收敛于 $N_k(0,\Sigma)$，当且仅当对任意线性组合 $a\in\mathbb{R}^k$ 有 $a^T Z \xrightarrow{d} N(0,\ a^T\Sigma a)$；而 $a^T(\bar Y_n-\mu)$ 恰是 iid 标量序列 $\{a^T Y_i\}$ 的标准化均值，每个投影用一次单变量 CLT 即可。多变量 Delta 的前提"$\sqrt{n}(Y_n-\theta)\leadsto N(0,\Sigma)$"正是由它提供（第 15 题里 $k=2$，$\sqrt{n}((\bar X,\bar Y)-(\mu_1,\mu_2))\leadsto N(0,\Sigma)$）。
+**证明思路（Cramér–Wold）**。令 $Z_n=\sqrt n(\bar Y_n-\mu)$。只需验证对任意固定向量 $a$ 都有 $a^\top Z_n\xrightarrow{d}N(0,a^\top\Sigma a)$。因为 $a^\top Y_i$ 是一维独立同分布样本，均值为 $a^\top\mu$，方差为 $a^\top\Sigma a$，可以直接用一维 CLT。若该方差为零，投影后的中心化变量恒为零。
 
 **定理 5.14（多变量版本）**：$\nabla g$ 为梯度（在 $\theta$ 处取值），$Y_n$ 满足 $\sqrt{n}(Y_n - \theta) \leadsto N(0, \Sigma)$，则：
 
@@ -178,6 +183,9 @@ $$\sqrt{n}(g(Y_n) - g(\theta)) \leadsto N(0,\ \nabla g(\theta)^T\Sigma\nabla g(\
 
 ### 4.3 特征函数：为什么 CLT 可以证（武大课件补充 A、B）
 
+> [!info] 课件补充
+> Lecture 3_1 第 83–84 页标为补充。先能用 CLT 算概率，再读特征函数证明。
+
 前面把 CLT 当结论用；课件用「补充 A、B」两页交代了它的证明工具——特征函数（characteristic function）。
 
 **定义**：$\varphi_X(t)=\mathbb E\,e^{itX}=\mathbb E\cos(tX)+i\,\mathbb E\sin(tX)$，$i^2=-1$。
@@ -190,7 +198,7 @@ $$\sqrt{n}(g(Y_n) - g(\theta)) \leadsto N(0,\ \nabla g(\theta)^T\Sigma\nabla g(\
 
 性质 2 把「独立求和」变成「相乘」，这就是用特征函数证 CLT 的关键。
 
-**CLT 的证明线索（有限方差）**：设 $X_i$ 独立、均值 $\mu$、方差 $\sigma^2$，令 $Y_i=\dfrac{X_i-\mu}{\sigma}$（均值 0、方差 1），$Z_n=\dfrac1{\sqrt n}\sum_{i=1}^n Y_i$。对单个 $Y_i$ 的特征函数在 0 附近做二阶展开：$\varphi_Y(u)=1-\dfrac{u^2}{2}+o(u^2)$（$u\to0$）。独立性给出乘积：
+**CLT 的证明线索（有限方差）**：设 $X_i$ 独立同分布、均值 $\mu$、方差 $\sigma^2$，令 $Y_i=\dfrac{X_i-\mu}{\sigma}$（均值 0、方差 1），$Z_n=\dfrac1{\sqrt n}\sum_{i=1}^n Y_i$。对单个 $Y_i$ 的特征函数在 0 附近做二阶展开：$\varphi_Y(u)=1-\dfrac{u^2}{2}+o(u^2)$（$u\to0$）。独立性给出乘积：
 
 $$\varphi_{Z_n}(t)=\varphi_Y\!\left(\frac{t}{\sqrt n}\right)^n=\left(1-\frac{t^2}{2n}+o\!\left(\frac1n\right)\right)^n\longrightarrow e^{-t^2/2}=\varphi_Z(t),$$
 
@@ -200,9 +208,8 @@ $$\varphi_{Z_n}(t)=\varphi_Y\!\left(\frac{t}{\sqrt n}\right)^n=\left(1-\frac{t^2
 
 ## 5. 随机阶记号
 
-> [!warning] 超出 PPT 范围
-> 课件与录音没有引入 $O_P$、$o_P$ 记号，属于证明用记号，期末复习可以略过。
-
+> [!info] 课件未见单列 · 可后看
+> 随机阶记号的系统运算。阅读后续证明时先认出 $o_P(1)$ 表示依概率趋于零。
 
 **定义 5.16（随机阶）**：
 
@@ -288,5 +295,5 @@ $$T_n = \frac{\sqrt n(\bar X_n-\mu)}{S_n}\xrightarrow{d}N(0,1)$$
 > - **CLT**：$\frac{\sqrt{n}(\bar{X}_n - \mu)}{\sigma} \leadsto N(0,1)$，即 $\bar{X}_n \approx N(\mu, \sigma^2/n)$——任何分布（二阶矩有限）的均值近似正态；MGF 泰勒展开证明。
 > - Berry-Esseen：误差 $\le \frac{33\gamma}{4\sigma^3\sqrt{n}}$——偏态厚尾需要更大 $n$。
 > - **Delta 方法**：$\sqrt{n}(g(Y_n) - g(\theta)) \leadsto N(0, \sigma^2(g'(\theta))^2)$——在 $\theta$ 处线性化，方差乘斜率的平方；多变量版本把斜率换成梯度，方差换成二次型 $\nabla g^T\Sigma\nabla g$。
-> - 随机阶：$O_p$（数量级有界）、$o_p$（相对 $a_n$ 可忽略）；$\bar{X}_n - \mu = O_p(n^{-1/2})$。
+> - （选读）随机阶：$O_p$（数量级有界）、$o_p$（相对 $a_n$ 可忽略）；$\bar{X}_n - \mu = O_p(n^{-1/2})$。
 > - **常见坑**：$g'(\theta) = 0$ 时 Delta 方法失效（退化，需要二阶展开）；CLT 要求 $\sigma < \infty$；正态近似在小 $n$ + 强偏态时误差大（Berry-Esseen）。
